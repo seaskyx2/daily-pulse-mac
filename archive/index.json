@@ -1,0 +1,48 @@
+{
+  "updated_at": "2026-12-03T18:16:15.691908+00:00",
+  "repo": "seaskyx2/daily-pulse-mac",
+  "total_days": 1,
+  "months": [
+    "2026-12"
+  ],
+  "entries": [
+    {
+      "date": "2026-12-04",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "prism_cipher",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "后量子跃迁 · 2027 新防线",
+      "topic_title_en": "Post-Quantum Horizon 2027",
+      "kicker": "2026.12.04  ·  POST-QUANTUM DISPERSION",
+      "summary_zh": "密文色散 · 当全球边缘网络迈向全量后量子加密，白光折射出七重防线光谱",
+      "headline_raw": "Cloudflare will be fully post-quantum in 2027",
+      "source_name": "Hacker News",
+      "source_url": "https://blog.cloudflare.com/project-quantum-leap/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0B0F17",
+        "fg_hex": "#EEF4FF",
+        "accent_hex": "#E65F5C"
+      },
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-theme.json",
+      "wallpaper_sha256": "d0367573c2552875c7a1be3ad04f86c93b0c21b11145f894e0d33c8bdf253f87",
+      "theme_sha256": "b2f0f23d51a29e8b48f9b24a68f80edd8adeef101f607a82b559b00fed12bb06"
+    }
+  ]
+}

@@ -1,0 +1,934 @@
+#!/usr/bin/env python3
+"""
+DailyPulse Cloud Generator — 80x45 Haute Mosaic & Monthly Permanent Archive Engine
+==================================================================================
+- Aggregates global trending stories (Hacker News Top 15, Google Trends RSS).
+- Filters divisive partisan politics, graphic violence, and bleak medical rants
+  using word-boundary matching.
+- Uses Gemini / OpenAI (when API key is configured) or deterministic semantic
+  keyword scoring across the 10-scene 80x45 mosaic catalog to pick today's
+  theme and poetic bilingual micro-inscriptions.
+- Renders & archives:
+  * wallpaper.png + {date}-wallpaper.png (4K 3840x2160 pure mosaic board)
+  * preview.png + {date}-preview.png (2560x1440 screensaver preview with clock & pill)
+  * theme.json + {date}-theme.json (full payload with compact 80x45 mosaic_board)
+  * archive/YYYY-MM.json & archive/index.json (permanent calendar catalog)
+  * docs/data/index.json & docs/data/manifest.json (GitHub Pages data feed)
+  * manifest.json (lightweight schema_version=4 index + recent 7 days, <8KB)
+  * README.md (auto-refreshed 7-day exhibition table)
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
+
+import requests
+from PIL import Image, ImageDraw
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from mosaic_board_scenes import (
+    SCENE_CATALOG,
+    SCENE_META_BY_ID,
+    build_scene,
+    export_compact_board,
+    keyword_in_text,
+    match_scene_meta_by_keywords,
+    render_mosaic_board,
+)
+from totem_library import TOTEM_BY_ID, TOTEM_LIBRARY, match_totem_by_keywords
+
+USER_AGENT = "DailyPulseBot/4.1 (+https://github.com)"
+TIMEOUT = 20
+PLACEHOLDER_REPO = "your-username/daily-pulse-mac"
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+SAFETY_BLOCKLIST = (
+    "murder", "shooting", "massacre", "terrorist", "terrorism", "bombing", "suicide", "gore",
+    "cancer", "senator", "congressman", "trump", "biden", "republican", "democrat",
+)
+
+EDITORIAL_COPY_BY_SCENE: Dict[str, Dict[str, str]] = {
+    "prism_cipher": {
+        "title_zh": "密文色散 · 量子临界点",
+        "title_en": "Post-Quantum Dispersion",
+        "kicker_sub": "POST-QUANTUM DISPERSION",
+        "summary_zh": "当单色密文穿行黑曜石棱镜，数学秩序折射为七重防线光谱",
+    },
+    "quantum_vault": {
+        "title_zh": "量子晶盾 · 新代际边界",
+        "title_en": "Quantum Lattice Vault",
+        "kicker_sub": "QUANTUM LATTICE VAULT",
+        "summary_zh": "冰青六边形晶盾锁住抗量子密钥核心，静默守望下一代网络边界",
+    },
+    "neural_lattice": {
+        "title_zh": "智核晶格 · 推理微光",
+        "title_en": "Neural Reasoning Lattice",
+        "kicker_sub": "NEURAL REASONING LATTICE",
+        "summary_zh": "深海钛蓝突触阵列收敛于一点琥珀奇点，映照模型推理的秩序",
+    },
+    "silicon_wafer": {
+        "title_zh": "光刻晶圆 · 底层脉动",
+        "title_en": "Silicon Lithography Die",
+        "kicker_sub": "SILICON LITHOGRAPHY DIE",
+        "summary_zh": "靛蓝纳米硅片与蚀刻金线阵列，记录底层算力与系统的精密共振",
+    },
+    "orbital_horizon": {
+        "title_zh": "深空弧光 · 晨昏轨道",
+        "title_en": "Orbital Horizon",
+        "kicker_sub": "ORBITAL HORIZON",
+        "summary_zh": "冰蓝行星晨昏线与琥珀轨道弧交汇，在深空星幕写下今日坐标",
+    },
+    "aurora_magnetosphere": {
+        "title_zh": "极光磁幕 · 永夜微澜",
+        "title_en": "Aurora Magnetosphere",
+        "kicker_sub": "AURORA MAGNETOSPHERE",
+        "summary_zh": "松石绿磁层光帘掠过永夜山脊，记录清洁能源与地球物理的呼吸",
+    },
+    "tidal_cycle": {
+        "title_zh": "潮汐波律 · 自然回响",
+        "title_en": "Tidal Harmonic Cycle",
+        "kicker_sub": "TIDAL HARMONIC CYCLE",
+        "summary_zh": "弦月引力牵引三重海蓝涌浪，于方寸像素间留存自然生态的律动",
+    },
+    "golden_astrolabe": {
+        "title_zh": "时间星盘 · 复利刻度",
+        "title_en": "The Compounding Astrolabe",
+        "kicker_sub": "THE COMPOUNDING ASTROLABE",
+        "summary_zh": "古铜星轨、指数级金阶与琥珀沙漏，丈量时间赋予价值的复利",
+    },
+    "fuji_dawn": {
+        "title_zh": "绯霞富士 · 晨光初照",
+        "title_en": "Hokusai Vermilion Dawn",
+        "kicker_sub": "HOKUSAI VERMILION DAWN",
+        "summary_zh": "浮世普鲁士蓝、朱砂朝阳与湖面金波，构筑今日静谧的晨间构图",
+    },
+    "monolith_vigil": {
+        "title_zh": "静默纪念碑 · 远见长明",
+        "title_en": "Silent Monolith Vigil",
+        "kicker_sub": "SILENT MONOLITH VIGIL",
+        "summary_zh": "玄武岩柱中长明的两簇琥珀微光，致敬跨越时代的探索与记忆",
+    },
+}
+
+
+def _clean_text(value: Any, fallback: str, max_len: int = 160) -> str:
+    if not isinstance(value, str):
+        return fallback
+    cleaned = re.sub(r"[\x00-\x1f\x7f]+", " ", value).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    if not cleaned:
+        return fallback
+    return cleaned[:max_len]
+
+
+def _sanitize_http_url(value: Any, fallback: str = "https://github.com") -> str:
+    if not isinstance(value, str):
+        return fallback
+    candidate = re.sub(r"[\x00-\x1f\x7f\s]+", "", value.strip())
+    if not candidate:
+        return fallback
+    try:
+        parsed = urlparse(candidate)
+    except Exception:
+        return fallback
+    if parsed.scheme.lower() in ("http", "https") and parsed.netloc:
+        return candidate
+    return fallback
+
+
+def is_safe_editorial_topic(title: str) -> bool:
+    low = title.lower()
+    return not any(keyword_in_text(word, low) for word in SAFETY_BLOCKLIST)
+
+
+def fetch_global_trends() -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    with requests.Session() as session:
+        session.headers.update({"User-Agent": USER_AGENT})
+        try:
+            resp = session.get("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=TIMEOUT)
+            resp.raise_for_status()
+            ids = resp.json()[:15]
+        except Exception as exc:
+            print(f"[warn] HN topstories skipped: {type(exc).__name__}", file=sys.stderr)
+            ids = []
+
+        for sid in ids:
+            try:
+                st_resp = session.get(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=10)
+                if not st_resp.ok:
+                    continue
+                st = st_resp.json()
+                if st and isinstance(st.get("title"), str):
+                    title = _clean_text(st["title"], "", max_len=200)
+                    if title and is_safe_editorial_topic(title):
+                        raw_url = st.get("url") or f"https://news.ycombinator.com/item?id={sid}"
+                        items.append({
+                            "source": "Hacker News",
+                            "title": title,
+                            "url": _sanitize_http_url(raw_url, f"https://news.ycombinator.com/item?id={sid}"),
+                            "score": int(st.get("score") or 0),
+                        })
+            except Exception as exc:
+                print(f"[warn] HN item {sid} skipped: {type(exc).__name__}", file=sys.stderr)
+
+        try:
+            resp = session.get("https://trends.google.com/trending/rss?geo=US", timeout=TIMEOUT)
+            if resp.ok:
+                root = ET.fromstring(resp.text)
+                for item in root.findall(".//item")[:8]:
+                    t = _clean_text(item.findtext("title") or "", "", max_len=160)
+                    link = _sanitize_http_url(item.findtext("link") or "", "https://trends.google.com/")
+                    if t and is_safe_editorial_topic(t):
+                        items.append({"source": "Google Trends", "title": t, "url": link, "score": 25})
+        except Exception as exc:
+            print(f"[warn] Trends skipped: {type(exc).__name__}", file=sys.stderr)
+
+    if not items:
+        items.append({
+            "source": "DailyPulse",
+            "title": "Post-Quantum Cryptography Breakthrough",
+            "url": "https://github.com",
+            "score": 100,
+        })
+    return items
+
+
+def _format_kicker(date_str: str, kicker_sub: str) -> str:
+    d_dot = date_str.replace("-", ".")
+    clean_sub = _clean_text(kicker_sub, "DAILY PULSE", max_len=48).upper()
+    if clean_sub.startswith(d_dot):
+        return clean_sub
+    return f"{d_dot}  ·  {clean_sub}"
+
+
+def _build_scene_topic_copy(
+    scene_meta: Dict[str, Any],
+    headline: Dict[str, Any],
+    date_str: str,
+) -> Dict[str, str]:
+    sid = scene_meta["id"]
+    base = EDITORIAL_COPY_BY_SCENE[sid]
+    title_low = headline["title"].lower()
+
+    if sid == "prism_cipher" and keyword_in_text("post-quantum", title_low) and keyword_in_text("cloudflare", title_low):
+        return {
+            "topic_title_zh": "后量子跃迁 · 2027 新防线",
+            "topic_title_en": "Post-Quantum Horizon 2027",
+            "kicker": _format_kicker(date_str, "POST-QUANTUM DISPERSION"),
+            "summary_zh": "密文色散 · 当全球边缘网络迈向全量后量子加密，白光折射出七重防线光谱",
+        }
+    if sid == "neural_lattice" and any(keyword_in_text(k, title_low) for k in ("open-weight", "minimax", "qwen")):
+        return {
+            "topic_title_zh": "开源智核 · 推理晶格",
+            "topic_title_en": "Open-Weight Reasoning Lattice",
+            "kicker": _format_kicker(date_str, "NEURAL REASONING LATTICE"),
+            "summary_zh": "智核晶格 · 当开源权重与思维链彼此校准，深海矩阵点亮一点琥珀奇点",
+        }
+    if sid == "tidal_cycle" and any(keyword_in_text(k, title_low) for k in ("bee", "sea cow", "marine")):
+        return {
+            "topic_title_zh": "生态潮汐 · 自然微澜",
+            "topic_title_en": "Ecological Tidal Memory",
+            "kicker": _format_kicker(date_str, "TIDAL HARMONIC CYCLE"),
+            "summary_zh": "潮汐波律 · 在海蓝涌浪与弦月引力之间，铭记地球生态脆弱而坚韧的节律",
+        }
+
+    return {
+        "topic_title_zh": base["title_zh"],
+        "topic_title_en": base["title_en"],
+        "kicker": _format_kicker(date_str, base["kicker_sub"]),
+        "summary_zh": base["summary_zh"],
+    }
+
+
+def match_best_trend_and_scene(trends: List[Dict[str, Any]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    best_total = -1.0
+    best_pair: Tuple[Dict[str, Any], Dict[str, Any]] = (trends[0], SCENE_CATALOG[0])
+
+    for item in trends:
+        low = item["title"].lower()
+        for meta in SCENE_CATALOG:
+            kw_score = sum(
+                (4.0 if ("-" in kw or " " in kw) else 3.0)
+                for kw in meta["keywords"]
+                if keyword_in_text(kw, low)
+            )
+            if kw_score <= 0:
+                continue
+            momentum = min(3.5, item.get("score", 0) / 180.0)
+            total = kw_score + momentum
+            if total > best_total:
+                best_total = total
+                best_pair = (item, meta)
+
+    if best_total < 0:
+        top_item = max(trends, key=lambda x: x.get("score", 0))
+        return top_item, match_scene_meta_by_keywords(top_item["title"])
+    return best_pair
+
+
+def _match_best_trend_for_scene(trends: List[Dict[str, Any]], scene_meta: Dict[str, Any]) -> Dict[str, Any]:
+    best_score = -1.0
+    best_item = trends[0]
+    for item in trends:
+        low = item["title"].lower()
+        score = sum(3.0 for kw in scene_meta["keywords"] if keyword_in_text(kw, low))
+        if score > best_score:
+            best_score = score
+            best_item = item
+    return best_item
+
+
+def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if gemini_key:
+        try:
+            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+            r = requests.post(
+                url,
+                headers={"x-goog-api-key": gemini_key},
+                json={
+                    "contents": [{"parts": [{"text": system_prompt + "\n\n" + user_prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4},
+                },
+                timeout=40,
+            )
+            if r.ok:
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            print(f"[warn] Gemini returned HTTP {r.status_code}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[warn] Gemini call skipped: {type(exc).__name__}", file=sys.stderr)
+
+    if openai_key:
+        try:
+            r = requests.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {openai_key}"},
+                json={
+                    "model": "gpt-4o-mini",
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=40,
+            )
+            if r.ok:
+                return r.json()["choices"][0]["message"]["content"]
+            print(f"[warn] OpenAI returned HTTP {r.status_code}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[warn] OpenAI call skipped: {type(exc).__name__}", file=sys.stderr)
+    return None
+
+
+def select_daily_mosaic_theme(trends: List[Dict[str, Any]], date_str: str) -> Dict[str, Any]:
+    catalog_desc = "\n".join(
+        f"- {s['id']} ({s['category']} · {s['name_zh']} / {s['name_en']}): keywords={','.join(s['keywords'][:8])}"
+        for s in SCENE_CATALOG
+    )
+    trends_text = "\n".join(
+        f"- [{t['source']} | score={t.get('score', 0)}] {t['title']} ({t['url']})"
+        for t in trends[:16]
+    )
+
+    system_prompt = (
+        "You are the editorial director for DailyPulse, a museum-grade macOS 80x45 pixel-tile mosaic service.\n"
+        "1. Skip graphic violence, bleak medical rants, or divisive partisan politics; for major historical memorials use monolith_vigil or golden_astrolabe.\n"
+        "2. Pick today's single most inspiring global headline and match it to the BEST scene_id from the 10-scene catalog below.\n"
+        "3. Return ONLY valid JSON:\n"
+        "{\n"
+        '  "scene_id": "exact_id_from_catalog",\n'
+        '  "topic_title_zh": "8-14字克制诗意中文标题",\n'
+        '  "topic_title_en": "3-6 word poetic English title",\n'
+        '  "kicker": "简洁英文副标（3-5词大写，不含日期）",\n'
+        '  "summary_zh": "16-28字极简美术馆微铭文注脚",\n'
+        '  "headline_raw": "所选原始新闻英文标题",\n'
+        '  "source_name": "来源名称",\n'
+        '  "source_url": "原始新闻URL"\n'
+        "}\n\n"
+        f"10-SCENE 80x45 MOSAIC CATALOG:\n{catalog_desc}"
+    )
+    user_prompt = f"Date: {date_str}\nToday's global trends:\n{trends_text}\nOutput JSON only."
+
+    raw = _call_llm_json(system_prompt, user_prompt)
+    if raw:
+        try:
+            cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+            picked = json.loads(cleaned)
+            if not isinstance(picked, dict):
+                raise ValueError("LLM output JSON root is not an object")
+            sid = picked.get("scene_id") if isinstance(picked.get("scene_id"), str) else ""
+            meta = SCENE_META_BY_ID.get(sid)
+            if meta is not None:
+                matched_trend = _match_best_trend_for_scene(trends, meta)
+                fallback_totem = TOTEM_BY_ID[meta["fallback_totem_id"]]
+                base_copy = EDITORIAL_COPY_BY_SCENE[meta["id"]]
+                kicker_sub = _clean_text(picked.get("kicker"), base_copy["kicker_sub"], max_len=48)
+                return {
+                    "date": date_str,
+                    "render_mode": "mosaic_80x45",
+                    "scene_id": meta["id"],
+                    "totem_id": fallback_totem["id"],
+                    "topic_title_zh": _clean_text(picked.get("topic_title_zh"), base_copy["title_zh"], max_len=40),
+                    "topic_title_en": _clean_text(picked.get("topic_title_en"), base_copy["title_en"], max_len=60),
+                    "kicker": _format_kicker(date_str, kicker_sub),
+                    "summary_zh": _clean_text(picked.get("summary_zh"), base_copy["summary_zh"], max_len=80),
+                    "headline_raw": _clean_text(picked.get("headline_raw"), matched_trend["title"], max_len=160),
+                    "source_name": _clean_text(picked.get("source_name"), matched_trend["source"], max_len=40),
+                    "source_url": _sanitize_http_url(picked.get("source_url"), matched_trend["url"]),
+                    "palette": meta["palette"],
+                    "totem_rows": fallback_totem["rows"],
+                }
+            print(f"[warn] LLM returned unknown scene_id '{sid}'; using deterministic fallback.", file=sys.stderr)
+        except Exception as exc:
+            print(f"[warn] LLM JSON parse fallback: {type(exc).__name__}", file=sys.stderr)
+
+    best_trend, matched_meta = match_best_trend_and_scene(trends)
+    copy = _build_scene_topic_copy(matched_meta, best_trend, date_str)
+    fallback_totem = TOTEM_BY_ID[matched_meta["fallback_totem_id"]]
+    return {
+        "date": date_str,
+        "render_mode": "mosaic_80x45",
+        "scene_id": matched_meta["id"],
+        "totem_id": fallback_totem["id"],
+        "topic_title_zh": copy["topic_title_zh"],
+        "topic_title_en": copy["topic_title_en"],
+        "kicker": copy["kicker"],
+        "summary_zh": copy["summary_zh"],
+        "headline_raw": best_trend["title"],
+        "source_name": best_trend["source"],
+        "source_url": _sanitize_http_url(best_trend["url"]),
+        "palette": matched_meta["palette"],
+        "totem_rows": fallback_totem["rows"],
+    }
+
+
+def select_master_totem_with_llm(trends: List[Dict[str, Any]], date_str: str) -> Dict[str, Any]:
+    catalog_desc = "\n".join(
+        f"- {t['id']} ({t['category']} · {t['name_zh']} / {t['name_en']}): keywords={','.join(t['keywords'][:6])}"
+        for t in TOTEM_LIBRARY
+    )
+    trends_text = "\n".join(f"- [{t['source']}] {t['title']} ({t['url']})" for t in trends[:16])
+
+    system_prompt = (
+        "You are the editorial director for DailyPulse, a museum-grade macOS wallpaper & screensaver service.\n"
+        "1. Skip graphic violence or divisive partisan politics; for major historical memorials use dignified totems.\n"
+        "2. Pick today's single most compelling global headline and match it to the BEST totem_id.\n"
+        "3. Return ONLY valid JSON with totem_id, topic_title_zh, topic_title_en, summary_zh, source_name, source_url.\n\n"
+        f"30-TOTEM MASTER CATALOG:\n{catalog_desc}"
+    )
+    user_prompt = f"Date: {date_str}\nToday's global trends:\n{trends_text}\nOutput JSON only."
+
+    raw = _call_llm_json(system_prompt, user_prompt)
+    if raw:
+        try:
+            cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+            picked = json.loads(cleaned)
+            if isinstance(picked, dict):
+                tid = picked.get("totem_id") if isinstance(picked.get("totem_id"), str) else ""
+                totem = TOTEM_BY_ID.get(tid)
+                if totem is not None:
+                    return {
+                        "date": date_str,
+                        "render_mode": "totem_11x11",
+                        "totem_id": totem["id"],
+                        "topic_title_zh": _clean_text(picked.get("topic_title_zh"), totem["name_zh"], max_len=40),
+                        "topic_title_en": _clean_text(picked.get("topic_title_en"), totem["name_en"], max_len=60),
+                        "summary_zh": _clean_text(picked.get("summary_zh"), f"今日全球焦点：{trends[0]['title'][:36]}", max_len=80),
+                        "headline_raw": _clean_text(picked.get("headline_raw"), trends[0]["title"], max_len=160),
+                        "source_name": _clean_text(picked.get("source_name"), trends[0]["source"], max_len=40),
+                        "source_url": _sanitize_http_url(picked.get("source_url"), trends[0]["url"]),
+                        "palette": totem["palette"],
+                        "totem_rows": totem["rows"],
+                    }
+        except Exception as exc:
+            print(f"[warn] LLM JSON parse fallback: {type(exc).__name__}", file=sys.stderr)
+
+    matched = match_totem_by_keywords(trends[0]["title"])
+    return {
+        "date": date_str,
+        "render_mode": "totem_11x11",
+        "totem_id": matched["id"],
+        "topic_title_zh": f"{matched['name_zh']} · 今日脉搏",
+        "topic_title_en": matched["name_en"],
+        "summary_zh": f"{trends[0]['source']} 今日焦点：{trends[0]['title'][:38]}",
+        "headline_raw": trends[0]["title"],
+        "source_name": trends[0]["source"],
+        "source_url": _sanitize_http_url(trends[0]["url"]),
+        "palette": matched["palette"],
+        "totem_rows": matched["rows"],
+    }
+
+
+def hex_rgb(h: str) -> Tuple[int, int, int]:
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)) if len(h) == 6 else (12, 25, 51)
+
+
+def render_totem_wallpaper(theme: Dict[str, Any], width: int = 3840, height: int = 2160) -> Image.Image:
+    bg = hex_rgb(theme["palette"]["bg_hex"])
+    fg = hex_rgb(theme["palette"]["fg_hex"])
+    acc = hex_rgb(theme["palette"]["accent_hex"])
+
+    ss = 2
+    w, h = width * ss, height * ss
+    img = Image.new("RGBA", (w, h), (*bg, 255))
+    draw = ImageDraw.Draw(img)
+
+    dot_col = (min(255, bg[0] + 19), min(255, bg[1] + 19), min(255, bg[2] + 24), 255)
+    step = 42 * ss
+    r_dot = 2 * ss
+    for y in range(step // 2, h, step):
+        for x in range(step // 2, w, step):
+            draw.ellipse([x - r_dot, y - r_dot, x + r_dot, y + r_dot], fill=dot_col)
+
+    rows: List[str] = theme["totem_rows"]
+    nrows = len(rows)
+    ncols = max(len(r) for r in rows)
+    pitch = 56 * ss
+    gap = round(pitch * 0.18)
+    tile = pitch - gap
+    radius = round(tile * 0.24)
+    totem_w = ncols * pitch - gap
+    totem_h = nrows * pitch - gap
+    sx = (w - totem_w) // 2
+    sy = (h - totem_h) // 2
+
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == ".":
+                continue
+            is_acc = ch in ("@", "*")
+            col = acc if is_acc else fg
+            x0 = sx + c * pitch
+            y0 = sy + r * pitch
+            draw.rounded_rectangle([x0, y0 + 2 * ss, x0 + tile, y0 + tile + 2 * ss], radius=radius, fill=(0, 0, 0, 68))
+            draw.rounded_rectangle([x0, y0, x0 + tile, y0 + tile], radius=radius, fill=(*col, 255))
+            draw.rounded_rectangle(
+                [x0 + ss, y0 + ss, x0 + tile - ss, y0 + tile - ss],
+                radius=max(1, radius - ss),
+                outline=(255, 255, 255, 20 if is_acc else 45),
+                width=ss,
+            )
+
+    return img.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _is_placeholder_entry(entry: Dict[str, Any]) -> bool:
+    for key in ("wallpaper_url", "preview_url", "theme_url"):
+        val = entry.get(key)
+        if isinstance(val, str) and f"/{PLACEHOLDER_REPO}/" in val:
+            return True
+    return False
+
+
+def _load_json_list_entries(path: Path) -> List[Dict[str, Any]]:
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("entries"), list):
+            return [
+                e for e in data["entries"]
+                if isinstance(e, dict) and isinstance(e.get("date"), str) and DATE_RE.match(e["date"])
+            ]
+    except Exception:
+        pass
+    return []
+
+
+def _merge_entries(
+    existing: List[Dict[str, Any]],
+    new_entry: Dict[str, Any],
+    repo: str = "",
+) -> List[Dict[str, Any]]:
+    filter_placeholder = bool(repo and repo != PLACEHOLDER_REPO)
+    by_date: Dict[str, Dict[str, Any]] = {}
+    for e in existing:
+        if filter_placeholder and _is_placeholder_entry(e):
+            continue
+        by_date[e["date"]] = e
+    by_date[new_entry["date"]] = new_entry
+    return sorted(by_date.values(), key=lambda x: x["date"], reverse=True)
+
+
+def _escape_md_cell(text: str, max_len: int = 100) -> str:
+    cleaned = _clean_text(text, "", max_len=max_len)
+    cleaned = cleaned.replace("<!--", "").replace("-->", "")
+    for ch, rep in (
+        ("\\", "\\\\"),
+        ("|", "\\|"),
+        ("[", "\\["),
+        ("]", "\\]"),
+        ("(", "\\("),
+        (")", "\\)"),
+        ("`", "\\`"),
+        ("<", "&lt;"),
+        (">", "&gt;"),
+    ):
+        cleaned = cleaned.replace(ch, rep)
+    return cleaned
+
+
+def _escape_md_url(url: str) -> str:
+    safe = _sanitize_http_url(url, "https://github.com")
+    return safe.replace("(", "%28").replace(")", "%29")
+
+
+def _update_readme_gallery(readme_path: Path, entries: List[Dict[str, Any]], repo: str) -> None:
+    if not readme_path.exists():
+        return
+    start_marker = "<!-- DAILYPULSE:GALLERY:START -->"
+    end_marker = "<!-- DAILYPULSE:GALLERY:END -->"
+
+    lines = [
+        start_marker,
+        "## 最近 7 天全球热点与像素日历档案",
+        "",
+        "| 日期 | 主题作品 | 今日热点出处 | 4K 壁纸 / 屏保预览 |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for e in entries[:7]:
+        d = e["date"]
+        title = f"**{_escape_md_cell(e.get('topic_title_zh', ''), 48)}**"
+        headline = _escape_md_cell(e.get("headline_raw") or e.get("summary_zh") or "", 96)
+        src_url = _escape_md_url(e.get("source_url") or "https://github.com")
+        src_name = _escape_md_cell(e.get("source_name") or "Source", 30)
+        wp_url = e.get("wallpaper_url") or ""
+        pv_url = e.get("preview_url") or wp_url
+        if wp_url:
+            links = f"[4K 壁纸]({_escape_md_url(wp_url)}) · [屏保预览]({_escape_md_url(pv_url)})"
+        else:
+            links = "-"
+        lines.append(f"| `{d}` | {title} | [{headline}]({src_url}) ({src_name}) | {links} |")
+
+    lines.append("")
+    if repo and repo != PLACEHOLDER_REPO and "/" in repo:
+        owner, name = repo.split("/", 1)
+        lines.append(f"> 在线日历展览馆：`https://{owner}.github.io/{name}/`")
+    lines.append(end_marker)
+    block = "\n".join(lines)
+
+    content = readme_path.read_text(encoding="utf-8")
+    if start_marker in content and end_marker in content:
+        pre = content.split(start_marker, 1)[0].rstrip()
+        post = content.split(end_marker, 1)[1].lstrip()
+        updated = f"{pre}\n\n{block}\n\n{post}".rstrip() + "\n"
+    else:
+        updated = content.rstrip() + "\n\n" + block + "\n"
+    readme_path.write_text(updated, encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="DailyPulse Cloud Theme & Monthly Archive Generator")
+    parser.add_argument("--repo", default=os.getenv("GITHUB_REPOSITORY", PLACEHOLDER_REPO))
+    parser.add_argument("--out-dir", default="dist/daily-pack")
+    parser.add_argument("--manifest", default="manifest.json")
+    parser.add_argument("--archive-dir", default="archive")
+    parser.add_argument("--docs-dir", default="docs")
+    parser.add_argument("--readme", default="README.md")
+    parser.add_argument("--mode", choices=["mosaic", "totem"], default="mosaic")
+    parser.add_argument("--scene-id", default="", help="Optional explicit 80x45 scene ID override")
+    parser.add_argument("--totem-id", default="", help="Optional explicit 11x11 totem ID override")
+    parser.add_argument("--date", default="", help="Override date YYYY-MM-DD (default: local today)")
+    parser.add_argument("--preview-out", default="", help="Optional extra path for 2560x1440 screensaver preview")
+    parser.add_argument("--time-str", default="", help="Optional HH:MM clock time for screensaver preview")
+    parser.add_argument("--title-zh", default="", help="Optional Chinese title override")
+    parser.add_argument("--title-en", default="", help="Optional English title override")
+    parser.add_argument("--summary-zh", default="", help="Optional Chinese micro-inscription override")
+    parser.add_argument("--kicker", default="", help="Optional English kicker override")
+    parser.add_argument("--headline-raw", default="", help="Optional raw headline override")
+    parser.add_argument("--offline-demo", action="store_true")
+    args = parser.parse_args()
+
+    today = args.date.strip() or dt.datetime.now().strftime("%Y-%m-%d")
+    if not DATE_RE.match(today):
+        print(f"[error] Invalid --date '{today}'. Expected YYYY-MM-DD.", file=sys.stderr)
+        sys.exit(2)
+
+    if args.scene_id and args.scene_id not in SCENE_META_BY_ID:
+        print(f"[error] Unknown --scene-id '{args.scene_id}'. Available: {', '.join(SCENE_META_BY_ID)}", file=sys.stderr)
+        sys.exit(2)
+
+    if args.totem_id and args.totem_id not in TOTEM_BY_ID:
+        print(f"[error] Unknown --totem-id '{args.totem_id}'.", file=sys.stderr)
+        sys.exit(2)
+
+    month_str = today[:7]
+    archive_tag = f"archive-{month_str}"
+    time_str = args.time_str.strip() or dt.datetime.now().strftime("%H:%M")
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wp_path = out_dir / "wallpaper.png"
+    pv_path = out_dir / "preview.png"
+
+    mode = "totem" if (args.totem_id and args.mode == "mosaic" and not args.scene_id) else args.mode
+
+    if mode == "totem":
+        if args.totem_id:
+            t = TOTEM_BY_ID[args.totem_id]
+            theme: Dict[str, Any] = {
+                "date": today,
+                "render_mode": "totem_11x11",
+                "totem_id": t["id"],
+                "topic_title_zh": t["name_zh"],
+                "topic_title_en": t["name_en"],
+                "summary_zh": f"DailyPulse 大师图腾母版：{t['category']} · {t['name_zh']}",
+                "headline_raw": t["name_en"],
+                "source_name": t["category"],
+                "source_url": "https://github.com",
+                "palette": t["palette"],
+                "totem_rows": t["rows"],
+            }
+        elif args.offline_demo:
+            t = TOTEM_BY_ID["cipher_unlatched"]
+            theme = {
+                "date": today,
+                "render_mode": "totem_11x11",
+                "totem_id": t["id"],
+                "topic_title_zh": "第一道缺口 · 后量子临界点",
+                "topic_title_en": t["name_en"],
+                "summary_zh": "当数学的锁扣弹开两格，缺口处亮起第一颗珊瑚红像素",
+                "headline_raw": "Post-Quantum Cryptography Breakthrough",
+                "source_name": "CRYPTOGRAPHY",
+                "source_url": "https://github.com",
+                "palette": t["palette"],
+                "totem_rows": t["rows"],
+            }
+        else:
+            trends = fetch_global_trends()
+            theme = select_master_totem_with_llm(trends, today)
+
+        if args.title_zh:
+            theme["topic_title_zh"] = _clean_text(args.title_zh, theme["topic_title_zh"], max_len=40)
+        if args.title_en:
+            theme["topic_title_en"] = _clean_text(args.title_en, theme["topic_title_en"], max_len=60)
+        if args.summary_zh:
+            theme["summary_zh"] = _clean_text(args.summary_zh, theme["summary_zh"], max_len=80)
+        if args.kicker:
+            theme["kicker"] = _format_kicker(today, args.kicker)
+        if args.headline_raw:
+            theme["headline_raw"] = _clean_text(args.headline_raw, theme.get("headline_raw", ""), max_len=160)
+
+        wp_img = render_totem_wallpaper(theme)
+        wp_img.save(wp_path, format="PNG", optimize=True)
+        shutil.copy2(wp_path, pv_path)
+        if args.preview_out:
+            p_extra = Path(args.preview_out)
+            if p_extra.resolve() != pv_path.resolve():
+                p_extra.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(pv_path, p_extra)
+        clock_style = "totem_pixel"
+    else:
+        if args.scene_id:
+            meta = SCENE_META_BY_ID[args.scene_id]
+            copy = EDITORIAL_COPY_BY_SCENE[meta["id"]]
+            fallback_totem = TOTEM_BY_ID[meta["fallback_totem_id"]]
+            theme = {
+                "date": today,
+                "render_mode": "mosaic_80x45",
+                "scene_id": meta["id"],
+                "totem_id": fallback_totem["id"],
+                "topic_title_zh": copy["title_zh"],
+                "topic_title_en": copy["title_en"],
+                "kicker": _format_kicker(today, copy["kicker_sub"]),
+                "summary_zh": copy["summary_zh"],
+                "headline_raw": meta["name_en"],
+                "source_name": meta["category"],
+                "source_url": "https://github.com",
+                "palette": meta["palette"],
+                "totem_rows": fallback_totem["rows"],
+            }
+        elif args.offline_demo:
+            meta = SCENE_META_BY_ID["prism_cipher"]
+            copy = EDITORIAL_COPY_BY_SCENE["prism_cipher"]
+            fallback_totem = TOTEM_BY_ID[meta["fallback_totem_id"]]
+            theme = {
+                "date": today,
+                "render_mode": "mosaic_80x45",
+                "scene_id": "prism_cipher",
+                "totem_id": fallback_totem["id"],
+                "topic_title_zh": copy["title_zh"],
+                "topic_title_en": copy["title_en"],
+                "kicker": _format_kicker(today, copy["kicker_sub"]),
+                "summary_zh": copy["summary_zh"],
+                "headline_raw": "Post-Quantum Cryptography Breakthrough",
+                "source_name": "CRYPTOGRAPHY",
+                "source_url": "https://github.com",
+                "palette": meta["palette"],
+                "totem_rows": fallback_totem["rows"],
+            }
+        else:
+            trends = fetch_global_trends()
+            theme = select_daily_mosaic_theme(trends, today)
+
+        if args.title_zh:
+            theme["topic_title_zh"] = _clean_text(args.title_zh, theme["topic_title_zh"], max_len=40)
+        if args.title_en:
+            theme["topic_title_en"] = _clean_text(args.title_en, theme["topic_title_en"], max_len=60)
+        if args.summary_zh:
+            theme["summary_zh"] = _clean_text(args.summary_zh, theme["summary_zh"], max_len=80)
+        if args.kicker:
+            theme["kicker"] = _format_kicker(today, args.kicker)
+        if args.headline_raw:
+            theme["headline_raw"] = _clean_text(args.headline_raw, theme.get("headline_raw", ""), max_len=160)
+
+        scene_pure = build_scene(
+            theme["scene_id"],
+            time_str=time_str,
+            with_clock=False,
+            kicker=theme.get("kicker"),
+            caption=theme.get("summary_zh"),
+            accent_hex=theme["palette"]["accent_hex"],
+        )
+        render_mosaic_board(scene_pure, wp_path, width=3840, height=2160, with_pill=False)
+        theme["mosaic_board"] = export_compact_board(scene_pure)
+        clock_style = "mosaic_80x45"
+
+        scene_preview = build_scene(
+            theme["scene_id"],
+            time_str=time_str,
+            with_clock=True,
+            kicker=theme.get("kicker"),
+            caption=theme.get("summary_zh"),
+            accent_hex=theme["palette"]["accent_hex"],
+        )
+        render_mosaic_board(
+            scene_preview,
+            pv_path,
+            width=2560,
+            height=1440,
+            with_pill=True,
+            pill_kicker=theme.get("kicker"),
+            pill_caption=theme.get("summary_zh"),
+        )
+        if args.preview_out:
+            p_extra = Path(args.preview_out)
+            if p_extra.resolve() != pv_path.resolve():
+                p_extra.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(pv_path, p_extra)
+
+    wp_sha = sha256_file(wp_path)
+    archive_dl = f"https://github.com/{args.repo}/releases/download/{archive_tag}"
+    latest_dl = f"https://github.com/{args.repo}/releases/download/daily-latest"
+
+    theme["clock_style"] = clock_style
+    theme["archive_tag"] = archive_tag
+    theme["wallpaper_url"] = f"{archive_dl}/{today}-wallpaper.png"
+    theme["preview_url"] = f"{archive_dl}/{today}-preview.png"
+    theme["theme_url"] = f"{archive_dl}/{today}-theme.json"
+    theme["latest_wallpaper_url"] = f"{latest_dl}/wallpaper.png"
+    theme["wallpaper_sha256"] = wp_sha
+
+    theme_path = out_dir / "theme.json"
+    theme_path.write_text(json.dumps(theme, ensure_ascii=False, indent=2), encoding="utf-8")
+    theme_sha = sha256_file(theme_path)
+
+    dated_wp = out_dir / f"{today}-wallpaper.png"
+    dated_pv = out_dir / f"{today}-preview.png"
+    dated_th = out_dir / f"{today}-theme.json"
+    shutil.copy2(wp_path, dated_wp)
+    shutil.copy2(pv_path, dated_pv)
+    shutil.copy2(theme_path, dated_th)
+
+    entry: Dict[str, Any] = {
+        "date": today,
+        "render_mode": theme["render_mode"],
+        "scene_id": theme.get("scene_id"),
+        "totem_id": theme["totem_id"],
+        "topic_title_zh": theme["topic_title_zh"],
+        "topic_title_en": theme["topic_title_en"],
+        "kicker": theme.get("kicker"),
+        "summary_zh": theme["summary_zh"],
+        "headline_raw": theme.get("headline_raw", ""),
+        "source_name": theme.get("source_name", ""),
+        "source_url": theme.get("source_url", ""),
+        "clock_style": clock_style,
+        "palette": theme["palette"],
+        "totem_rows": theme["totem_rows"],
+        "archive_tag": archive_tag,
+        "wallpaper_url": theme["wallpaper_url"],
+        "preview_url": theme["preview_url"],
+        "theme_url": theme["theme_url"],
+        "wallpaper_sha256": wp_sha,
+        "theme_sha256": theme_sha,
+    }
+
+    now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+    archive_dir = Path(args.archive_dir)
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    month_path = archive_dir / f"{month_str}.json"
+    month_entries = _merge_entries(_load_json_list_entries(month_path), entry, repo=args.repo)
+    month_payload = {
+        "month": month_str,
+        "updated_at": now_iso,
+        "total_days": len(month_entries),
+        "entries": month_entries,
+    }
+    month_path.write_text(json.dumps(month_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    index_path = archive_dir / "index.json"
+    all_entries = _merge_entries(_load_json_list_entries(index_path), entry, repo=args.repo)
+    months = sorted({e["date"][:7] for e in all_entries}, reverse=True)
+    index_payload = {
+        "updated_at": now_iso,
+        "repo": args.repo,
+        "total_days": len(all_entries),
+        "months": months,
+        "entries": all_entries,
+    }
+    index_path.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    manifest = {
+        "schema_version": 4,
+        "updated_at": now_iso,
+        "date": today,
+        "latest": entry,
+        "recent": all_entries[:7],
+    }
+    manifest_path = Path(args.manifest)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    docs_data_dir = Path(args.docs_dir) / "data"
+    docs_data_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(index_path, docs_data_dir / "index.json")
+    shutil.copy2(manifest_path, docs_data_dir / "manifest.json")
+
+    if args.readme:
+        _update_readme_gallery(Path(args.readme), all_entries, args.repo)
+
+    label = theme.get("scene_id") or theme["totem_id"]
+    print(f"[ok] Rendered {mode} '{label}' ({today}): {wp_path} ({wp_path.stat().st_size} bytes)")
+    print(f"[ok] Screensaver preview: {pv_path} ({pv_path.stat().st_size} bytes)")
+    print(f"[ok] Archive updated: {index_path} ({len(all_entries)} days across {len(months)} month(s))")
+
+
+if __name__ == "__main__":
+    main()

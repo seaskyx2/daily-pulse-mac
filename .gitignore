@@ -1,0 +1,12 @@
+build/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+*.dmg
+.env
+.env.*
+*.pem
+*.key

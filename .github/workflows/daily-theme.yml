@@ -1,0 +1,112 @@
+name: Daily Global Theme Generator
+
+on:
+  schedule:
+    # Runs every day at 23:17 UTC (07:17 Beijing Time), avoiding :00 peak queue jitter
+    - cron: '17 23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: daily-theme-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate-daily-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute unified date metadata (Asia/Shanghai)
+        id: meta
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          TODAY="$(date +%Y-%m-%d)"
+          MONTH="$(date +%Y-%m)"
+          echo "today=${TODAY}" >> "$GITHUB_OUTPUT"
+          echo "month=${MONTH}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install CJK fonts & Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          pip install -r cloud/requirements.txt
+
+      - name: Fetch global trends & generate daily 80x45 mosaic + monthly archive
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 cloud/generate_daily_theme.py \
+            --repo "${GITHUB_REPOSITORY}" \
+            --date "${{ steps.meta.outputs.today }}" \
+            --out-dir dist/daily-pack \
+            --manifest manifest.json \
+            --archive-dir archive \
+            --docs-dir docs \
+            --readme README.md
+
+      - name: Publish to monthly permanent archive Release & daily-latest pointer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TODAY="${{ steps.meta.outputs.today }}"
+          MONTH="${{ steps.meta.outputs.month }}"
+          ARCHIVE_TAG="archive-${MONTH}"
+
+          if gh release view "${ARCHIVE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${ARCHIVE_TAG}" \
+              "dist/daily-pack/${TODAY}-wallpaper.png" \
+              "dist/daily-pack/${TODAY}-preview.png" \
+              "dist/daily-pack/${TODAY}-theme.json" \
+              --clobber
+          else
+            gh release create "${ARCHIVE_TAG}" \
+              "dist/daily-pack/${TODAY}-wallpaper.png" \
+              "dist/daily-pack/${TODAY}-preview.png" \
+              "dist/daily-pack/${TODAY}-theme.json" \
+              --title "DailyPulse Archive (${MONTH})" \
+              --notes "Permanent daily wallpaper, preview, and theme.json archive for ${MONTH}"
+          fi
+
+          if gh release view daily-latest >/dev/null 2>&1; then
+            gh release upload daily-latest \
+              dist/daily-pack/wallpaper.png \
+              dist/daily-pack/preview.png \
+              dist/daily-pack/theme.json \
+              --clobber
+            gh release edit daily-latest --notes "Latest daily macOS wallpaper & screensaver theme updated on ${TODAY}"
+          else
+            gh release create daily-latest \
+              dist/daily-pack/wallpaper.png \
+              dist/daily-pack/preview.png \
+              dist/daily-pack/theme.json \
+              --title "Daily Latest Theme" \
+              --notes "Latest daily macOS wallpaper & screensaver theme (${TODAY})"
+          fi
+
+      - name: Commit updated manifest, calendar archive, GitHub Pages data, and README
+        run: |
+          TODAY="${{ steps.meta.outputs.today }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json archive/ docs/data/ README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily): archive theme for ${TODAY}"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              sleep 3
+            done
+            exit 1
+          fi

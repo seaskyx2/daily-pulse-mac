@@ -1,0 +1,55 @@
+name: Build macOS Client (Single-Bundle App)
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'client/**', 'build_client.sh' ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-client:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Universal Single-Bundle DailyPulse.app (.zip & .dmg)
+        env:
+          DAILYPULSE_DEFAULT_REPO: ${{ github.repository }}
+        run: |
+          chmod +x build_client.sh
+          ./build_client.sh
+
+      - name: Upload client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dailypulse-macos-client
+          path: |
+            dist/DailyPulse-macOS-Universal.dmg
+            dist/DailyPulse-macOS-Universal.zip
+
+  publish-release:
+    needs: build-macos-client
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download client artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dailypulse-macos-client
+          path: dist
+
+      - name: Publish Client Release on v* tag
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/DailyPulse-macOS-Universal.dmg
+            dist/DailyPulse-macOS-Universal.zip

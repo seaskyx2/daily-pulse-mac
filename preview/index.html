@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyPulse · 30 款大师级圆角像素图腾母版馆</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #08090c; color: #ededf2;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    padding: 14px 22px; background: rgba(14,15,20,0.92);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .brand p { font-size: 12px; color: #878d9f; margin-top: 2px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    background: #191b24; color: #c8cddb; border: 1px solid #2b2f3e;
+    padding: 6px 12px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  button:hover { color: #fff; border-color: #454c63; }
+  button.active { background: #2557eb; border-color: #5d87ff; color: #fff; font-weight: 600; }
+
+  .workspace {
+    flex: 1; display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+    gap: 18px; padding: 18px 22px; max-width: 1440px; width: 100%; margin: 0 auto;
+  }
+  @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+
+  .preview-col { display: flex; flex-direction: column; gap: 10px; }
+  .stage-box {
+    width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+    position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 24px 70px rgba(0,0,0,0.8);
+  }
+  canvas#hero { width: 100%; height: 100%; display: block; }
+  .stage-meta {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: #878d9f;
+  }
+
+  .atlas-col {
+    display: flex; flex-direction: column; gap: 10px;
+    background: #101218; border: 1px solid #202431; border-radius: 14px; padding: 14px;
+  }
+  .cat-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .grid-30 {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+  .totem-card {
+    background: #161922; border: 1px solid #252a3a; border-radius: 10px;
+    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .totem-card:hover { border-color: #4f5878; transform: translateY(-1px); }
+  .totem-card.selected { border-color: #60a5fa; background: #1c2539; box-shadow: 0 0 0 1px #60a5fa; }
+  .totem-card canvas { width: 54px; height: 54px; border-radius: 7px; display: block; }
+  .totem-card .t-name { font-size: 11px; color: #dce0ec; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>DailyPulse · 30 Master Totem Atlas</h1>
+    <p>6 大领域 × 30 款大师级圆角像素图腾母版库（点击右侧任意母版实时预览 Mac 屏保与壁纸）</p>
+  </div>
+  <div class="top-actions">
+    <button class="active" id="btnSaver">配套动态屏保</button>
+    <button id="btnWall">纯净 4K 壁纸</button>
+    <button id="btnFs">全屏预览</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="preview-col">
+    <div class="stage-box" id="stageBox">
+      <canvas id="hero" width="1280" height="720"></canvas>
+    </div>
+    <div class="stage-meta">
+      <span id="metaInfo"></span>
+      <span>黄金参数：11×11 网格 · 圆角 24% · 砖缝 18% · 微点阵 +7% · 点睛像素呼吸</span>
+    </div>
+  </div>
+
+  <div class="atlas-col">
+    <div class="cat-bar" id="catBar"></div>
+    <div class="grid-30" id="grid30"></div>
+  </div>
+</div>
+
+<script>
+const TOTEMS = [{"id": "cipher_unlatched", "category": "安全与密码", "name_zh": "第一道缺口", "name_en": "Unlatched Cipher", "keywords": ["crypto", "cipher", "quantum", "rsa", "encryption", "breach", "hack", "zero-day", "cve", "vulnerability", "password", "key"], "palette": {"bg_hex": "#0C1933", "fg_hex": "#EEF4FF", "accent_hex": "#FF453A"}, "rows": ["...#####...", "..#.....#..", "..#.....#..", "..#.....@..", "..#........", ".#########.", ".#########.", ".####.####.", ".####.####.", ".#########.", ".#########."]}, {"id": "aegis_shield", "category": "安全与密码", "name_zh": "零日护盾", "name_en": "Aegis Defense", "keywords": ["defense", "security", "patch", "shield", "firewall", "ebpf", "kernel", "sandbox", "audit", "trust"], "palette": {"bg_hex": "#091612", "fg_hex": "#E6F7F0", "accent_hex": "#10B981"}, "rows": [".#########.", "###########", "##.......##", "##.......##", "##...@...##", ".##.....##.", ".##.....##.", "..##...##..", "...##.##...", "....###....", ".....#....."]}, {"id": "skeleton_key", "category": "安全与密码", "name_zh": "主密钥", "name_en": "Sovereign Key", "keywords": ["passkey", "auth", "identity", "token", "oauth", "ssh", "pgp", "signing", "certificate"], "palette": {"bg_hex": "#141118", "fg_hex": "#F3EFFA", "accent_hex": "#F59E0B"}, "rows": ["...#####...", "..##...##..", "..#.....#..", "..##...##..", "...#####...", ".....#.....", ".....###...", ".....#.....", ".....#@#...", ".....#.....", ".....#....."]}, {"id": "firewall_bastion", "category": "安全与密码", "name_zh": "边界防线", "name_en": "Bastion Gate", "keywords": ["ddos", "cloudflare", "network", "border", "gateway", "isolation", "containment", "sre"], "palette": {"bg_hex": "#171110", "fg_hex": "#F5EBE9", "accent_hex": "#FF6B4A"}, "rows": ["##..###..##", "##..###..##", "###########", "###.###.###", "###########", "##...#...##", "##...@...##", "##.......##", "####...####", "####...####", "###########"]}, {"id": "sentinel_eye", "category": "安全与密码", "name_zh": "全视洞察", "name_en": "Sentinel Lens", "keywords": ["privacy", "surveillance", "vision", "observability", "monitor", "detection", "transparency"], "palette": {"bg_hex": "#08141C", "fg_hex": "#E8F6FF", "accent_hex": "#00D4FF"}, "rows": ["...........", "...........", "...#####...", ".##.....##.", "##..###..##", "#..#.@.#..#", "##..###..##", ".##.....##.", "...#####...", "...........", "..........."]}, {"id": "silicon_wafer", "category": "科技与算力", "name_zh": "算力之心", "name_en": "Silicon Die", "keywords": ["chip", "nvidia", "gpu", "tsmc", "apple silicon", "cpu", "semiconductor", "npu", "processor", "hardware"], "palette": {"bg_hex": "#0D1117", "fg_hex": "#E6EDF3", "accent_hex": "#38BDF8"}, "rows": ["..#..#..#..", "..#######..", "###.....###", ".#..###..#.", "###.#@#..##", ".#..###..#.", "###.....###", "..#######..", "..#..#..#..", "...........", "..........."]}, {"id": "neural_spark", "category": "科技与算力", "name_zh": "涌现时刻", "name_en": "Emergent Spark", "keywords": ["ai", "llm", "agi", "model", "openai", "gemini", "claude", "neural", "reasoning", "agent", "robotics"], "palette": {"bg_hex": "#110D1C", "fg_hex": "#F0EBFF", "accent_hex": "#A855F7"}, "rows": [".....#.....", ".....#.....", "..#..#..#..", "...#.#.#...", "....###....", "#####@#####", "....###....", "...#.#.#...", "..#..#..#..", ".....#.....", ".....#....."]}, {"id": "terminal_prompt", "category": "科技与算力", "name_zh": "第一行指令", "name_en": "Root Prompt", "keywords": ["linux", "open source", "git", "compiler", "rust", "python", "swift", "developer", "code", "terminal"], "palette": {"bg_hex": "#08120B", "fg_hex": "#DDFCE6", "accent_hex": "#22C55E"}, "rows": ["...........", ".##........", "..##.......", "...##......", "....##.....", "...##......", "..##.......", ".##..@@@@..", "...........", "...........", "..........."]}, {"id": "qubit_prism", "category": "科技与算力", "name_zh": "叠加态", "name_en": "Qubit Lattice", "keywords": ["qubit", "superconductor", "computing", "physics", "fusion", "photon", "laser", "optics"], "palette": {"bg_hex": "#0A1324", "fg_hex": "#EBF3FF", "accent_hex": "#60A5FA"}, "rows": ["...#####...", "..##...##..", ".#.#...#.#.", "#########..", "#..#...#.#.", "#..#.@.#..#", ".#.#...#..#", "..#########", ".#.#...#.#.", "..##...##..", "...#####..."]}, {"id": "signal_uplink", "category": "科技与算力", "name_zh": "星链脉冲", "name_en": "Global Uplink", "keywords": ["6g", "satellite", "starlink", "wireless", "spectrum", "telecom", "radio", "internet", "protocol"], "palette": {"bg_hex": "#0E151A", "fg_hex": "#EAF2F7", "accent_hex": "#F43F5E"}, "rows": ["..##...##..", ".#..#.#..#.", "#..#.#.#..#", "#.#..@..#.#", ".#...#...#.", "....###....", "....###....", "...##.##...", "...#...#...", "..##...##..", ".#########."]}, {"id": "compound_steps", "category": "财经与价值", "name_zh": "复利阶梯", "name_en": "Compounding Ascent", "keywords": ["market", "stock", "record", "rally", "gdp", "growth", "earnings", "ipo", "wealth", "invest"], "palette": {"bg_hex": "#15130F", "fg_hex": "#F4EFE6", "accent_hex": "#EAB308"}, "rows": [".........@.", "........###", "........###", "......#####", "......#####", "....#######", "....#######", "..#########", "..#########", "###########", "###########"]}, {"id": "balance_scale", "category": "财经与价值", "name_zh": "价值天平", "name_en": "Equilibrium Scale", "keywords": ["fed", "interest rate", "central bank", "antitrust", "law", "court", "regulation", "trade", "tariff", "policy"], "palette": {"bg_hex": "#12151C", "fg_hex": "#EDF1F7", "accent_hex": "#F59E0B"}, "rows": [".....@.....", ".#########.", ".#...#...#.", "#.#..#..#.#", "#.#..#..#.#", "###..#..###", ".....#.....", ".....#.....", "....###....", "..#######..", "..........."]}, {"id": "lighthouse_beam", "category": "财经与价值", "name_zh": "周期灯塔", "name_en": "Harbor Beacon", "keywords": ["recession", "volatility", "safe haven", "guidance", "outlook", "forecast", "navigation", "strategy"], "palette": {"bg_hex": "#0B1622", "fg_hex": "#ECF3FA", "accent_hex": "#FBBF24"}, "rows": ["....###....", "*..#.@.#..*", "...#####...", "....###....", "....###....", "...#####...", "...#####...", "..#######..", "..#######..", "###########", ".##..##..##"]}, {"id": "reserve_anchor", "category": "财经与价值", "name_zh": "价值之锚", "name_en": "Gold Standard", "keywords": ["gold", "treasury", "bond", "currency", "reserve", "stability", "bank", "liquidity"], "palette": {"bg_hex": "#161311", "fg_hex": "#F5EFEA", "accent_hex": "#D97706"}, "rows": ["....###....", "...#...@...", "....###....", ".....#.....", "..#######..", ".....#.....", "#....#....#", "##...#...##", ".##..#..##.", "..#######..", "....###...."]}, {"id": "pendulum_arc", "category": "财经与价值", "name_zh": "钟摆周期", "name_en": "Cycle Pendulum", "keywords": ["cycle", "inflation", "cpi", "macro", "shift", "pivot", "momentum", "correction"], "palette": {"bg_hex": "#131418", "fg_hex": "#ECEEF4", "accent_hex": "#F97316"}, "rows": ["..#######..", ".....#.....", ".....#.....", "......#....", "......#....", ".......#...", "......###..", ".....##@##.", "......###..", "..*..*..*..", "..........."]}, {"id": "ringed_planet", "category": "太空与探索", "name_zh": "深空环卫", "name_en": "Orbital Ring", "keywords": ["planet", "exoplanet", "saturn", "jupiter", "astronomy", "orbit", "cosmos", "solar system", "probe"], "palette": {"bg_hex": "#080B16", "fg_hex": "#EEF1FF", "accent_hex": "#F59E0B"}, "rows": [".........@.", "...#####...", "..#######.#", "..#######..", ".#######...", "#######....", "######.#...", "..#####....", ".#.........", "...........", "..........."]}, {"id": "lunar_ascent", "category": "太空与探索", "name_zh": "星际启航", "name_en": "Ascent Stage", "keywords": ["spacex", "starship", "nasa", "rocket", "launch", "moon", "artemis", "mars", "astronaut"], "palette": {"bg_hex": "#090F1E", "fg_hex": "#F0F5FF", "accent_hex": "#FF5733"}, "rows": [".....#.....", "....###....", "...#####...", "...##.##...", "...#####...", "..#######..", "..#######..", ".##.###.##.", ".#..###..#.", ".....@.....", "....*.*...."]}, {"id": "hex_mirror", "category": "太空与探索", "name_zh": "深空之镜", "name_en": "Deep Field Mirror", "keywords": ["jwst", "webb", "telescope", "galaxy", "nebula", "black hole", "astrophysics", "dark matter"], "palette": {"bg_hex": "#070A12", "fg_hex": "#E5ECF6", "accent_hex": "#FACC15"}, "rows": ["...##.##...", "..#######..", "...##.##...", ".##..@..##.", "####@@@####", ".##..@..##.", "...##.##...", "..#######..", "...##.##...", "...........", "..........."]}, {"id": "eclipse_corona", "category": "太空与探索", "name_zh": "日冕钻石环", "name_en": "Diamond Ring", "keywords": ["eclipse", "corona", "sun", "solar flare", "aurora", "solstice", "equinox", "celestial"], "palette": {"bg_hex": "#08080C", "fg_hex": "#F5F5F7", "accent_hex": "#FDE047"}, "rows": ["........*..", "...#####@..", "..##...###.", ".##.....##.", ".#.......#.", ".#.......#.", ".#.......#.", ".##.....##.", "..##...##..", "...#####...", "..........."]}, {"id": "dna_helix", "category": "太空与探索", "name_zh": "生命双螺旋", "name_en": "Helix Code", "keywords": ["crispr", "gene", "biology", "medicine", "vaccine", "longevity", "protein", "alphafold", "nobel"], "palette": {"bg_hex": "#081717", "fg_hex": "#E6FAFA", "accent_hex": "#2DD4BF"}, "rows": [".##.....##.", "..##...##..", "...#####...", "....###....", "..##.@.##..", ".#########.", "..##...##..", "....###....", "...#####...", "..##...##..", ".##.....##."]}, {"id": "hourglass_friend", "category": "人文与纪念", "name_zh": "时间之友", "name_en": "Sand of Time", "keywords": ["buffett", "passes away", "dies", "memoriam", "obituary", "tribute", "legacy", "farewell", "lifetime", "century"], "palette": {"bg_hex": "#171513", "fg_hex": "#F2ECE1", "accent_hex": "#E8A838"}, "rows": [".#########.", ".#.......#.", ".#.......#.", "..#.....#..", "...#...#...", ".....@.....", "...#...#...", "..#..*..#..", ".#..***..#.", ".#.*****.#.", ".#########."]}, {"id": "vigil_candle", "category": "人文与纪念", "name_zh": "长明之烛", "name_en": "Quiet Vigil", "keywords": ["remembrance", "memorial", "candle", "peace", "mourning", "honor", "anniversary"], "palette": {"bg_hex": "#14110F", "fg_hex": "#F4EDE4", "accent_hex": "#FB923C"}, "rows": [".....@.....", "....*@*....", ".....*.....", "...........", "....###....", "....###....", "....###....", "....###....", "....###....", "..#######..", "..........."]}, {"id": "silent_monolith", "category": "人文与纪念", "name_zh": "丰碑与星", "name_en": "Silent Monolith", "keywords": ["history", "milestone", "era", "heritage", "museum", "archaeology", "civilization", "philosophy"], "palette": {"bg_hex": "#0E1015", "fg_hex": "#EAEEF7", "accent_hex": "#FDE68A"}, "rows": [".....@.....", "...........", "....###....", "....###....", "....###....", "....###....", "....###....", "....###....", "....###....", "..#######..", ".#########."]}, {"id": "olive_branch", "category": "人文与纪念", "name_zh": "和解之叶", "name_en": "Olive Branch", "keywords": ["treaty", "accord", "diplomacy", "harmony", "united", "humanitarian", "summit", "agreement"], "palette": {"bg_hex": "#0D1611", "fg_hex": "#ECF7F0", "accent_hex": "#4ADE80"}, "rows": ["........@..", "......##.#.", ".....##..#.", "...##..###.", "....####...", "..##.##....", "...###.##..", "..##..##...", ".##........", "...........", "..........."]}, {"id": "immortal_quill", "category": "人文与纪念", "name_zh": "思想绝响", "name_en": "Fountain Nib", "keywords": ["literature", "book", "author", "poet", "press", "journalism", "essay", "culture", "art"], "palette": {"bg_hex": "#161316", "fg_hex": "#F5EFF5", "accent_hex": "#EAB308"}, "rows": [".....#.....", "....###....", "...##.##...", "...##.##...", "..###.###..", "..###@###..", "..#######..", "...#####...", "...#####...", "..#######..", "..........."]}, {"id": "polar_iceberg", "category": "自然与盛会", "name_zh": "冰川水线", "name_en": "Glacial Line", "keywords": ["climate", "arctic", "antarctic", "glacier", "ocean", "warming", "carbon", "environment"], "palette": {"bg_hex": "#071824", "fg_hex": "#E8F7FF", "accent_hex": "#38BDF8"}, "rows": [".....#.....", "....###....", "...#####...", "###########", "..#######..", "..#######..", "...#####...", "....###....", ".....#.....", ".....@.....", "..........."]}, {"id": "clean_meridian", "category": "自然与盛会", "name_zh": "清洁破晓", "name_en": "Clean Sunrise", "keywords": ["solar", "renewable", "clean energy", "battery", "grid", "sustainability", "dawn", "new year"], "palette": {"bg_hex": "#181109", "fg_hex": "#FFF5EB", "accent_hex": "#F97316"}, "rows": [".....#.....", "..#.....#..", "....###....", "...##@##...", "..###*###..", "###########", "...........", ".#########.", "...........", "...#####...", "..........."]}, {"id": "earth_pulse", "category": "自然与盛会", "name_zh": "大地脉搏", "name_en": " Vital Pulse", "keywords": ["health", "heartbeat", "vital", "breakthrough", "energy", "wave", "frequency", "seismic"], "palette": {"bg_hex": "#160E10", "fg_hex": "#F9ECEF", "accent_hex": "#F43F5E"}, "rows": ["...........", ".....@.....", ".....#.....", "....#.#....", "....#.#....", "###.#.#.###", "...#...#...", ".......#...", "...........", "...........", "..........."]}, {"id": "laurel_crown", "category": "自然与盛会", "name_zh": "桂冠时刻", "name_en": "Victory Wreath", "keywords": ["world cup", "olympics", "champion", "gold medal", "award", "oscar", "record", "victory", "sport"], "palette": {"bg_hex": "#111510", "fg_hex": "#EFF7ED", "accent_hex": "#FACC15"}, "rows": [".....@.....", "..#.....#..", ".##.....##.", ".##.....##.", "##.......##", "##.......##", ".##.....##.", ".###...###.", "..###.###..", "....###....", "...#...#..."]}, {"id": "happy_mac_1984", "category": "自然与盛会", "name_zh": "致敬初心", "name_en": "Hello 1984", "keywords": ["apple", "mac", "wwdc", "macos", "design", "retro", "icon", "susan kare", "sequoia"], "palette": {"bg_hex": "#163EC2", "fg_hex": "#F5F8FF", "accent_hex": "#4ADE80"}, "rows": [".#########.", ".#.......#.", ".#.#...#.#.", ".#...#...#.", ".#..###..#.", ".#.......#.", ".#########.", ".#....@@.#.", ".#########.", "..#######..", "..........."]}];
+const DIGITS = {
+  '0':['1111','1001','1001','1001','1001','1001','1111'],
+  '1':['0010','0110','0010','0010','0010','0010','0111'],
+  '2':['1111','0001','0001','1111','1000','1000','1111'],
+  '3':['1111','0001','0001','0111','0001','0001','1111'],
+  '4':['1001','1001','1001','1111','0001','0001','0001'],
+  '5':['1111','1000','1000','1111','0001','0001','1111'],
+  '6':['1111','1000','1000','1111','1001','1001','1111'],
+  '7':['1111','0001','0001','0010','0010','0010','0010'],
+  '8':['1111','1001','1001','1111','1001','1001','1111'],
+  '9':['1111','1001','1001','1111','0001','0001','1111'],
+  ':':['00','00','01','00','01','00','00']
+};
+
+let selected = TOTEMS[0];
+let activeCat = '全部 (30)';
+let saverMode = true;
+
+const categories = ['全部 (30)', ...new Set(TOTEMS.map(t => t.category))];
+const catBar = document.getElementById('catBar');
+const gridEl = document.getElementById('grid30');
+
+function renderThumb(cvs, totem) {
+  const c = cvs.getContext('2d');
+  c.fillStyle = totem.palette.bg_hex;
+  c.fillRect(0, 0, 54, 54);
+  const pitch = 4, tile = 3.2, off = (54 - (11 * pitch - 0.8)) / 2;
+  totem.rows.forEach((row, r) => {
+    [...row].forEach((ch, col) => {
+      if (ch === '.') return;
+      c.fillStyle = (ch === '@' || ch === '*') ? totem.palette.accent_hex : totem.palette.fg_hex;
+      c.beginPath();
+      c.roundRect(off + col * pitch, off + r * pitch, tile, tile, 0.9);
+      c.fill();
+    });
+  });
+}
+
+function rebuildGrid() {
+  catBar.innerHTML = '';
+  categories.forEach(cat => {
+    const b = document.createElement('button');
+    b.textContent = cat;
+    if (cat === activeCat) b.classList.add('active');
+    b.onclick = () => { activeCat = cat; rebuildGrid(); };
+    catBar.appendChild(b);
+  });
+
+  gridEl.innerHTML = '';
+  const list = activeCat.startsWith('全部') ? TOTEMS : TOTEMS.filter(t => t.category === activeCat);
+  list.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'totem-card' + (t.id === selected.id ? ' selected' : '');
+    const tc = document.createElement('canvas');
+    tc.width = 54; tc.height = 54;
+    renderThumb(tc, t);
+    const lbl = document.createElement('div');
+    lbl.className = 't-name';
+    lbl.textContent = t.name_zh;
+    card.appendChild(tc);
+    card.appendChild(lbl);
+    card.onclick = () => { selected = t; rebuildGrid(); };
+    gridEl.appendChild(card);
+  });
+}
+rebuildGrid();
+
+document.getElementById('btnSaver').onclick = () => {
+  saverMode = true;
+  document.getElementById('btnSaver').classList.add('active');
+  document.getElementById('btnWall').classList.remove('active');
+};
+document.getElementById('btnWall').onclick = () => {
+  saverMode = false;
+  document.getElementById('btnWall').classList.add('active');
+  document.getElementById('btnSaver').classList.remove('active');
+};
+document.getElementById('btnFs').onclick = () => {
+  const box = document.getElementById('stageBox');
+  if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen();
+};
+
+const hero = document.getElementById('hero');
+const ctx = hero.getContext('2d');
+
+function drawClock(hh, mm, pulse, fg, acc) {
+  const tile = 7, gap = 2.5, pitch = tile + gap, charGap = pitch * 1.4;
+  const seq = [hh[0], hh[1], ':', mm[0], mm[1]];
+  let w = 0;
+  seq.forEach((ch, i) => w += DIGITS[ch][0].length * pitch - gap + (i < 4 ? charGap : 0));
+  let cx = (hero.width - w) / 2, cy = 62;
+  seq.forEach(ch => {
+    const m = DIGITS[ch], isC = ch === ':';
+    for (let r = 0; r < m.length; r++) {
+      for (let c = 0; c < m[r].length; c++) {
+        if (m[r][c] === '1') {
+          ctx.globalAlpha = isC ? (0.3 + 0.7 * pulse) : 0.92;
+          ctx.fillStyle = isC ? acc : fg;
+          ctx.beginPath();
+          ctx.roundRect(cx + c * pitch, cy + r * pitch, tile, tile, 2);
+          ctx.fill();
+        }
+      }
+    }
+    cx += m[0].length * pitch - gap + charGap;
+  });
+  ctx.globalAlpha = 1;
+}
+
+let time = 0;
+function animate() {
+  time += 1/60;
+  const W = hero.width, H = hero.height;
+  const pal = selected.palette;
+  ctx.fillStyle = pal.bg_hex;
+  ctx.fillRect(0, 0, W, H);
+
+  // Micro-dot grid
+  ctx.fillStyle = 'rgba(255,255,255,0.075)';
+  for (let y = 12; y < H; y += 24) {
+    for (let x = 12; x < W; x += 24) {
+      ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  const pulse = 0.5 + 0.5 * Math.sin(time * Math.PI);
+  const pitch = 22, gap = 4, tile = 18, rad = 4.3;
+  const tw = 11 * pitch - gap, th = 11 * pitch - gap;
+  const sx = (W - tw) / 2;
+  const sy = (H - th) / 2 + (saverMode ? 18 : 0);
+
+  selected.rows.forEach((row, r) => {
+    [...row].forEach((ch, c) => {
+      if (ch === '.') return;
+      const x = sx + c * pitch, y = sy + r * pitch;
+      if (ch === '@') {
+        if (saverMode) {
+          const g = ctx.createRadialGradient(x + tile/2, y + tile/2, 2, x + tile/2, y + tile/2, 28);
+          g.addColorStop(0, pal.accent_hex + '66');
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.fillRect(x - 24, y - 24, tile + 48, tile + 48);
+        }
+        ctx.fillStyle = pal.accent_hex;
+      } else {
+        ctx.fillStyle = ch === '*' ? pal.accent_hex : pal.fg_hex;
+      }
+      ctx.beginPath();
+      ctx.roundRect(x, y, tile, tile, rad);
+      ctx.fill();
+    });
+  });
+
+  if (saverMode) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    drawClock(hh, mm, pulse, pal.fg_hex, pal.accent_hex);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.accent_hex;
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText(`TOTEM #${TOTEMS.indexOf(selected)+1}  ·  ${selected.name_en.toUpperCase()}`, W / 2, H - 58);
+
+    ctx.fillStyle = pal.fg_hex;
+    ctx.globalAlpha = 0.78;
+    ctx.font = '400 14px "PingFang SC", -apple-system, sans-serif';
+    ctx.fillText(`${selected.category} · 《${selected.name_zh}》 — 匹配关键词：${selected.keywords.slice(0, 5).join(' / ')}`, W / 2, H - 34);
+    ctx.globalAlpha = 1;
+  }
+
+  document.getElementById('metaInfo').textContent =
+    `当前母版：${selected.id} (${selected.category} · ${selected.name_zh}) | 配色：${pal.bg_hex} / ${pal.fg_hex} / ${pal.accent_hex}`;
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
