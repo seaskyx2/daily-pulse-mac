@@ -7,10 +7,10 @@
    ./upload_to_github.sh https://github.com/你的用户名/daily-pulse-mac.git
    ```
 
-## 第二步：配置 AI API Key（可选，但强烈推荐）
+## 第二步：配置 AI API Key（可选，推荐免费 NVIDIA NIM）
 打开仓库 **Settings → Secrets and variables → Actions → New repository secret**：
-- 添加 `GEMINI_API_KEY`（推荐，用于 Gemini 选题 + Imagen 生图）；或添加 `OPENAI_API_KEY`。
-- *如果暂不添加，流水线也会正常运行并使用内置过程化极光壁纸生成器兜底。*
+- 推荐添加 `NVIDIA_API_KEY`（免费额度，内置 `z-ai/glm-5.3-flash` → `minimaxai/minimax-m3.1-flash` → `nvidia/nemotron-3.5-lightning-30b-a3b` 三级主备链自动切换）；也兼容 `GEMINI_API_KEY` 或 `OPENAI_API_KEY`。
+- *如果暂不添加，流水线也会正常运行并使用内置语义关键词引擎与 80×45 像素矩阵兜底。*
 
 ## 第三步：手动跑一次首次生成与客户端构建
 1. 进入仓库 **Actions** 页面：

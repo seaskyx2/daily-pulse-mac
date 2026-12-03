@@ -56,6 +56,13 @@ TIMEOUT = 20
 PLACEHOLDER_REPO = "your-username/daily-pulse-mac"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+NVIDIA_FALLBACK_MODELS = (
+    "z-ai/glm-5.3-flash",
+    "minimaxai/minimax-m3.1-flash",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+)
+
 SAFETY_BLOCKLIST = (
     "murder", "shooting", "massacre", "terrorist", "terrorism", "bombing", "suicide", "gore",
     "cancer", "senator", "congressman", "trump", "biden", "republican", "democrat",
@@ -293,7 +300,66 @@ def _match_best_trend_for_scene(trends: List[Dict[str, Any]], scene_meta: Dict[s
     return best_item
 
 
+def _extract_json_object(raw: str) -> Optional[Dict[str, Any]]:
+    if not isinstance(raw, str):
+        return None
+    cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+    try:
+        obj = json.loads(cleaned)
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        pass
+    m = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+    if not m:
+        return None
+    try:
+        obj = json.loads(m.group(0))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
 def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
+    nvidia_key = os.getenv("NVIDIA_API_KEY", "").strip()
+    if nvidia_key:
+        preferred = os.getenv("NVIDIA_MODEL", "").strip()
+        candidates: List[str] = []
+        for mid in ([preferred] if preferred else []) + list(NVIDIA_FALLBACK_MODELS):
+            if mid and mid not in candidates:
+                candidates.append(mid)
+
+        for model_id in candidates:
+            payload: Dict[str, Any] = {
+                "model": model_id,
+                "temperature": 0.4,
+                "max_tokens": 2048,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+            if "nemotron" in model_id.lower():
+                payload["chat_template_kwargs"] = {"enable_thinking": False}
+
+            try:
+                r = requests.post(
+                    NVIDIA_API_URL,
+                    headers={"Authorization": f"Bearer {nvidia_key}", "Content-Type": "application/json"},
+                    json=payload,
+                    timeout=45,
+                )
+                if not r.ok:
+                    print(f"[warn] NVIDIA NIM ({model_id}) returned HTTP {r.status_code}", file=sys.stderr)
+                    continue
+                content = (r.json()["choices"][0]["message"].get("content") or "").strip()
+                parsed = _extract_json_object(content)
+                if parsed is not None:
+                    print(f"[info] LLM curated via NVIDIA NIM ({model_id})")
+                    return json.dumps(parsed, ensure_ascii=False)
+                print(f"[warn] NVIDIA NIM ({model_id}) returned non-JSON content", file=sys.stderr)
+            except Exception as exc:
+                print(f"[warn] NVIDIA NIM ({model_id}) skipped: {type(exc).__name__}", file=sys.stderr)
+
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
     if gemini_key:
@@ -369,9 +435,8 @@ def select_daily_mosaic_theme(trends: List[Dict[str, Any]], date_str: str) -> Di
     raw = _call_llm_json(system_prompt, user_prompt)
     if raw:
         try:
-            cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-            picked = json.loads(cleaned)
-            if not isinstance(picked, dict):
+            picked = _extract_json_object(raw)
+            if picked is None:
                 raise ValueError("LLM output JSON root is not an object")
             sid = picked.get("scene_id") if isinstance(picked.get("scene_id"), str) else ""
             meta = SCENE_META_BY_ID.get(sid)
@@ -438,9 +503,8 @@ def select_master_totem_with_llm(trends: List[Dict[str, Any]], date_str: str) ->
     raw = _call_llm_json(system_prompt, user_prompt)
     if raw:
         try:
-            cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-            picked = json.loads(cleaned)
-            if isinstance(picked, dict):
+            picked = _extract_json_object(raw)
+            if picked is not None:
                 tid = picked.get("totem_id") if isinstance(picked.get("totem_id"), str) else ""
                 totem = TOTEM_BY_ID.get(tid)
                 if totem is not None:

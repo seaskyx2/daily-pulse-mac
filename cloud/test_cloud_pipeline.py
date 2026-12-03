@@ -2,11 +2,13 @@
 """Unit tests for DailyPulse cloud generation, matching, sanitization, and archive hygiene."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 CLOUD_DIR = Path(__file__).resolve().parent
 if str(CLOUD_DIR) not in sys.path:
@@ -127,6 +129,44 @@ class CloudPipelineTests(unittest.TestCase):
             latest = manifest["latest"]
             self.assertEqual(latest["theme_sha256"], gdt.sha256_file(tpath / "out/theme.json"))
             self.assertEqual(latest["wallpaper_sha256"], gdt.sha256_file(tpath / "out/wallpaper.png"))
+
+    def test_nvidia_nim_priority_and_failover(self):
+        calls = []
+
+        class FakeResp:
+            def __init__(self, status_code, body):
+                self.status_code = status_code
+                self.ok = 200 <= status_code < 300
+                self._body = body
+
+            def json(self):
+                return self._body
+
+        def fake_post(url, headers=None, json=None, timeout=None):
+            calls.append((url, json["model"]))
+            if json["model"] == "z-ai/glm-5.3-flash":
+                return FakeResp(503, {})
+            return FakeResp(
+                200,
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": "```json\n{\"scene_id\":\"quantum_vault\",\"topic_title_zh\":\"量子晶盾\",\"topic_title_en\":\"Quantum Vault\",\"kicker\":\"POST QUANTUM\",\"summary_zh\":\"量子边界\",\"headline_raw\":\"CF\",\"source_name\":\"HN\",\"source_url\":\"https://example.com\"}\n```"
+                            }
+                        }
+                    ]
+                },
+            )
+
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "nvapi-fake-test-key", "GEMINI_API_KEY": "gem-fake"}, clear=False):
+            with mock.patch("generate_daily_theme.requests.post", side_effect=fake_post):
+                out = gdt._call_llm_json("sys", "usr")
+                self.assertIsNotNone(out)
+                parsed = gdt._extract_json_object(out)
+                self.assertEqual(parsed["scene_id"], "quantum_vault")
+                self.assertEqual([c[1] for c in calls], ["z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash"])
+                self.assertTrue(all(c[0] == gdt.NVIDIA_API_URL for c in calls))
 
 
 if __name__ == "__main__":
