@@ -1,45 +1,45 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-03T23:16:38.500986+00:00",
+  "updated_at": "2026-12-04T05:56:41.346308+00:00",
   "total_days": 1,
   "entries": [
     {
       "date": "2026-12-04",
       "render_mode": "mosaic_80x45",
-      "scene_id": "prism_cipher",
-      "totem_id": "cipher_unlatched",
-      "topic_title_zh": "后量子跃迁 · 2027 新防线",
-      "topic_title_en": "Post-Quantum Horizon 2027",
-      "kicker": "2026.12.04  ·  POST-QUANTUM DISPERSION",
-      "summary_zh": "密文色散 · 当全球边缘网络迈向全量后量子加密，白光折射出七重防线光谱",
-      "headline_raw": "Cloudflare will be fully post-quantum in 2027",
-      "source_name": "Hacker News",
-      "source_url": "https://blog.cloudflare.com/project-quantum-leap/",
+      "scene_id": "neural_lattice",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "欧洲智核序曲初鸣",
+      "topic_title_en": "A European Prelude in Open Weights",
+      "kicker": "2026.12.04  ·  OPEN WEIGHTS, OPEN EUROPE",
+      "summary_zh": "九十亿参数的序曲，在欧洲的开放土壤上轻轻响起。",
+      "headline_raw": "Prelude 9B open European model",
+      "source_name": "OpenEuroLLM",
+      "source_url": "https://openeurollm.eu/blog/prelude-announcement",
       "clock_style": "mosaic_80x45",
       "palette": {
-        "bg_hex": "#0B0F17",
-        "fg_hex": "#EEF4FF",
-        "accent_hex": "#E65F5C"
+        "bg_hex": "#0A111A",
+        "fg_hex": "#E8F3FA",
+        "accent_hex": "#F4B95A"
       },
       "totem_rows": [
-        "...#####...",
-        "..#.....#..",
-        "..#.....#..",
-        "..#.....@..",
-        "..#........",
-        ".#########.",
-        ".#########.",
-        ".####.####.",
-        ".####.####.",
-        ".#########.",
-        ".#########."
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
       ],
       "archive_tag": "archive-2026-12",
       "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-wallpaper.png",
       "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-preview.png",
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-theme.json",
-      "wallpaper_sha256": "bef232caa5d4e60dc9ed3afa32527f6a2fafe17c0cc241c4e91788e31e6cb68b",
-      "theme_sha256": "b9150bda64486c42f5ef4b016366e518889a47f8bf37ca625d547971983d4260"
+      "wallpaper_sha256": "f035a23323f8e15b8852a3acf53e29c39f5061c66c959c522f4607c76aa4133c",
+      "theme_sha256": "2e09af5ea2165d14d15bb7fc19763bfdb4952c3f17f996b1f9ec1a524f79c491"
     }
   ]
 }

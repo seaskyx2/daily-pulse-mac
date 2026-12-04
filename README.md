@@ -62,7 +62,7 @@
 
 | 日期 | 主题作品 | 今日热点出处 | 4K 壁纸 / 屏保预览 |
 | :--- | :--- | :--- | :--- |
-| `2026-12-04` | **后量子跃迁 · 2027 新防线** | [Cloudflare will be fully post-quantum in 2027](https://blog.cloudflare.com/project-quantum-leap/) (Hacker News) | [4K 壁纸](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-wallpaper.png) · [屏保预览](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-preview.png) |
+| `2026-12-04` | **欧洲智核序曲初鸣** | [Prelude 9B open European model](https://openeurollm.eu/blog/prelude-announcement) (OpenEuroLLM) | [4K 壁纸](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-wallpaper.png) · [屏保预览](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-preview.png) |
 
 > 在线日历展览馆：`https://seaskyx2.github.io/daily-pulse-mac/`
 <!-- DAILYPULSE:GALLERY:END -->
