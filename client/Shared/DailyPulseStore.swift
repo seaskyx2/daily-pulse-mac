@@ -345,6 +345,48 @@ public enum DailyPulseStore {
         dayDir(for: date)?.appendingPathComponent("wallpaper.png")
     }
 
+    public static func prepareDesktopWallpaperURL(for date: String, sha256: String?) -> URL? {
+        guard let dir = dayDir(for: date),
+              let baseWP = wallpaperURL(for: date),
+              FileManager.default.fileExists(atPath: baseWP.path) else {
+            return nil
+        }
+        let fm = FileManager.default
+        let cleanSha = (sha256 ?? "").filter {
+            ($0 >= "0" && $0 <= "9") || ($0 >= "a" && $0 <= "f") || ($0 >= "A" && $0 <= "F")
+        }
+        let shaPrefix = cleanSha.count >= 8 ? String(cleanSha.prefix(8)).lowercased() : ""
+        guard !shaPrefix.isEmpty else { return baseWP }
+
+        let targetURL = dir.appendingPathComponent("wallpaper-\(shaPrefix).png")
+        if !fm.fileExists(atPath: targetURL.path) {
+            do {
+                try fm.copyItem(at: baseWP, to: targetURL)
+            } catch {
+                return baseWP
+            }
+        }
+        return targetURL
+    }
+
+    public static func cleanupStaleWallpaperVariants(for date: String, keeping activeURL: URL) {
+        guard let dir = dayDir(for: date), !NSScreen.screens.isEmpty else { return }
+        let fm = FileManager.default
+        let keepPath = activeURL.resolvingSymlinksInPath().standardizedFileURL.path
+        let screenPaths = Set(
+            NSScreen.screens.compactMap {
+                NSWorkspace.shared.desktopImageURL(for: $0)?.resolvingSymlinksInPath().standardizedFileURL.path
+            }
+        )
+        guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+        for f in files where f.lastPathComponent.hasPrefix("wallpaper-") && f.pathExtension == "png" {
+            let fp = f.resolvingSymlinksInPath().standardizedFileURL.path
+            if fp != keepPath && !screenPaths.contains(fp) {
+                try? fm.removeItem(at: f)
+            }
+        }
+    }
+
     public static func themeURL(for date: String) -> URL? {
         dayDir(for: date)?.appendingPathComponent("theme.json")
     }

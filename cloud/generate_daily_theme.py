@@ -30,7 +30,7 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import requests
@@ -303,23 +303,43 @@ def _match_best_trend_for_scene(trends: List[Dict[str, Any]], scene_meta: Dict[s
 def _extract_json_object(raw: str) -> Optional[Dict[str, Any]]:
     if not isinstance(raw, str):
         return None
-    cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+    stripped = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", stripped, flags=re.MULTILINE).strip()
     try:
         obj = json.loads(cleaned)
-        return obj if isinstance(obj, dict) else None
+        if isinstance(obj, dict):
+            return obj
     except Exception:
         pass
-    m = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
-    if not m:
-        return None
-    try:
-        obj = json.loads(m.group(0))
-        return obj if isinstance(obj, dict) else None
-    except Exception:
-        return None
+
+    decoder = json.JSONDecoder()
+    for idx, ch in enumerate(cleaned):
+        if ch != "{":
+            continue
+        try:
+            obj, _ = decoder.raw_decode(cleaned, idx)
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            continue
+    return None
 
 
-def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
+def _call_llm_json(
+    system_prompt: str,
+    user_prompt: str,
+    validator: Optional[Callable[[Dict[str, Any]], bool]] = None,
+) -> Optional[str]:
+    def accept(raw_text: str, source_label: str) -> Optional[str]:
+        parsed = _extract_json_object(raw_text)
+        if parsed is None:
+            print(f"[warn] {source_label} returned non-JSON content", file=sys.stderr)
+            return None
+        if validator is not None and not validator(parsed):
+            print(f"[warn] {source_label} failed schema/ID validation; trying next provider", file=sys.stderr)
+            return None
+        return json.dumps(parsed, ensure_ascii=False)
+
     nvidia_key = os.getenv("NVIDIA_API_KEY", "").strip()
     if nvidia_key:
         preferred = os.getenv("NVIDIA_MODEL", "").strip()
@@ -351,12 +371,16 @@ def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
                 if not r.ok:
                     print(f"[warn] NVIDIA NIM ({model_id}) returned HTTP {r.status_code}", file=sys.stderr)
                     continue
-                content = (r.json()["choices"][0]["message"].get("content") or "").strip()
-                parsed = _extract_json_object(content)
-                if parsed is not None:
+                choice = r.json()["choices"][0]
+                content = (choice["message"].get("content") or "").strip()
+                if not content:
+                    reason = choice.get("finish_reason", "unknown")
+                    print(f"[warn] NVIDIA NIM ({model_id}) returned empty content (finish_reason={reason})", file=sys.stderr)
+                    continue
+                accepted = accept(content, f"NVIDIA NIM ({model_id})")
+                if accepted is not None:
                     print(f"[info] LLM curated via NVIDIA NIM ({model_id})")
-                    return json.dumps(parsed, ensure_ascii=False)
-                print(f"[warn] NVIDIA NIM ({model_id}) returned non-JSON content", file=sys.stderr)
+                    return accepted
             except Exception as exc:
                 print(f"[warn] NVIDIA NIM ({model_id}) skipped: {type(exc).__name__}", file=sys.stderr)
 
@@ -375,8 +399,11 @@ def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
                 timeout=40,
             )
             if r.ok:
-                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            print(f"[warn] Gemini returned HTTP {r.status_code}", file=sys.stderr)
+                accepted = accept(r.json()["candidates"][0]["content"]["parts"][0]["text"], "Gemini")
+                if accepted is not None:
+                    return accepted
+            else:
+                print(f"[warn] Gemini returned HTTP {r.status_code}", file=sys.stderr)
         except Exception as exc:
             print(f"[warn] Gemini call skipped: {type(exc).__name__}", file=sys.stderr)
 
@@ -396,8 +423,11 @@ def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[str]:
                 timeout=40,
             )
             if r.ok:
-                return r.json()["choices"][0]["message"]["content"]
-            print(f"[warn] OpenAI returned HTTP {r.status_code}", file=sys.stderr)
+                accepted = accept(r.json()["choices"][0]["message"]["content"], "OpenAI")
+                if accepted is not None:
+                    return accepted
+            else:
+                print(f"[warn] OpenAI returned HTTP {r.status_code}", file=sys.stderr)
         except Exception as exc:
             print(f"[warn] OpenAI call skipped: {type(exc).__name__}", file=sys.stderr)
     return None
@@ -432,7 +462,11 @@ def select_daily_mosaic_theme(trends: List[Dict[str, Any]], date_str: str) -> Di
     )
     user_prompt = f"Date: {date_str}\nToday's global trends:\n{trends_text}\nOutput JSON only."
 
-    raw = _call_llm_json(system_prompt, user_prompt)
+    raw = _call_llm_json(
+        system_prompt,
+        user_prompt,
+        validator=lambda d: isinstance(d.get("scene_id"), str) and d["scene_id"] in SCENE_META_BY_ID,
+    )
     if raw:
         try:
             picked = _extract_json_object(raw)
@@ -500,7 +534,11 @@ def select_master_totem_with_llm(trends: List[Dict[str, Any]], date_str: str) ->
     )
     user_prompt = f"Date: {date_str}\nToday's global trends:\n{trends_text}\nOutput JSON only."
 
-    raw = _call_llm_json(system_prompt, user_prompt)
+    raw = _call_llm_json(
+        system_prompt,
+        user_prompt,
+        validator=lambda d: isinstance(d.get("totem_id"), str) and d["totem_id"] in TOTEM_BY_ID,
+    )
     if raw:
         try:
             picked = _extract_json_object(raw)

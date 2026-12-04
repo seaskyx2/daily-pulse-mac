@@ -78,6 +78,7 @@ jobs:
               "dist/daily-pack/${TODAY}-wallpaper.png" \
               "dist/daily-pack/${TODAY}-preview.png" \
               "dist/daily-pack/${TODAY}-theme.json" \
+              --latest=false \
               --title "DailyPulse Archive (${MONTH})" \
               --notes "Permanent daily wallpaper, preview, and theme.json archive for ${MONTH}"
           fi
@@ -94,6 +95,7 @@ jobs:
               dist/daily-pack/wallpaper.png \
               dist/daily-pack/preview.png \
               dist/daily-pack/theme.json \
+              --latest=false \
               --title "Daily Latest Theme" \
               --notes "Latest daily macOS wallpaper & screensaver theme (${TODAY})"
           fi

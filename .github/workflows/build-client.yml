@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-macos-client:
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,6 +50,22 @@ jobs:
       - name: Publish Client Release on v* tag
         uses: softprops/action-gh-release@v2
         with:
+          make_latest: true
+          name: "DailyPulse ${{ github.ref_name }} (macOS Universal)"
+          body: |
+            ## DailyPulse 单包客户端（Apple Silicon + Intel 通用）
+
+            已内置 `DailyPulse.saver` 屏保组件并默认绑定官方每日主题源，无需任何命令行配置。
+
+            ### 30 秒安装使用
+            1. 下载下方 **`DailyPulse-macOS-Universal.dmg`**，打开后将 **`DailyPulse.app`** 拖入 **Applications（应用程序）**。
+            2. 首次打开若提示「无法验证开发者/已损坏」（因未购买 Apple 开发者公证签名），在「终端」执行一行放行命令并启动：
+               ```bash
+               xattr -dr com.apple.quarantine /Applications/DailyPulse.app && open /Applications/DailyPulse.app
+               ```
+            3. 启动后屏幕右上角出现 **`✦`** 菜单栏画廊，首次启动会自动安装内置屏保；去 **「系统设置 → 屏幕保护程序 → 其他」** 选中 **DailyPulse**，并在 `✦ → ⚙` 打开 **「开机登录自动启动」** 即可。
+
+            - 在线像素日历展览馆：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           files: |
             dist/DailyPulse-macOS-Universal.dmg
             dist/DailyPulse-macOS-Universal.zip

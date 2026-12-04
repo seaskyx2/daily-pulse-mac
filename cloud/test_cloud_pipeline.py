@@ -168,6 +168,45 @@ class CloudPipelineTests(unittest.TestCase):
                 self.assertEqual([c[1] for c in calls], ["z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash"])
                 self.assertTrue(all(c[0] == gdt.NVIDIA_API_URL for c in calls))
 
+    def test_extract_json_handles_think_tags_and_trailing_braces(self):
+        raw = "<think>Considering {bad_json: [1, 2} and checking schema.</think>\nHere is the result:\n{\"scene_id\": \"prism_cipher\", \"topic_title_zh\": \"密文色散\"}\nNote: {ignore this trailing note}"
+        parsed = gdt._extract_json_object(raw)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["scene_id"], "prism_cipher")
+
+    def test_nvidia_validator_failover_and_nemotron_kwargs(self):
+        seen_payloads = []
+
+        class FakeResp:
+            def __init__(self, status_code, body):
+                self.status_code = status_code
+                self.ok = 200 <= status_code < 300
+                self._body = body
+
+            def json(self):
+                return self._body
+
+        def fake_post(url, headers=None, json=None, timeout=None):
+            seen_payloads.append(json)
+            if json["model"] == "z-ai/glm-5.3-flash":
+                # Valid JSON, invalid scene_id -> validator must reject and continue chain
+                return FakeResp(200, {"choices": [{"message": {"content": "{\"scene_id\":\"unknown_scene\"}"}}]})
+            if json["model"] == "minimaxai/minimax-m3.1-flash":
+                return FakeResp(200, {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]})
+            return FakeResp(200, {"choices": [{"message": {"content": "{\"scene_id\":\"quantum_vault\"}"}}]})
+
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "nvapi-fake-test-key"}, clear=False):
+            with mock.patch("generate_daily_theme.requests.post", side_effect=fake_post):
+                out = gdt._call_llm_json(
+                    "sys",
+                    "usr",
+                    validator=lambda d: d.get("scene_id") in gdt.SCENE_META_BY_ID,
+                )
+                self.assertIsNotNone(out)
+                self.assertEqual(gdt._extract_json_object(out)["scene_id"], "quantum_vault")
+                self.assertEqual([p["model"] for p in seen_payloads], list(gdt.NVIDIA_FALLBACK_MODELS))
+                self.assertEqual(seen_payloads[2].get("chat_template_kwargs"), {"enable_thinking": False})
+
 
 if __name__ == "__main__":
     unittest.main()

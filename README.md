@@ -1,26 +1,61 @@
-# DailyPulse — 每日全球热点 macOS 壁纸与配套屏保自动更新系统
+# DailyPulse · 每日全球热点 macOS 壁纸与屏保
 
-**零服务器成本**、以 GitHub 为完整载体的每日主题分发系统：
-- **云端（GitHub Actions `ubuntu-latest`）**：每天北京时间早 8:00 自动搜集全球最热话题（Hacker News / Google Trends / Wikimedia），经 LLM 安全过滤（跳过负面灾难）与美学策划后，生成当天专属高清壁纸与 `theme.json`，发布到 GitHub Releases 并刷新 `manifest.json`。
-- **Mac 客户端（一次安装，永久自动同步）**：由纯 Swift 编写的**菜单栏常驻小工具（`DailyPulse.app`）** + **数据驱动型原生屏保引擎（`DailyPulse.saver`）**组成。客户端定时拉取最新主题、校验 SHA-256、静默更换全屏桌面壁纸，并将素材镜像至 `/Users/Shared/DailyPulse/current/` 供离线屏保引擎无缝读取。
+> **零服务器成本 · 80×45 阳极氧化圆角像素画 · 每天自动随全球热点焕新**
 
-## 核心亮点
+[![下载 macOS 单包 .dmg](https://img.shields.io/badge/下载_macOS_通用版-.dmg_单包安装-E65F5C?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/seaskyx2/daily-pulse-mac/releases/latest)
+[![在线像素日历展览馆](https://img.shields.io/badge/在线像素日历展览馆-GitHub_Pages-182740?style=for-the-badge)](https://seaskyx2.github.io/daily-pulse-mac/)
+[![自建部署指南](https://img.shields.io/badge/Fork_自建指南-5_分钟上线-0D1522?style=for-the-badge)](GITHUB_SETUP_GUIDE.md)
 
-1. **代码与内容彻底分离**：用户只安装一次客户端，日常更新只下发几 MB 壁纸 + JSON，无需重新编译或重装 `.saver`。
-2. **零配置也能跑**：配置 `GEMINI_API_KEY`（或 `OPENAI_API_KEY`）即可启用 AI 选题与生图；即使不配 Key，也内置了高颜值过程化几何极光壁纸生成兜底，确保流水线零报错跑通。
-3. **绕开 macOS 屏保沙盒坑**：屏保本身完全离线读取 `/Users/Shared/DailyPulse/current/`，零启动白屏、零网络超时。
-4. **60 天不断档保活**：每天提交极小的 `manifest.json` 变更，既不膨胀仓库体积，又永久避免公开仓库定时任务被自动暂停。
+<p align="center">
+  <img src="https://github.com/seaskyx2/daily-pulse-mac/releases/download/daily-latest/preview.png" alt="DailyPulse 今日自动生成屏保预览" width="100%" />
+</p>
 
-## 5 分钟上线指南
+每天北京时间 **07:17**，GitHub Actions 云端自动抓取全球科技与人文热点（Hacker News / Google Trends），经安全过滤与 AI 美学策展，生成当日专属 **4K（3840×2160）80×45 阳极氧化圆角像素镶嵌画**；Mac 端单包应用自动静默拉取并永久归档每一天的作品，桌面壁纸与原生动态屏保同步焕然一新。
 
-详见 [GITHUB_SETUP_GUIDE.md](GITHUB_SETUP_GUIDE.md)。
+---
 
-## 内置 30 款大师级圆角像素图腾母版库 (`cloud/totem_library.py`)
+## 30 秒极简安装与使用（Mac 用户开箱即用）
 
-涵盖 6 大领域（安全与密码、科技与算力、财经与价值、太空与探索、人文与纪念、自然与盛会），每款母版均基于严格的 `11×11` 对称几何网格、专属高定三色色板与唯一 1 颗呼吸点睛像素（`@`）手工校准：
-- 配置 `GEMINI_API_KEY` / `OPENAI_API_KEY` 时：大模型从 30 款母版中精准挑选最契合当日全球热点的图腾，并撰写专属美术馆微铭文；
-- 未配置任何 API Key 时：内置语义关键词引擎自动匹配热点词条并渲染 4K 无损圆角像素壁纸，**100% 零翻车、零生图费用**。
-- 可随时指定母版测试：`python3 cloud/generate_daily_theme.py --totem-id hourglass_friend`
+无需命令行、无需配 Python、无需自己编译——**只需下载 1 个 `.dmg` 安装包**（Apple Silicon 与 Intel 通用，已内置屏保组件并默认绑定官方每日主题源）：
+
+1. **下载安装包**：前往 [Releases 最新版本](https://github.com/seaskyx2/daily-pulse-mac/releases/latest) 下载 **`DailyPulse-macOS-Universal.dmg`**。
+2. **拖入应用程序**：双击打开 `.dmg`，将 **`DailyPulse.app`** 拖进 **Applications（应用程序）** 文件夹。
+3. **首次打开放行（因未购买 Apple 开发者公证签名）**：
+   - 如双击打开时系统提示“无法验证开发者 / 已损坏”，在「终端」复制执行下面这一行命令即可放行并启动：
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/DailyPulse.app && open /Applications/DailyPulse.app
+     ```
+4. **启用屏保与开机自启**：
+   - 启动后屏幕右上角菜单栏出现 **`✦`** 图标，后台会自动拉取今日 4K 壁纸并**静默把内置 `DailyPulse.saver` 装入你的个人屏保目录**；
+   - 打开 **系统设置 → 屏幕保护程序 → 其他**，选中 **DailyPulse**（或在菜单栏 `✦ → ⚙` 直接点「更新内置屏保并打开屏保设置」）；
+   - 在 `✦ → ⚙` 打开 **「开机登录自动启动」**，之后每天掀开电脑自动更新。
+
+---
+
+## 核心特性与设计逻辑
+
+| 模块 | 设计与实现 |
+| :--- | :--- |
+| **菜单栏高定画廊 (`DailyPulse.app`)** | SwiftUI 暗色磨砂悬浮面板，提供 **月历档案**、**我的收藏 `♡`**、**`一直用` 锁定**（锁定后后台照常每日存档新图，不打扰当前桌面）、**一键切回历史任意天**。 |
+| **原生 80×45 动态屏保 (`DailyPulse.saver`)** | 内嵌于 `.app` 内部，采用 CoreGraphics 离屏底板缓存 + 亮色像素砖正弦呼吸微光 + 第 3–9 行实时像素时钟 + 第 41–44 行美术馆铭文胶囊；通过按 UID 隔离的共享目录离线读取，零启动白屏。 |
+| **三重自动同步 + 永久不丢旧图** | 启动时、Mac 休眠唤醒 10 秒后、以及每 2 小时自动检查 `manifest.json`（HTTPS 白名单 + SHA-256 严格校验）；历史壁纸与 `theme.json` 永久归档于 `~/Library/Application Support/DailyPulse/archive/YYYY-MM-DD/`。 |
+| **10 款 80×45 高定程序化场景库** | 内置 `prism_cipher`（密文色散）、`fuji_dawn`（绯霞富士）、`golden_astrolabe`（时间星盘）、`neural_lattice`（智核晶格）、`orbital_horizon`（深空弧光）、`aurora_magnetosphere`（极光磁幕）、`quantum_vault`（量子晶盾）、`tidal_cycle`（潮汐波律）、`monolith_vigil`（静默纪念碑）、`silicon_wafer`（光刻晶圆），并兼容 30 款 `11×11` 图腾母版。 |
+| **云端永久归档 & 在线日历馆** | 按月发布至 `archive-YYYY-MM` Release（永不覆盖历史日期）并更新 `daily-latest`；同步刷新仓库 `archive/`、`docs/data/` 与 [GitHub Pages 在线展览馆](https://seaskyx2.github.io/daily-pulse-mac/)。 |
+| **免费 AI 策展 + 零 Key 兜底** | 云端优先调用免费 **NVIDIA NIM**（`z-ai/glm-5.3-flash` → `minimaxai/minimax-m3.1-flash` → `nvidia/nemotron-3.5-lightning-30b-a3b` 三级主备链），同时兼容 `GEMINI_API_KEY` / `OPENAI_API_KEY` 与纯本地词边界语义引擎。 |
+
+---
+
+## 高定 80×45 视觉标杆样片 (`references/`)
+
+| 《密文色散》`prism_cipher` | 《绯霞富士》`fuji_dawn` | 《时间星盘》`golden_astrolabe` |
+| :---: | :---: | :---: |
+| ![密文色散](references/mosaic-prism-cipher.png) | ![绯霞富士](references/mosaic-hokusai-dawn.png) | ![时间星盘](references/mosaic-golden-astrolabe.png) |
+
+---
+
+## 从源码自建 / Fork 专属每日频道
+
+如果你想拥有自己的独立仓库、自定义 AI Key 或修改场景库，5 分钟即可完成部署，详见 [**GITHUB_SETUP_GUIDE.md**](GITHUB_SETUP_GUIDE.md)。
 
 <!-- DAILYPULSE:GALLERY:START -->
 ## 最近 7 天全球热点与像素日历档案

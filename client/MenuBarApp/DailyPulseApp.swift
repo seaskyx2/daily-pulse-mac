@@ -2,6 +2,30 @@ import Cocoa
 import ServiceManagement
 import SwiftUI
 
+private final class CancellableDownloadHandle {
+    private let lock = NSLock()
+    private var currentTask: URLSessionDataTask?
+    private var cancelled = false
+
+    func setTask(_ task: URLSessionDataTask?) {
+        lock.lock()
+        let shouldCancel = cancelled
+        currentTask = task
+        lock.unlock()
+        if shouldCancel {
+            task?.cancel()
+        }
+    }
+
+    func cancel() {
+        lock.lock()
+        cancelled = true
+        let task = currentTask
+        lock.unlock()
+        task?.cancel()
+    }
+}
+
 private final class DailyPulseSessionDelegate: NSObject, URLSessionTaskDelegate {
     func urlSession(
         _ session: URLSession,
@@ -47,8 +71,9 @@ final class DailyPulseViewModel: ObservableObject {
     private var applyGeneration: Int = 0
     private var manifestTask: URLSessionDataTask?
     private var indexTask: URLSessionDataTask?
-    private var syncDownloadTask: URLSessionDataTask?
-    private var applyTask: URLSessionDataTask?
+    private var syncDownloadHandle: CancellableDownloadHandle?
+    private var applyHandle: CancellableDownloadHandle?
+    private var isInstallingScreensaver: Bool = false
     private var didAlignInitialMonth: Bool = false
 
     private static let gregorian: Calendar = {
@@ -97,6 +122,9 @@ final class DailyPulseViewModel: ObservableObject {
         self.state = DailyPulseStore.loadState()
         _ = self.session
         refreshLaunchAtLoginStatus()
+        if !DailyPulseStore.isScreensaverInstalled(), DailyPulseStore.embeddedScreensaverURL() != nil {
+            runScreensaverInstall(openSettings: false, userInitiated: false)
+        }
         loadLocalCatalog(alignMonth: true)
         setupTriggers()
         syncNow(userInitiated: false)
@@ -106,8 +134,8 @@ final class DailyPulseViewModel: ObservableObject {
         syncTimer?.invalidate()
         manifestTask?.cancel()
         indexTask?.cancel()
-        syncDownloadTask?.cancel()
-        applyTask?.cancel()
+        syncDownloadHandle?.cancel()
+        applyHandle?.cancel()
         if let obs = wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(obs)
         }
@@ -245,19 +273,18 @@ final class DailyPulseViewModel: ObservableObject {
         guard let entry = entries.first(where: { $0.date == date }) else { return }
         applyGeneration += 1
         let gen = applyGeneration
-        applyTask?.cancel()
-        applyTask = nil
+        applyHandle?.cancel()
+        applyHandle = nil
+        isDownloadingDay = nil
 
         if isLocalDayComplete(entry) {
-            if activateDay(date: date, pinOnSuccess: pinOnSuccess, updateStatus: updateStatus ?? "已设为当前主题 (\(date))") {
-                isDownloadingDay = nil
-            }
+            _ = activateDay(date: date, pinOnSuccess: pinOnSuccess, updateStatus: updateStatus ?? "已设为当前主题 (\(date))")
             return
         }
 
         isDownloadingDay = date
         statusMessage = "正在拉取 \(date) 高清素材..."
-        let task = downloadAndArchive(entry: entry) { [weak self] result in
+        applyHandle = downloadAndArchive(entry: entry) { [weak self] result in
             guard let self = self, gen == self.applyGeneration else { return }
             self.isDownloadingDay = nil
             switch result {
@@ -272,12 +299,12 @@ final class DailyPulseViewModel: ObservableObject {
                 self.statusMessage = "拉取失败：\(err.localizedDescription)"
             }
         }
-        applyTask = task
     }
 
     @discardableResult
     private func activateDay(date: String, pinOnSuccess: Bool = false, updateStatus: String) -> Bool {
-        guard let wpURL = DailyPulseStore.wallpaperURL(for: date),
+        let localSha = DailyPulseStore.loadArchivedTheme(date: date)?.wallpaper_sha256
+        guard let wpURL = DailyPulseStore.prepareDesktopWallpaperURL(for: date, sha256: localSha),
               FileManager.default.fileExists(atPath: wpURL.path) else {
             statusMessage = "本地壁纸文件不存在"
             return false
@@ -295,6 +322,7 @@ final class DailyPulseViewModel: ObservableObject {
             statusMessage = "桌面壁纸切换失败：\(wallError.localizedDescription)"
             return false
         }
+        DailyPulseStore.cleanupStaleWallpaperVariants(for: date, keeping: wpURL)
 
         if state.syncScreensaver {
             do {
@@ -398,29 +426,59 @@ final class DailyPulseViewModel: ObservableObject {
     }
 
     func installScreensaverAndOpenSettings(openSettings: Bool) {
-        do {
-            try DailyPulseStore.installEmbeddedScreensaver()
-            screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
-            if let active = state.activeDate ?? entries.first?.date, DailyPulseStore.isDayArchived(active) {
-                try DailyPulseStore.activateForSaver(date: active, prefs: state.saverPrefs)
-            } else {
-                try DailyPulseStore.syncSaverPrefs(state.saverPrefs)
-            }
+        runScreensaverInstall(openSettings: openSettings, userInitiated: true)
+    }
 
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
-            task.arguments = ["legacyScreenSaver"]
-            task.standardOutput = Pipe()
-            task.standardError = Pipe()
-            try? task.run()
-            task.waitUntilExit()
-
-            statusMessage = "已安装内置屏保至个人屏保目录"
-            if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
-                NSWorkspace.shared.open(url)
+    private func runScreensaverInstall(openSettings: Bool, userInitiated: Bool) {
+        let activeSnapshot = state.activeDate ?? entries.first?.date
+        let prefsSnapshot = state.saverPrefs
+        if userInitiated {
+            statusMessage = "正在安装内置屏保..."
+        }
+        ioQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.isInstallingScreensaver {
+                if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
+                    DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+                }
+                return
             }
-        } catch {
-            statusMessage = "屏保安装失败：\(error.localizedDescription)"
+            self.isInstallingScreensaver = true
+            defer { self.isInstallingScreensaver = false }
+
+            do {
+                try DailyPulseStore.installEmbeddedScreensaver()
+                if let active = activeSnapshot, DailyPulseStore.isDayArchived(active) {
+                    try DailyPulseStore.activateForSaver(date: active, prefs: prefsSnapshot)
+                } else {
+                    try DailyPulseStore.syncSaverPrefs(prefsSnapshot)
+                }
+
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+                task.arguments = ["legacyScreenSaver"]
+                task.standardOutput = Pipe()
+                task.standardError = Pipe()
+                try? task.run()
+                task.waitUntilExit()
+
+                DispatchQueue.main.async {
+                    self.screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
+                    if userInitiated {
+                        self.statusMessage = "已安装内置屏保至个人屏保目录"
+                    }
+                    if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
+                    if userInitiated {
+                        self.statusMessage = "屏保安装失败：\(error.localizedDescription)"
+                    }
+                }
+            }
         }
     }
 
@@ -484,7 +542,7 @@ final class DailyPulseViewModel: ObservableObject {
         let gen = syncGeneration
         manifestTask?.cancel()
         indexTask?.cancel()
-        syncDownloadTask?.cancel()
+        syncDownloadHandle?.cancel()
 
         isSyncing = true
         statusMessage = "正在同步 GitHub 今日脉搏..."
@@ -559,7 +617,7 @@ final class DailyPulseViewModel: ObservableObject {
                     return
                 }
 
-                self.syncDownloadTask = self.downloadAndArchive(entry: latestEntry, fallbackTheme: latest) { [weak self] result in
+                self.syncDownloadHandle = self.downloadAndArchive(entry: latestEntry, fallbackTheme: latest) { [weak self] result in
                     guard let self = self, gen == self.syncGeneration else { return }
                     self.isSyncing = false
                     switch result {
@@ -601,7 +659,7 @@ final class DailyPulseViewModel: ObservableObject {
         entry: DailyArchiveEntry,
         fallbackTheme: DailyTheme? = nil,
         completion: @escaping (Result<Void, Error>) -> Void
-    ) -> URLSessionDataTask? {
+    ) -> CancellableDownloadHandle? {
         func fail(_ code: Int, _ msg: String) {
             DispatchQueue.main.async {
                 completion(.failure(NSError(domain: "DailyPulse", code: code, userInfo: [NSLocalizedDescriptionKey: msg])))
@@ -623,6 +681,7 @@ final class DailyPulseViewModel: ObservableObject {
             return nil
         }
 
+        let handle = CancellableDownloadHandle()
         let wpTask = session.dataTask(with: wpURL) { [weak self] wpData, wpResp, wpErr in
             guard let self = self else { return }
             if let wpErr = wpErr {
@@ -683,7 +742,7 @@ final class DailyPulseViewModel: ObservableObject {
                 return
             }
 
-            self.session.dataTask(with: tURL) { tData, tResp, tErr in
+            let tTask = self.session.dataTask(with: tURL) { tData, tResp, tErr in
                 if let tErr = tErr {
                     if (tErr as NSError).code != NSURLErrorCancelled {
                         DispatchQueue.main.async { completion(.failure(tErr)) }
@@ -710,10 +769,13 @@ final class DailyPulseViewModel: ObservableObject {
                     return
                 }
                 finishWithTheme(decoded)
-            }.resume()
+            }
+            handle.setTask(tTask)
+            tTask.resume()
         }
+        handle.setTask(wpTask)
         wpTask.resume()
-        return wpTask
+        return handle
     }
 
     private static func nowHHMM() -> String {
