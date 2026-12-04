@@ -37,7 +37,7 @@
 | 模块 | 设计与实现 |
 | :--- | :--- |
 | **菜单栏高定画廊 (`DailyPulse.app`)** | SwiftUI 暗色磨砂悬浮面板，提供 **月历档案**、**我的收藏 `♡`**、**`一直用` 锁定**（锁定后后台照常每日存档新图，不打扰当前桌面）、**一键切回历史任意天**。 |
-| **原生 80×45 动态屏保 (`DailyPulse.saver`)** | 内嵌于 `.app` 内部，借鉴 macOS 自带《Macintosh》分镜编排：45 秒三幕运镜（全景 `scale in` 缓推 → 2× 超采样微距质感巡游 → 逐格拼装 `11×11` 图腾沉思），配固定高锐度像素时钟与无框大字宋体诗意落款；通过按 UID 隔离的共享目录离线读取，零启动白屏。 |
+| **原生 4 幕动态装置屏保 (`DailyPulse.saver`)** | 内嵌于 `.app` 内部，采用大留白暗调展墙空间与 14 秒/幕舒缓 4 幕轮播（机械翻牌时刻 → 居中图腾登场 → 大字宋体诗意独白 → 挂墙 80×45 像素画框，配安静角落时钟）；通过按 UID 隔离的共享目录离线读取，零启动白屏。 |
 | **三重自动同步 + 永久不丢旧图** | 启动时、Mac 休眠唤醒 10 秒后、以及每 2 小时自动检查 `manifest.json`（HTTPS 白名单 + SHA-256 严格校验）；历史壁纸与 `theme.json` 永久归档于 `~/Library/Application Support/DailyPulse/archive/YYYY-MM-DD/`。 |
 | **10 款场景 + 冷却防重与每日变奏** | 内置 `prism_cipher`（密文色散）、`fuji_dawn`（绯霞富士）、`golden_astrolabe`（时间星盘）、`neural_lattice`（智核晶格）、`orbital_horizon`（深空弧光）、`aurora_magnetosphere`（极光磁幕）、`quantum_vault`（量子晶盾）、`tidal_cycle`（潮汐波律）、`monolith_vigil`（静默纪念碑）、`silicon_wafer`（光刻晶圆），并兼容 30 款 `11×11` 图腾母版；内置 **5 天场景冷却防重** 与 **4 套克制氛围调色盘 / 水平镜像 / 微星确定性每日变奏**，天天呈现不重样构图。 |
 | **云端永久归档 & 在线日历馆** | 按月发布至 `archive-YYYY-MM` Release（永不覆盖历史日期）并更新 `daily-latest`；同步刷新仓库 `archive/`、`docs/data/` 与 [GitHub Pages 在线展览馆](https://seaskyx2.github.io/daily-pulse-mac/)。 |
