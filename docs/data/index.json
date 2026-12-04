@@ -1,11 +1,57 @@
 {
-  "updated_at": "2026-12-04T11:34:38.237683+00:00",
+  "updated_at": "2026-12-04T16:19:28.138771+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 1,
+  "total_days": 2,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-05",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "silicon_wafer",
+      "totem_id": "silicon_wafer",
+      "topic_title_zh": "铜铸暮晖",
+      "topic_title_en": "Twilight Copper",
+      "kicker": "2026.12.05  ·  LONG NIGHT",
+      "summary_zh": "寒潮上涌铜锈纹，苔痕铸入宣纸白",
+      "headline_raw": "How I almost found the eMudhra d=4 Private Key",
+      "source_name": "Hacker News",
+      "source_url": "https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "clear",
+        "composition": "left_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "宣纸纤维"
+      },
+      "totem_rows": [
+        "..#..#..#..",
+        "..#######..",
+        "###.....###",
+        ".#..###..#.",
+        "###.#@#..##",
+        ".#..###..#.",
+        "###.....###",
+        "..#######..",
+        "..#..#..#..",
+        "...........",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-theme.json",
+      "wallpaper_sha256": "377b5d7d9747b80a21e84de2612cab403502a9f17cea8cb01623a7cdf789bf48",
+      "theme_sha256": "8d14628a74a4234ad670baf7d99611e7b118ce3f757d1d749cb853b89e5d0c58"
+    },
     {
       "date": "2026-12-04",
       "render_mode": "mosaic_80x45",
