@@ -892,11 +892,12 @@ struct DailyPulsePopoverView: View {
     private var topBar: some View {
         HStack(spacing: 10) {
             HStack(spacing: 6) {
-                Text("✦")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(accentSwiftColor)
+                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .fill(accentSwiftColor)
+                    .frame(width: 10, height: 10)
+                    .shadow(color: accentSwiftColor.opacity(0.55), radius: 4)
                 Text("DailyPulse")
-                    .font(.system(size: 13.5, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(.white)
             }
 
@@ -975,10 +976,10 @@ struct DailyPulsePopoverView: View {
                         .overlay(
                             VStack(spacing: 8) {
                                 Image(systemName: "square.grid.3x3.topleft.filled")
-                                    .font(.system(size: 24))
+                                    .font(.system(size: 22))
                                     .foregroundColor(accentSwiftColor)
                                 Text(entry?.topic_title_en ?? "等待同步今日主题")
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.system(size: 12.5, weight: .medium))
                                     .foregroundColor(.white.opacity(0.65))
                             }
                         )
@@ -992,11 +993,11 @@ struct DailyPulsePopoverView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry?.kicker ?? entry?.date ?? "DAILY PULSE")
-                        .font(.system(size: 9.5, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .tracking(1.2)
                         .foregroundColor(accentSwiftColor)
                     Text(entry?.topic_title_zh ?? "尚无归档作品")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.white)
                 }
                 .padding(12)
@@ -1007,7 +1008,7 @@ struct DailyPulsePopoverView: View {
             if let entry = entry {
                 HStack(alignment: .top, spacing: 8) {
                     Text(entry.summary_zh)
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12.5))
                         .foregroundColor(.white.opacity(0.75))
                         .lineLimit(2)
                     Spacer(minLength: 4)
@@ -1018,7 +1019,7 @@ struct DailyPulsePopoverView: View {
                        u.host != nil {
                         Button(action: { vm.openSourceURL(for: entry) }) {
                             Image(systemName: "arrow.up.right.square")
-                                .font(.system(size: 12))
+                                .font(.system(size: 12.5))
                                 .foregroundColor(.white.opacity(0.65))
                         }
                         .buttonStyle(.plain)
@@ -1033,10 +1034,10 @@ struct DailyPulsePopoverView: View {
                                 ProgressView().controlSize(.small)
                             } else {
                                 Image(systemName: isActive ? "checkmark.circle.fill" : "desktopcomputer")
-                                    .font(.system(size: 11.5))
+                                    .font(.system(size: 12.5))
                             }
                             Text(isActive ? "使用中" : "应用到桌面")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 12.5, weight: .semibold))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
@@ -1051,9 +1052,9 @@ struct DailyPulsePopoverView: View {
                     Button(action: { vm.togglePin(entry.date) }) {
                         HStack(spacing: 4) {
                             Image(systemName: isPinned ? "pin.fill" : "pin")
-                                .font(.system(size: 11))
+                                .font(.system(size: 10.5))
                             Text(isPinned ? "已锁定" : "一直用")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 12.5, weight: .medium))
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
@@ -1071,7 +1072,7 @@ struct DailyPulsePopoverView: View {
 
                     Button(action: { vm.toggleFavorite(entry.date) }) {
                         Image(systemName: isFav ? "heart.fill" : "heart")
-                            .font(.system(size: 13))
+                            .font(.system(size: 12.5))
                             .foregroundColor(isFav ? Color(red: 0.96, green: 0.36, blue: 0.42) : .white.opacity(0.75))
                             .frame(width: 34, height: 30)
                             .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.07)))
@@ -1090,7 +1091,7 @@ struct DailyPulsePopoverView: View {
             ForEach(GalleryTab.allCases, id: \.self) { tab in
                 Button(action: { activeTab = tab }) {
                     Text(tab.rawValue)
-                        .font(.system(size: 12, weight: activeTab == tab ? .semibold : .regular))
+                        .font(.system(size: 12.5, weight: activeTab == tab ? .semibold : .regular))
                         .foregroundColor(activeTab == tab ? .white : .white.opacity(0.55))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -1116,7 +1117,7 @@ struct DailyPulsePopoverView: View {
             HStack {
                 Button(action: { vm.shiftDisplayedMonth(-1) }) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .frame(width: 24, height: 24)
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.06)))
                 }
@@ -1130,7 +1131,7 @@ struct DailyPulsePopoverView: View {
 
                 Button(action: { vm.shiftDisplayedMonth(1) }) {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .frame(width: 24, height: 24)
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.06)))
                 }
@@ -1140,7 +1141,7 @@ struct DailyPulsePopoverView: View {
             HStack {
                 ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { w in
                     Text(w)
-                        .font(.system(size: 10))
+                        .font(.system(size: 10.5))
                         .foregroundColor(.white.opacity(0.45))
                         .frame(maxWidth: .infinity)
                 }
@@ -1160,7 +1161,7 @@ struct DailyPulsePopoverView: View {
                         }) {
                             VStack(spacing: 2) {
                                 Text("\(day)")
-                                    .font(.system(size: 11.5, weight: entry != nil ? .medium : .regular))
+                                    .font(.system(size: 12.5, weight: entry != nil ? .medium : .regular))
                                     .foregroundColor(entry != nil ? .white : .white.opacity(0.28))
                                 Circle()
                                     .fill(entry != nil ? dotColor : Color.clear)
@@ -1203,13 +1204,13 @@ struct DailyPulsePopoverView: View {
             if vm.favoriteEntries.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "heart")
-                        .font(.system(size: 20))
+                        .font(.system(size: 22))
                         .foregroundColor(.white.opacity(0.35))
                     Text("还没有收藏的作品")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(.white.opacity(0.65))
                     Text("在上方作品卡点击 ♡ 或 📌 一直用，即可沉淀到此处")
-                        .font(.system(size: 11))
+                        .font(.system(size: 10.5))
                         .foregroundColor(.white.opacity(0.45))
                         .multilineTextAlignment(.center)
                 }
@@ -1234,7 +1235,7 @@ struct DailyPulsePopoverView: View {
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 11))
+                                .font(.system(size: 10.5))
                                 .foregroundColor(.white.opacity(0.4))
                         }
                         .padding(10)
@@ -1320,15 +1321,15 @@ struct DailyPulsePopoverView: View {
                     Button(action: { showRepoEditor.toggle() }) {
                         HStack {
                             Text("GitHub 主题仓库源")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 12.5, weight: .medium))
                                 .foregroundColor(.white.opacity(0.85))
                             Spacer()
                             Text(vm.state.githubRepo)
-                                .font(.system(size: 11))
+                                .font(.system(size: 10.5))
                                 .foregroundColor(.white.opacity(0.5))
                                 .lineLimit(1)
                             Image(systemName: showRepoEditor ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 10))
+                                .font(.system(size: 10.5))
                                 .foregroundColor(.white.opacity(0.45))
                         }
                     }
@@ -1338,7 +1339,7 @@ struct DailyPulsePopoverView: View {
                         HStack(spacing: 8) {
                             TextField("用户名/daily-pulse-mac", text: $repoInput)
                                 .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12))
+                                .font(.system(size: 12.5))
                             Button("保存") {
                                 vm.setGithubRepo(repoInput)
                             }
@@ -1353,7 +1354,7 @@ struct DailyPulsePopoverView: View {
 
                 Button(action: { NSApp.terminate(nil) }) {
                     Text("退出 DailyPulse")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Color(red: 0.96, green: 0.42, blue: 0.42))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -1411,7 +1412,7 @@ struct DailyPulsePopoverView: View {
     private var bottomBar: some View {
         HStack(spacing: 8) {
             Text(vm.statusMessage)
-                .font(.system(size: 11))
+                .font(.system(size: 10.5))
                 .foregroundColor(.white.opacity(0.55))
                 .lineLimit(1)
             Spacer()
@@ -1419,12 +1420,12 @@ struct DailyPulsePopoverView: View {
                 Button("启用屏保 →") {
                     vm.installScreensaverAndOpenSettings(openSettings: true)
                 }
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundColor(accentSwiftColor)
                 .buttonStyle(.plain)
             } else {
                 Text("已归档 \(vm.archivedCount) 天")
-                    .font(.system(size: 11))
+                    .font(.system(size: 10.5))
                     .foregroundColor(.white.opacity(0.45))
             }
         }

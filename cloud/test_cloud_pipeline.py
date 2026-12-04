@@ -298,6 +298,79 @@ class CloudPipelineTests(unittest.TestCase):
             self.assertEqual(theme["topic_title_en"], gdt.EDITORIAL_COPY_BY_SCENE["orbital_horizon"]["title_en"])
             self.assertIn(gdt.EDITORIAL_COPY_BY_SCENE["orbital_horizon"]["kicker_sub"], theme["kicker"])
 
+    def test_art_direction_validation_and_brief_anti_repeat(self):
+        import art_direction as AD
+
+        recent = [
+            {"date": "2026-12-06", "art_direction": {"palette_family": "dusk_amber", "light": "dusk", "composition": "center"}},
+            {"date": "2026-12-05", "art_direction": {"palette_family": "ink_jade", "light": "mist", "composition": "left_third"}},
+        ]
+        brief = AD.build_creative_brief("2026-12-07", "prism_cipher", recent)
+        self.assertNotIn("dusk_amber", brief["suggested_palettes"])
+        self.assertNotIn("ink_jade", brief["suggested_palettes"])
+        self.assertNotEqual(brief["suggested_composition"], "center")
+
+        bad = {"palette_family": "neon_pink", "light": "laser", "composition": "chaos", "density": 9, "mirror": "yes"}
+        ad = AD.validate_art_direction(bad, brief)
+        self.assertIn(ad["palette_family"], AD.PALETTE_FAMILIES)
+        self.assertIn(ad["light"], AD.LIGHTS)
+        self.assertIn(ad["composition"], AD.COMPOSITIONS)
+        self.assertIn(ad["density"], AD.DENSITIES)
+        self.assertIsInstance(ad["mirror"], bool)
+        # A recently used palette is refused even if the LLM asks for it
+        self.assertNotEqual(AD.validate_art_direction({"palette_family": "dusk_amber"}, brief)["palette_family"], "dusk_amber")
+        good = AD.validate_art_direction({"palette_family": "glacier_mist", "light": "moonlit", "composition": "right_third"}, brief)
+        self.assertEqual((good["palette_family"], good["light"], good["composition"]), ("glacier_mist", "moonlit", "right_third"))
+
+    def test_art_direction_recomposes_floating_subjects_and_limits_stars_to_sky(self):
+        import art_direction as AD
+
+        base_ad = {"palette_family": "nocturne_indigo", "light": "clear", "composition": "center", "density": "rich", "mirror": False}
+        sc = mbs.build_scene("quantum_vault", art_direction=base_ad, variation_seed="2026-12-07:quantum_vault")
+        r0, r1, _, _ = AD._subject_bbox(sc["lit"])
+        self.assertLessEqual(abs((r0 + r1) / 2.0 - 21.5), 1.5)
+
+        # Non-sky scenes receive no stars: lit cells come only from the subject itself
+        plain = mbs.build_scene("silicon_wafer", art_direction=dict(base_ad, density="sparse"), variation_seed="s:a")
+        rich = mbs.build_scene("silicon_wafer", art_direction=base_ad, variation_seed="s:a")
+        count = lambda s: sum(1 for row in s["lit"] for v in row if v >= 0.12)
+        self.assertEqual(count(plain), count(rich))
+        # Sky scenes get more starlight with higher density
+        sky_sparse = mbs.build_scene("orbital_horizon", art_direction=dict(base_ad, density="sparse"), variation_seed="s:b")
+        sky_rich = mbs.build_scene("orbital_horizon", art_direction=base_ad, variation_seed="s:b")
+        self.assertGreater(count(sky_rich), count(sky_sparse))
+        self.assertEqual(sc["variation_id"], "nocturne_indigo_clear_center_m0")
+        self.assertEqual(sc["accent_hex"], AD.PALETTE_FAMILIES["nocturne_indigo"]["accent"])
+
+        # Mirror runs before composition shift, so mirror=True + left_third still places subject on the left half
+        sc_left_m1 = mbs.build_scene(
+            "quantum_vault",
+            art_direction={"palette_family": "ink_jade", "composition": "left_third", "mirror": True},
+            variation_seed="2026-12-08:quantum_vault",
+        )
+        _, _, c0, c1 = AD._subject_bbox(sc_left_m1["lit"])
+        self.assertLess((c0 + c1) / 2.0, 39.5)
+
+    def test_poetic_copy_guard_and_llm_art_direction_passthrough(self):
+        self.assertTrue(gdt._poetic_copy_ok("一灯盛星河", "长夜一盏铜灯，苔影里盛着整条星河"))
+        self.assertFalse(gdt._poetic_copy_ok("新模型发布", "某公司发布新模型，参数提升三倍"))
+        self.assertFalse(gdt._poetic_copy_ok("太长的标题文字已经超过十个字", "短"))
+
+        trends = [{"title": "Deep space telescope sees a new nebula", "score": 300, "source": "HN", "url": "https://example.org/n"}]
+        llm = json.dumps({
+            "scene_id": "orbital_horizon", "topic_title_zh": "星图初醒", "topic_title_en": "Star Chart Awakens",
+            "kicker": "DEEP FIELD", "summary_zh": "远镜拨开一层夜色，星云在镜底初醒",
+            "headline_raw": "Deep space telescope sees a new nebula", "source_name": "HN", "source_url": "https://example.org/n",
+            "art_direction": {"palette_family": "glacier_mist", "light": "moonlit", "composition": "center",
+                              "density": "rich", "mirror": True, "material_note": "磨砂玻璃"},
+        })
+        with mock.patch("generate_daily_theme._call_llm_json", return_value=llm):
+            theme = gdt.select_daily_mosaic_theme(trends, "2026-12-07", recent_entries=[])
+        self.assertEqual(theme["summary_zh"], "远镜拨开一层夜色，星云在镜底初醒")
+        self.assertEqual(theme["art_direction"]["palette_family"], "glacier_mist")
+        self.assertTrue(theme["art_direction"]["mirror"])
+        self.assertIn("solar_term", theme["creative_brief"])
+
 
 if __name__ == "__main__":
     unittest.main()

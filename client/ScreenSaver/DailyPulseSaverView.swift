@@ -141,6 +141,15 @@ public final class DailyPulseSaverView: ScreenSaverView {
         return lum > 0.56 ? NSColor(srgbRed: 0.07, green: 0.08, blue: 0.10, alpha: 1.0) : .white
     }
 
+    /// Deep, faintly hued wall derived from today's palette hue (matches the cloud gallery preview).
+    private func galleryWall(from base: NSColor) -> NSColor {
+        let c = base.usingColorSpace(.sRGB) ?? base
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        let sat = s > 0.04 ? min(s, 0.55) * 0.85 : 0.0
+        return NSColor(hue: h, saturation: sat, brightness: 0.095, alpha: 1.0)
+    }
+
     // MARK: - Typography
 
     private func poeticSerifFont(size: CGFloat, bold: Bool = false) -> NSFont {
@@ -154,14 +163,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
     }
 
     private func cleanSansFont(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
-        let name: String
-        switch weight {
-        case .medium, .semibold: name = "PingFangSC-Medium"
-        case .light, .thin: name = "PingFangSC-Light"
-        default: name = "PingFangSC-Regular"
-        }
-        if let f = NSFont(name: name, size: size) { return f }
-        return NSFont.systemFont(ofSize: size, weight: weight)
+        NSFont.systemFont(ofSize: size, weight: weight)
     }
 
     // MARK: - Backdrop (Architectural Minimalist Gallery Wall)
@@ -351,7 +353,15 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let rawSub = cleanDisplayText(theme.topic_title_en, fallback: "", maxChars: 32).uppercased()
         let allowed = rawSub.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == " " || $0 == "-") }
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let shortSub = String(allowed.prefix(10)).trimmingCharacters(in: .whitespacesAndNewlines)
+        var shortWords: [String] = []
+        for word in allowed.split(separator: " ") {
+            let candidate = (shortWords + [String(word)]).joined(separator: " ")
+            if candidate.count > 10 { break }
+            shortWords.append(String(word))
+        }
+        let stopWords: Set<String> = ["A", "AN", "AT", "THE", "OF", "IN", "ON", "TO", "AND", "FOR", "BY"]
+        while let last = shortWords.last, stopWords.contains(last) { shortWords.removeLast() }
+        let shortSub = shortWords.joined(separator: " ")
         return shortSub.isEmpty ? dateDot : "\(dateDot)  \(shortSub)"
     }
 
@@ -443,8 +453,16 @@ public final class DailyPulseSaverView: ScreenSaverView {
                 flipProg = CGFloat(stepPos - floor(stepPos))
             }
 
-            let isColon = (targetCh == ":")
-            drawFlapCard(in: ctx, rect: cardRect, char: shownChar, palette: palette, isAccent: isColon, flipProgress: flipProg)
+            if targetCh == ":" {
+                let dot = max(2.0, bigW * 0.13)
+                let pulseA = CGFloat(0.55 + 0.45 * (0.5 + 0.5 * sin(elapsed * .pi)))
+                ctx.setFillColor(accent.withAlphaComponent(pulseA).cgColor)
+                for dy in [-bigH * 0.17, bigH * 0.17] {
+                    ctx.fillEllipse(in: CGRect(x: cardRect.midX - dot * 0.5, y: cardRect.midY + dy - dot * 0.5, width: dot, height: dot))
+                }
+                continue
+            }
+            drawFlapCard(in: ctx, rect: cardRect, char: shownChar, palette: palette, isAccent: false, flipProgress: flipProg)
         }
 
         // Draw live SS seconds flaps aligned to bottom baseline of HH:MM
@@ -483,8 +501,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
                     shownChar = intermediateFlapChar(target: targetCh, stepsRemaining: remaining)
                     flipProg = CGFloat(stepPos - floor(stepPos))
                 }
-                let isDotOrBar = (targetCh == ".")
-                drawFlapCard(in: ctx, rect: cardRect, char: shownChar, palette: palette, isAccent: isDotOrBar, flipProgress: flipProg, fontScale: 0.56)
+                drawFlapCard(in: ctx, rect: cardRect, char: shownChar, palette: palette, isAccent: false, flipProgress: flipProg, fontScale: 0.56)
             }
 
             // Quiet Chinese title below board (only when enough clearance remains below housingY)
@@ -672,6 +689,27 @@ public final class DailyPulseSaverView: ScreenSaverView {
         ctx.restoreGState()
     }
 
+    /// Break a long poem into two visually balanced lines (preferring a Chinese comma near the middle) to avoid orphan words.
+    private func balancedPoemText(_ text: String, font: NSFont, kern: CGFloat, maxWidth: CGFloat) -> String {
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .kern: kern]
+        let fullW = NSAttributedString(string: text, attributes: attrs).size().width
+        if fullW <= maxWidth || text.contains("\n") { return text }
+        let chars = Array(text)
+        guard chars.count >= 6 else { return text }
+        let mid = Double(chars.count) / 2.0
+        let breakers: Set<Character> = ["，", "、", "；", "：", ",", ";", " "]
+        var best: Int? = nil
+        for (idx, ch) in chars.enumerated() where breakers.contains(ch) {
+            let pos = idx + 1
+            if pos < 3 || pos > chars.count - 3 { continue }
+            if best == nil || abs(Double(pos) - mid) < abs(Double(best!) - mid) { best = pos }
+        }
+        let split = (best != nil && abs(Double(best!) - mid) <= Double(chars.count) * 0.3) ? best! : Int(mid.rounded())
+        let first = String(chars[0..<split]).trimmingCharacters(in: .whitespaces)
+        let second = String(chars[split...]).trimmingCharacters(in: .whitespaces)
+        return first + "\n" + second
+    }
+
     // MARK: - Act 2: Poetic Monograph
 
     private func drawPoeticMonographAct(in ctx: CGContext, accent: NSColor, localT: Double, envelopeAlpha: CGFloat) {
@@ -698,7 +736,8 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let dateLine = (rawTitle.isEmpty || poemText == rawTitle || payload.theme == nil)
             ? formattedDate
             : "\(formattedDate)  ·  \(rawTitle)"
-        let rawHeadline = cleanDisplayText(payload.theme?.headline_raw, fallback: "", maxChars: 120)
+        let sourceName = cleanDisplayText(payload.theme?.source_name, fallback: "", maxChars: 32)
+        let rawHeadline = sourceName.isEmpty ? "" : "来源 · \(sourceName)"
 
         let wrapStyle = NSMutableParagraphStyle()
         wrapStyle.alignment = .center
@@ -710,7 +749,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
         lineStyle.lineBreakMode = .byTruncatingTail
 
         let poemAttr = NSAttributedString(
-            string: poemText,
+            string: balancedPoemText(poemText, font: poeticSerifFont(size: poemSize), kern: 3.4, maxWidth: min(bounds.width * 0.74, 900.0)),
             attributes: [
                 .font: poeticSerifFont(size: poemSize),
                 .foregroundColor: NSColor(srgbRed: 0.99, green: 0.99, blue: 0.99, alpha: 0.98),
@@ -731,7 +770,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
             string: rawHeadline,
             attributes: [
                 .font: cleanSansFont(size: rawSize, weight: .light),
-                .foregroundColor: NSColor.white.withAlphaComponent(0.38),
+                .foregroundColor: NSColor.white.withAlphaComponent(0.52),
                 .kern: 0.8,
                 .paragraphStyle: lineStyle,
             ]
@@ -1000,8 +1039,8 @@ public final class DailyPulseSaverView: ScreenSaverView {
             let boxW = min(bounds.width * 0.76, max(frameW, 560.0))
             let titleH = ceil(titleSize * 1.45)
             let sumH = ceil(summarySize * 1.45)
-            let topAvailable = frameRect.minY - max(18.0, bounds.height * 0.028)
-            let titleY = max(bounds.minY + sumH + 20.0, min(topAvailable - titleH, bounds.minY + bounds.height * 0.13))
+            let topAvailable = frameRect.minY - max(22.0, bounds.height * 0.03)
+            let titleY = max(bounds.minY + sumH + 20.0, topAvailable - titleH)
             let sumY = max(bounds.minY + 12.0, titleY - max(6.0, bounds.height * 0.01) - sumH)
 
             titleAttr.draw(with: CGRect(x: bounds.midX - boxW * 0.5, y: titleY, width: boxW, height: titleH), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
@@ -1069,8 +1108,8 @@ public final class DailyPulseSaverView: ScreenSaverView {
         guard let ctx = NSGraphicsContext.current?.cgContext, bounds.width > 0, bounds.height > 0 else { return }
 
         let theme = payload.theme
-        let baseBg = NSColor.fromHex(theme?.mosaic_board?.board_bg ?? theme?.palette.bg_hex ?? "#0B0F17", fallback: .black)
-        let wallBg = mixColor(baseBg, with: .black, fraction: 0.44)
+        let baseBg = NSColor.fromHex(theme?.palette.bg_hex ?? theme?.mosaic_board?.board_bg ?? "#0B0F17", fallback: .black)
+        let wallBg = galleryWall(from: baseBg)
         let fg = NSColor.fromHex(theme?.palette.fg_hex ?? "#EEF4FF", fallback: .white)
         let accent = NSColor.fromHex(theme?.palette.accent_hex ?? "#E65F5C", fallback: .systemRed)
 

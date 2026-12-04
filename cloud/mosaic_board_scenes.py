@@ -23,6 +23,8 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import art_direction as AD
+
 COLS, ROWS = 80, 45
 
 DIGITS: Dict[str, List[str]] = {
@@ -135,7 +137,8 @@ def _clear_safe_zones(
 
 
 # ------------------------------------------------------------------------------
-# 1. 绯霞富士 · Hokusai Vermilion Dawn (Benchmark Scene)
+# 1. 绯霞富士 · Vermilion Dawn (redesigned: clear depth order, sun beside the peak,
+#    true water reflection instead of a floating triangle)
 # ------------------------------------------------------------------------------
 def build_scene_fuji(
     time_str: str = "02:18",
@@ -144,68 +147,81 @@ def build_scene_fuji(
     caption: Optional[str] = None,
     accent_hex: Optional[str] = None,
 ) -> Dict[str, Any]:
-    sky_ramp = ["#0D1522", "#121D30", "#182740", "#203352", "#294166"]
-    grid, lit = make_blank_board("#0D1522")
+    grid, lit = make_blank_board("#0B1220")
+    horizon = 33
 
-    for r in range(ROWS):
-        base_c = quantize_mix(sky_ramp, min(1.0, r / 31.0))
+    # Dawn sky: dark zenith (unlit, receives stars) -> warm glowing band near the horizon
+    glow_ramp = ["#141C30", "#1E2440", "#2E2A48", "#46324E", "#64404F"]
+    for r in range(horizon):
         for c in range(COLS):
-            grid[r][c] = base_c
+            if r < 12:
+                grid[r][c] = mix(hex_rgb("#0B1220"), hex_rgb("#121A2D"), r / 12.0)
+                lit[r][c] = 0.13
+            else:
+                t = (r - 12) / float(horizon - 12)
+                grid[r][c] = mix(hex_rgb("#121A2D"), quantize_mix(glow_ramp, t), min(1.0, t * 1.6))
+                lit[r][c] = 0.14 + 0.06 * t
 
-    sun_cx, sun_cy, sun_r = 49.5, 19.5, 7.2
+    # Sun: low on the right, fully clear of the mountain
+    sun_cx, sun_cy, sun_r = 57.5, 22.0, 5.6
     sun_rings = ["#FCE6BA", "#F6B56E", "#EE7B4D", "#D65138"]
-    for r in range(11, 29):
-        for c in range(38, 61):
+    for r in range(13, horizon):
+        for c in range(48, 68):
             d = math.hypot(c - sun_cx, r - sun_cy)
             if d <= sun_r:
                 grid[r][c] = quantize_mix(sun_rings, d / sun_r)
                 lit[r][c] = 0.95
-            elif d <= sun_r + 2.0 and (r + c) % 2 == 0:
-                grid[r][c] = hex_rgb("#593846")
-                lit[r][c] = 0.35
+            elif d <= sun_r + 1.6 and (r + c) % 2 == 0:
+                grid[r][c] = mix(grid[r][c], hex_rgb("#C86A4A"), 0.35)
+                lit[r][c] = max(lit[r][c], 0.3)
 
-    peak_x, peak_y, base_y = 35.0, 15.0, 31
-    for r in range(int(peak_y), base_y + 1):
+    # Mountain silhouette (drawn after the sky, never overlapping the sun)
+    peak_x, peak_y = 30.0, 11
+    for r in range(peak_y, horizon):
         dy = r - peak_y
-        half_w = 2.3 + 0.62 * dy + 0.038 * (dy ** 1.75)
+        half_w = 1.6 + 0.78 * dy + 0.012 * dy * dy
         lx, rx = peak_x - half_w, peak_x + half_w
         for c in range(max(0, int(math.floor(lx))), min(COLS, int(math.ceil(rx)) + 1)):
             rel_x = (c - peak_x) / max(1.0, half_w)
-            ridge = 5.0 + 1.3 * math.sin(c * 0.85) + 0.7 * math.cos(c * 1.7)
-            if dy <= ridge:
-                grid[r][c] = hex_rgb("#FFF4E0" if rel_x > 0.25 else ("#E8EEF5" if rel_x > -0.25 else "#9FB3C8"))
-                lit[r][c] = 0.9
+            snow_line = 5.2 + 1.4 * math.sin(c * 0.9) + 0.8 * math.cos(c * 1.9)
+            if dy <= snow_line:
+                grid[r][c] = hex_rgb("#FFF6E8" if rel_x > 0.2 else ("#E6ECF4" if rel_x > -0.3 else "#A9BACD"))
+                lit[r][c] = 0.92
             else:
-                if rel_x > 0.68 and dy < 12:
-                    grid[r][c] = hex_rgb("#6E5A7A")
-                elif rel_x > 0.15:
-                    grid[r][c] = hex_rgb("#2E5EAA")
-                elif rel_x > -0.35:
-                    grid[r][c] = hex_rgb("#1F4280")
+                if rel_x > 0.86:
+                    grid[r][c] = hex_rgb("#4A3A52")  # soft warm rim light facing the sun
+                    lit[r][c] = 0.55
+                elif rel_x > 0.1:
+                    grid[r][c] = hex_rgb("#1E2A4C")
+                    lit[r][c] = 0.5
                 else:
-                    grid[r][c] = hex_rgb("#152B59")
-                lit[r][c] = 0.72
+                    grid[r][c] = hex_rgb("#151E38")
+                    lit[r][c] = 0.46
 
-    for mr, c0, c1, mhex in [(24, 10, 27, "#C8D3E0"), (25, 13, 30, "#9BAEC4"), (27, 45, 68, "#E2C2B3"), (28, 49, 72, "#B8999B")]:
-        for c in range(c0, c1):
-            grid[mr][c] = hex_rgb(mhex)
-            lit[mr][c] = 0.65
+    # Shoreline
+    for c in range(COLS):
+        grid[horizon][c] = hex_rgb("#2A2F45")
+        lit[horizon][c] = 0.4
 
-    sea_ramp = ["#13243B", "#0F1D30", "#0B1524", "#09111E"]
-    for r in range(32, ROWS):
-        base_sea = quantize_mix(sea_ramp, (r - 32) / 12.0)
+    # Still water with the mountain's dim inverted reflection and a broken sun path
+    for r in range(horizon + 1, ROWS):
+        depth = r - horizon
         for c in range(COLS):
-            grid[r][c] = base_sea
-            lit[r][c] = 0.18
-            if r <= 39:
-                dist_sun = abs(c - sun_cx)
-                spread = max(0.8, 6.2 - (r - 32) * 0.72)
-                if dist_sun <= spread and ((r + c) % 2 == 0 or dist_sun < 1.6):
-                    grid[r][c] = hex_rgb("#F4A261" if dist_sun < 2.2 else "#D95D39")
-                    lit[r][c] = 0.88
-            elif (r * 7 + c * 5) % 29 == 0 and 8 < c < 72 and r <= 40:
-                grid[r][c] = hex_rgb("#203959")
-                lit[r][c] = 0.32
+            grid[r][c] = mix(hex_rgb("#0F1828"), hex_rgb("#0A111D"), depth / 11.0)
+            lit[r][c] = 0.15
+        mirror_dy = depth + 3
+        half_w = 1.6 + 0.78 * (horizon - peak_y - mirror_dy) + 0.012 * (horizon - peak_y - mirror_dy) ** 2
+        if horizon - peak_y - mirror_dy > 0:
+            for c in range(max(0, int(peak_x - half_w)), min(COLS, int(peak_x + half_w) + 1)):
+                if (r + c) % 3 != 0:
+                    grid[r][c] = hex_rgb("#141E34")
+                    lit[r][c] = 0.24
+        if depth % 2 == 1:
+            spread = max(0.6, 4.4 - depth * 0.35)
+            for c in range(int(sun_cx - spread), int(sun_cx + spread) + 1):
+                if 0 <= c < COLS:
+                    grid[r][c] = hex_rgb("#F4A261" if abs(c - sun_cx) < 1.6 else "#C8553A")
+                    lit[r][c] = 0.82
 
     fg_rgb = hex_rgb("#F7F3EA")
     acc_rgb = hex_rgb(accent_hex or "#EE7B4D")
@@ -221,7 +237,7 @@ def build_scene_fuji(
             "grid": grid,
             "lit": lit,
             "kicker": "HOKUSAI VERMILION DAWN",
-            "caption": "绯霞富士 · 浮世普鲁士蓝、朱砂朝阳与湖面金波共构 80×45 机械像素画卷",
+            "caption": "朱砂初阳落上青蓝山影，湖波碎作千点金",
             "acc": acc_rgb,
             "fg": fg_rgb,
         },
@@ -232,7 +248,8 @@ def build_scene_fuji(
 
 
 # ------------------------------------------------------------------------------
-# 2. 密文色散 · Post-Quantum Prism (Benchmark Scene)
+# 2. 密文色散 · Cipher Dispersion (redesigned: a glass slab splits one beam into
+#    seven parallel, bit-broken data streams — no triangle prism, no fan of rainbow)
 # ------------------------------------------------------------------------------
 def build_scene_prism(
     time_str: str = "02:18",
@@ -243,72 +260,62 @@ def build_scene_prism(
 ) -> Dict[str, Any]:
     bg_ramp = ["#0B0F17", "#0E131F", "#111826", "#0C111B"]
     grid, lit = make_blank_board("#0B0F17")
-
     for r in range(ROWS):
         for c in range(COLS):
-            radial = math.hypot((c - 36) / 42.0, (r - 24) / 24.0)
+            radial = math.hypot((c - 40) / 44.0, (r - 22) / 24.0)
             grid[r][c] = quantize_mix(list(reversed(bg_ramp)), min(1.0, radial))
 
-    apex_x, apex_y, base_y = 35.0, 14.0, 34
-    spectrum = [
-        (-0.24, "#E65F5C"),
-        (-0.14, "#F28F3B"),
-        (-0.04, "#F5CB5C"),
-        (0.06, "#52B788"),
-        (0.16, "#38BDF8"),
-        (0.26, "#5E60CE"),
-        (0.36, "#9D4EDD"),
-    ]
-    origin_x, origin_y = 40.5, 24.0
-    for c in range(41, 76):
-        dx = c - origin_x
-        for slope, shex in spectrum:
-            cy = origin_y + dx * slope
-            for offset in (-0.42, 0.0, 0.42):
-                rr = int(round(cy + offset * (0.95 + dx * 0.032)))
-                if 11 <= rr <= 39:
-                    if dx > 27 and (rr + c) % 3 == 0:
-                        continue
-                    grid[rr][c] = hex_rgb(shex)
-                    lit[rr][c] = 0.92
-
-    for r in range(int(apex_y), base_y + 1):
-        dy = r - apex_y
-        half_w = dy * 0.62
-        lx = int(round(apex_x - half_w))
-        rx = int(round(apex_x + half_w))
-        for c in range(lx, rx + 1):
-            if c <= lx + 1:
+    # Glass slab
+    s_c0, s_c1, s_r0, s_r1 = 28, 34, 12, 33
+    for r in range(s_r0, s_r1 + 1):
+        for c in range(s_c0, s_c1 + 1):
+            if c == s_c0:
                 grid[r][c] = hex_rgb("#DCE8FA")
-                lit[r][c] = 0.92
-            elif c >= rx - 1 or r == base_y:
-                grid[r][c] = hex_rgb("#5279B0")
-                lit[r][c] = 0.80
-            elif c < apex_x:
-                grid[r][c] = hex_rgb("#233757")
-                lit[r][c] = 0.50
+                lit[r][c] = 0.9
+            elif c == s_c1:
+                grid[r][c] = hex_rgb("#4F74A8")
+                lit[r][c] = 0.78
+            elif r in (s_r0, s_r1):
+                grid[r][c] = hex_rgb("#8EA6C8")
+                lit[r][c] = 0.7
             else:
-                grid[r][c] = hex_rgb("#182740")
-                lit[r][c] = 0.44
+                grid[r][c] = hex_rgb("#172338" if c < 31 else "#121C2E")
+                lit[r][c] = 0.4
+    # Subtle internal reflection streak
+    for i in range(6):
+        rr, cc = s_r0 + 3 + i, s_c0 + 1 + (i // 2)
+        grid[rr][cc] = hex_rgb("#5E7699")
+        lit[rr][cc] = 0.55
 
-    for c in range(5, 29):
-        ry = int(round(27.5 - (c - 5) * 0.12))
-        grid[ry][c] = hex_rgb("#F8FAFC")
-        lit[ry][c] = 1.0
-        if c % 3 == 0:
-            grid[ry - 1][c] = hex_rgb("#64748B")
-            lit[ry - 1][c] = 0.38
+    # Incoming single white beam
+    enter_r = 23
+    for c in range(3, s_c0):
+        rr = int(round(29.0 - (c - 3) * (29.0 - enter_r) / float(s_c0 - 3)))
+        grid[rr][c] = hex_rgb("#F8FAFC")
+        lit[rr][c] = 1.0 if c > 8 else 0.7
+    # Refracted path inside the slab
+    for c in range(s_c0 + 1, s_c1):
+        grid[enter_r][c] = hex_rgb("#E6F0FF")
+        lit[enter_r][c] = 0.92
 
-    for c in range(29, 42):
-        t = (c - 29) / 12.0
-        ry = int(round(24.6 - t * 0.6))
-        grid[ry][c] = hex_rgb("#FFFFFF" if t < 0.35 else "#BAE6FD")
-        lit[ry][c] = 0.95
-        if t > 0.25:
-            grid[ry - 1][c] = hex_rgb("#FDE68A")
-            lit[ry - 1][c] = 0.78
-            grid[ry + 1][c] = hex_rgb("#38BDF8")
-            lit[ry + 1][c] = 0.78
+    # Seven parallel spectral data streams with bit-broken tails
+    spectrum = ["#E65F5C", "#F28F3B", "#F5CB5C", "#52B788", "#38BDF8", "#5E60CE", "#9D4EDD"]
+    lengths = [31, 25, 36, 21, 33, 18, 28]
+    for i, (shex, length) in enumerate(zip(spectrum, lengths)):
+        rr = 17 + i * 2
+        # short vertical fan-out from the exit point keeps the optics believable
+        step = 1 if rr > enter_r else -1
+        for fr in range(enter_r, rr, step):
+            grid[fr][s_c1 + 1] = mix(hex_rgb(shex), hex_rgb("#FFFFFF"), 0.25)
+            lit[fr][s_c1 + 1] = 0.7
+        for k in range(length):
+            c = s_c1 + 2 + k
+            if c >= COLS - 2:
+                break
+            if k > length * 0.62 and ((k * 7 + i * 3) % 5 in (0, 3)):
+                continue
+            grid[rr][c] = hex_rgb(shex)
+            lit[rr][c] = 0.92 if k < length * 0.62 else 0.72
 
     fg_rgb = hex_rgb("#EEF4FF")
     acc_rgb = hex_rgb(accent_hex or "#E65F5C")
@@ -319,12 +326,12 @@ def build_scene_prism(
         {
             "id": "prism_cipher",
             "name_zh": "密文色散",
-            "name_en": "Post-Quantum Dispersion",
+            "name_en": "Cipher Dispersion",
             "board_bg": "#06080D",
             "grid": grid,
             "lit": lit,
-            "kicker": "POST-QUANTUM DISPERSION",
-            "caption": "密文色散 · 当白光击穿黑曜石棱镜，单一密文秩序折射为七重高定光谱",
+            "kicker": "CIPHER DISPERSION",
+            "caption": "一束白光穿过玻璃，散作七行静默密语",
             "acc": acc_rgb,
             "fg": fg_rgb,
         },
@@ -646,7 +653,8 @@ def build_scene_orbital_horizon(
 
 
 # ------------------------------------------------------------------------------
-# 6. 极光磁幕 · Aurora Magnetosphere (Climate / Clean Energy / Physics)
+# 6. 极光磁幕 · Aurora Curtains (redesigned: luminous lower hem with fading
+#    vertical rays over a legible mountain ridge)
 # ------------------------------------------------------------------------------
 def build_scene_aurora(
     time_str: str = "02:18",
@@ -655,50 +663,42 @@ def build_scene_aurora(
     caption: Optional[str] = None,
     accent_hex: Optional[str] = None,
 ) -> Dict[str, Any]:
-    bg_ramp = ["#081014", "#0B161B", "#0E1D23", "#091217"]
-    grid, lit = make_blank_board("#081014")
-    bg_grid = [[(8, 16, 20) for _ in range(COLS)] for _ in range(ROWS)]
-
+    grid, lit = make_blank_board("#050A0C")
     for r in range(ROWS):
-        c_row = quantize_mix(bg_ramp, min(1.0, r / 36.0))
         for c in range(COLS):
-            grid[r][c] = c_row
-            bg_grid[r][c] = c_row
+            grid[r][c] = mix(hex_rgb("#050A0C"), hex_rgb("#08121A"), r / float(ROWS))
 
-    # Flowing aurora curtains across rows 13..33 (avoiding clock rows 3..9)
-    curtain_palette = ["#1B5E5A", "#2C9E8C", "#56D1AF", "#99F0CE", "#63B3ED", "#4C51BF"]
-    for c in range(4, 76):
-        wave1 = 23.0 + 3.2 * math.sin(c * 0.11) + 1.5 * math.cos(c * 0.23)
-        wave2 = 27.0 + 2.5 * math.cos(c * 0.09 + 1.1)
-        for r in range(13, 34):
-            d1 = r - wave1
-            d2 = r - wave2
-            if -5.5 <= d1 <= 1.2:
-                t = max(0.0, min(1.0, (d1 + 5.5) / 6.7))
-                if d1 > 0.2:
-                    grid[r][c] = hex_rgb("#A7F3D0")
-                    lit[r][c] = 0.94
-                elif (r + c) % 4 != 0 or t > 0.45:
-                    col = quantize_mix(curtain_palette[:4], t)
-                    grid[r][c] = col
-                    lit[r][c] = 0.45 + 0.45 * t
-            elif -4.0 <= d2 <= 1.0 and (r + c) % 2 == 0:
-                t2 = max(0.0, min(1.0, (d2 + 4.0) / 5.0))
-                grid[r][c] = mix(hex_rgb("#1E3A5F"), hex_rgb("#5CE1B8"), t2)
-                lit[r][c] = 0.40 + 0.40 * t2
+    hem_ramp = ["#C9F7E2", "#7EE6BD", "#36B992", "#24806F", "#2A5A78", "#33456E"]
+    for c in range(3, COLS - 3):
+        hem = 21.0 + 4.2 * math.sin(c * 0.11 + 0.6) + 1.8 * math.sin(c * 0.29 + 2.1)
+        strength = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(c * 0.17 + 1.1))
+        height = int(round(5 + 8 * strength))
+        bottom = int(round(hem))
+        edge_fade = min(1.0, min(c - 3, COLS - 4 - c) / 8.0)
+        for k in range(height):
+            rr = bottom - k
+            if rr < 2:
+                break
+            t = k / float(max(1, height - 1))
+            # clean vertical rays in the upper part of the curtain (every other column only)
+            if t > 0.4 and c % 2 == 1:
+                continue
+            if t > 0.75 and c % 4 == 2:
+                continue
+            grid[rr][c] = quantize_mix(hem_ramp, t)
+            lit[rr][c] = max(0.2, (0.95 - 0.6 * t) * (0.65 + 0.35 * strength) * (0.55 + 0.45 * edge_fade))
 
-    # Dark alpine silhouette ridge & glacial reflection rows 34..39
+    # Mountain ridge silhouette with a faint snowy crest line
     for c in range(COLS):
-        ridge_h = 35 + int(round(1.6 * math.sin(c * 0.16) + 1.0 * math.cos(c * 0.37)))
-        for r in range(ridge_h, 40):
-            if r == ridge_h:
-                grid[r][c] = hex_rgb("#1E333B")
-                lit[r][c] = 0.34
+        ridge = int(round(35.5 - 4.5 * abs(math.sin(c * 0.065 + 0.4)) - 1.6 * math.sin(c * 0.23)))
+        for r in range(ridge, ROWS):
+            if r == ridge:
+                grid[r][c] = hex_rgb("#5E7A80")
+                lit[r][c] = 0.55
             else:
-                grid[r][c] = hex_rgb("#070D10")
-                lit[r][c] = 0.12
+                grid[r][c] = mix(hex_rgb("#13222A"), hex_rgb("#0B141A"), (r - ridge) / 10.0)
+                lit[r][c] = 0.28
 
-    _clear_safe_zones(grid, lit, bg_grid)
     fg_rgb = hex_rgb("#E8FAF3")
     acc_rgb = hex_rgb(accent_hex or "#56D1AF")
     if with_clock:
@@ -713,7 +713,7 @@ def build_scene_aurora(
             "grid": grid,
             "lit": lit,
             "kicker": "AURORA MAGNETOSPHERE",
-            "caption": "极光磁幕 · 极昼磁层与松石绿光帘在永夜山脊之上静谧舒展",
+            "caption": "松石光幕掠过永夜群山，风吹过地球的呼吸",
             "acc": acc_rgb,
             "fg": fg_rgb,
         },
@@ -808,7 +808,8 @@ def build_scene_quantum_vault(
 
 
 # ------------------------------------------------------------------------------
-# 8. 潮汐波律 · Tidal Harmonic Cycle (Ocean / Ecology / Macro Cycles)
+# 8. 潮汐波律 · Tidal Harmonics (redesigned: crescent moon, clean horizon,
+#    perspective-spaced wave crests and a moonlit glitter path)
 # ------------------------------------------------------------------------------
 def build_scene_tidal_cycle(
     time_str: str = "02:18",
@@ -817,49 +818,66 @@ def build_scene_tidal_cycle(
     caption: Optional[str] = None,
     accent_hex: Optional[str] = None,
 ) -> Dict[str, Any]:
-    bg_ramp = ["#0A121E", "#0D1A2B", "#102338", "#0A1422"]
-    grid, lit = make_blank_board("#0A121E")
-    bg_grid = [[(10, 18, 30) for _ in range(COLS)] for _ in range(ROWS)]
-
-    for r in range(ROWS):
-        c_row = quantize_mix(bg_ramp, min(1.0, r / 36.0))
+    grid, lit = make_blank_board("#060B13")
+    horizon = 24
+    for r in range(horizon):
         for c in range(COLS):
-            grid[r][c] = c_row
-            bg_grid[r][c] = c_row
+            grid[r][c] = mix(hex_rgb("#060B13"), hex_rgb("#0B1626"), r / float(horizon))
 
-    # Lunar crescent / tidal orb off-center at (58, 17)
-    mx, my = 58.0, 17.0
-    for r in range(13, 22):
-        for c in range(53, 64):
-            d = math.hypot(c - mx, r - my)
-            d_shadow = math.hypot(c - (mx - 1.9), r - (my - 0.8))
-            if d <= 3.6 and d_shadow >= 3.1:
-                grid[r][c] = hex_rgb("#F7EBD2")
-                lit[r][c] = 0.92
+    # Crescent moon
+    mcx, mcy, mr = 59.5, 8.5, 3.8
+    for r in range(3, 15):
+        for c in range(53, 67):
+            d1 = math.hypot(c - mcx, r - mcy)
+            d2 = math.hypot(c - (mcx + 1.9), r - (mcy - 1.0))
+            if d1 <= mr and d2 > mr * 0.92:
+                grid[r][c] = hex_rgb("#F3E7C9" if d1 < mr - 0.8 else "#CDBE9C")
+                lit[r][c] = 0.95
 
-    # 3 layered harmonic oceanic swells across rows 22..38
-    swells = [
-        (23.5, 2.8, 0.14, 0.0, "#62B6CB", "#2D6A8A", "#CAE9FF"),
-        (28.5, 2.4, 0.17, 1.4, "#3A86A8", "#1E4B6B", "#90E0EF"),
-        (33.5, 1.9, 0.12, 2.7, "#24557A", "#132D46", "#5FA8D3"),
-    ]
-    for base_y, amp, freq, phase, mid_hex, deep_hex, crest_hex in swells:
-        for c in range(3, 77):
-            wy = base_y + amp * math.sin(c * freq + phase) + 0.8 * math.cos(c * freq * 2.1)
-            crest_r = int(round(wy))
-            for r in range(crest_r, 39):
-                depth = r - crest_r
-                if depth == 0:
-                    grid[r][c] = hex_rgb(crest_hex)
-                    lit[r][c] = 0.90
-                elif depth <= 2:
-                    grid[r][c] = hex_rgb(mid_hex)
-                    lit[r][c] = 0.65
-                elif depth <= 5 and lit[r][c] < 0.5:
-                    grid[r][c] = hex_rgb(deep_hex)
-                    lit[r][c] = 0.35
+    # Horizon line
+    for c in range(COLS):
+        grid[horizon][c] = hex_rgb("#2B4762")
+        lit[horizon][c] = 0.48
 
-    _clear_safe_zones(grid, lit, bg_grid)
+    # Sea body
+    for r in range(horizon + 1, ROWS):
+        for c in range(COLS):
+            grid[r][c] = mix(hex_rgb("#0D1A2B"), hex_rgb("#08111E"), (r - horizon) / 20.0)
+            lit[r][c] = 0.14
+
+    # Perspective wave crests: tighter & finer near the horizon, wider & taller near the viewer
+    for k in range(7):
+        base = horizon + 2 + k * 1.2 + k * k * 0.33
+        if base > ROWS - 1:
+            break
+        amp = 0.35 + k * 0.22
+        freq = 0.42 - k * 0.04
+        phase = k * 1.7
+        near = k / 6.0
+        crest_col = mix(hex_rgb("#6D93B5"), hex_rgb("#D3E8F4"), near)
+        body_col = mix(hex_rgb("#1E3550"), hex_rgb("#35597C"), near)
+        for c in range(COLS):
+            if k < 2 and (c * 3 + k) % 4 == 0:
+                continue
+            y = int(round(base + amp * math.sin(c * freq + phase)))
+            if horizon < y < ROWS:
+                grid[y][c] = crest_col
+                lit[y][c] = 0.55 + 0.35 * near
+                if y + 1 < ROWS and k >= 2:
+                    grid[y + 1][c] = body_col
+                    lit[y + 1][c] = 0.38
+
+    # Moonlit glitter path directly beneath the moon
+    for r in range(horizon + 1, ROWS):
+        depth = r - horizon
+        if depth % 2 == 0:
+            continue
+        half = 0.5 + depth * 0.22
+        for c in range(int(mcx - half), int(mcx + half) + 1):
+            if 0 <= c < COLS and (c + r) % 3 != 0:
+                grid[r][c] = hex_rgb("#E8D9B0")
+                lit[r][c] = 0.82
+
     fg_rgb = hex_rgb("#EBF6FC")
     acc_rgb = hex_rgb(accent_hex or "#F4C27A")
     if with_clock:
@@ -874,7 +892,7 @@ def build_scene_tidal_cycle(
             "grid": grid,
             "lit": lit,
             "kicker": "TIDAL HARMONIC CYCLE",
-            "caption": "潮汐波律 · 弦月引力牵引三重海蓝涌浪，记录自然生态与周期的呼吸",
+            "caption": "新月轻牵三重碧潮，浪花落定又成静水",
             "acc": acc_rgb,
             "fg": fg_rgb,
         },
@@ -1077,7 +1095,7 @@ SCENE_CATALOG: List[Dict[str, Any]] = [
         "id": "prism_cipher",
         "category": "安全与密码",
         "name_zh": "密文色散",
-        "name_en": "Post-Quantum Dispersion",
+        "name_en": "Cipher Dispersion",
         "fallback_totem_id": "cipher_unlatched",
         "keywords": [
             "post-quantum", "quantum", "cipher", "crypto", "cryptography", "encryption",
@@ -1198,76 +1216,6 @@ SCENE_CATALOG: List[Dict[str, Any]] = [
 SCENE_META_BY_ID: Dict[str, Dict[str, Any]] = {s["id"]: s for s in SCENE_CATALOG}
 
 
-_VARIATION_PROFILES: Dict[int, Tuple[RGB, float, RGB, float, str]] = {
-    # variant_idx: (tile_tint_rgb, tile_mix, bg_tint_rgb, bg_mix, harmonized_accent_hex)
-    1: ((88, 168, 224), 0.22, (10, 18, 30), 0.14, "#5EC8E5"),   # Nocturne Cool
-    2: ((236, 168, 92), 0.22, (22, 16, 14), 0.14, "#F0A854"),   # Amber Dusk
-    3: ((92, 206, 174), 0.22, (10, 22, 20), 0.14, "#5AD1B2"),   # Jade Mineral
-}
-
-
-def _apply_daily_variation(
-    scene: Dict[str, Any],
-    variation_seed: str,
-    custom_accent_provided: bool = False,
-) -> Dict[str, Any]:
-    """Deterministically apply mirror flip, curated palette shift, and subtle sky stars from a date seed."""
-    digest = hashlib.sha256(variation_seed.encode("utf-8")).digest()
-    mirror = (digest[0] & 1) == 1
-    variant_idx = digest[1] % 4
-
-    grid = scene["grid"]
-    lit = scene["lit"]
-
-    if mirror:
-        scene["grid"] = [list(reversed(row)) for row in grid]
-        scene["lit"] = [list(reversed(row)) for row in lit]
-        grid = scene["grid"]
-        lit = scene["lit"]
-
-    orig_bg = hex_rgb(scene["board_bg"])
-    profile = _VARIATION_PROFILES.get(variant_idx)
-    if profile is not None:
-        tint_rgb, tint_frac, bg_tint_rgb, bg_frac, harm_accent_hex = profile
-        new_bg = mix(orig_bg, bg_tint_rgb, bg_frac)
-        scene["board_bg"] = rgb_hex(new_bg)
-        for r in range(ROWS):
-            for c in range(COLS):
-                lv = lit[r][c]
-                if lv >= 0.12:
-                    grid[r][c] = mix(grid[r][c], tint_rgb, tint_frac * min(1.0, 0.55 + lv * 0.45))
-                elif grid[r][c] == orig_bg:
-                    grid[r][c] = new_bg
-                else:
-                    grid[r][c] = mix(grid[r][c], bg_tint_rgb, bg_frac)
-        if not custom_accent_provided:
-            scene["acc"] = mix(scene["acc"], hex_rgb(harm_accent_hex), 0.72)
-
-    # Sprinkle 10 deterministic micro-stars in dark upper canvas outside clock safe band (rows 2..10, cols 24..55)
-    bg_rgb = hex_rgb(scene["board_bg"])
-    star_fg = scene["fg"]
-    star_acc = scene["acc"]
-    added = 0
-    step_idx = 0
-    while added < 10 and step_idx < 48:
-        h = hashlib.sha256(f"{variation_seed}:star:{step_idx}".encode("utf-8")).digest()
-        step_idx += 1
-        r = h[0] % 22
-        c = h[1] % COLS
-        if 2 <= r <= 10 and 24 <= c <= 55:
-            continue
-        if lit[r][c] <= 0.05:
-            star_lv = 0.28 + (h[2] % 19) * 0.01
-            star_col = mix(bg_rgb, star_acc if (h[3] % 4 == 0) else star_fg, 0.35 + (h[4] % 20) * 0.015)
-            grid[r][c] = star_col
-            lit[r][c] = round(star_lv, 3)
-            added += 1
-
-    scene["accent_hex"] = rgb_hex(scene["acc"])
-    scene["variation_id"] = f"v{variant_idx}_{'m1' if mirror else 'm0'}"
-    return scene
-
-
 def build_scene(
     scene_id: str,
     time_str: str = "02:18",
@@ -1276,9 +1224,14 @@ def build_scene(
     caption: Optional[str] = None,
     accent_hex: Optional[str] = None,
     variation_seed: Optional[str] = None,
+    art_direction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    """Build a scene; when a seed or art direction is given, apply the art-direction layer.
+
+    The clock (preview only) is always stamped *after* art direction so it is never mirrored or tinted.
+    """
     builder = SCENE_BUILDERS.get(scene_id, build_scene_prism)
-    if not variation_seed:
+    if not variation_seed and art_direction is None:
         scene = builder(
             time_str=time_str,
             with_clock=with_clock,
@@ -1289,6 +1242,7 @@ def build_scene(
         scene.setdefault("accent_hex", rgb_hex(scene["acc"]))
         return scene
 
+    seed = variation_seed or f"{dt.date.today().isoformat()}:{scene_id}"
     scene = builder(
         time_str=time_str,
         with_clock=False,
@@ -1296,11 +1250,15 @@ def build_scene(
         caption=caption,
         accent_hex=accent_hex,
     )
-    _apply_daily_variation(
-        scene,
-        variation_seed=variation_seed,
-        custom_accent_provided=(accent_hex is not None),
-    )
+    if art_direction is None:
+        date_part = seed.split(":", 1)[0]
+        brief = AD.build_creative_brief(date_part, scene_id)
+        mirror_digest = hashlib.sha256(f"{seed}:mirror".encode("utf-8")).digest()
+        brief["mirror"] = bool(mirror_digest[0] & 1)
+        palettes = [p for p in AD.PALETTE_FAMILIES if p != "gallery_original"]
+        brief["suggested_palettes"] = [palettes[mirror_digest[1] % len(palettes)]]
+        art_direction = AD.default_art_direction(brief)
+    AD.apply_art_direction(scene, art_direction, seed)
     if with_clock:
         stamp_clock_on_grid(scene["grid"], scene["lit"], time_str, scene["fg"], scene["acc"])
     return scene
@@ -1548,6 +1506,124 @@ def render_mosaic_board(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     final = img.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
     final.save(out_path, format="PNG", optimize=True)
+    return out_path
+
+
+SERIF_CJK_FONTS: List[Tuple[str, int]] = [
+    ("/System/Library/Fonts/Supplemental/Songti.ttc", 6),
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", 2),
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJKsc-Regular.otf", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSerifCJK-Regular.ttc", 2),
+    ("/System/Library/Fonts/Hiragino Sans GB.ttc", 0),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc", 2),
+    ("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc", 2),
+    ("/usr/share/fonts/opentype/noto/NotoSansSC-Regular.otf", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSansSC-Regular.otf", 0),
+]
+
+
+def _load_serif_cjk(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for path, idx in SERIF_CJK_FONTS:
+        if Path(path).exists():
+            try:
+                return ImageFont.truetype(path, size, index=idx)
+            except Exception:
+                try:
+                    return ImageFont.truetype(path, size)
+                except Exception:
+                    continue
+    print("[warn] No CJK serif font found; falling back to PIL default.", file=sys.stderr)
+    return ImageFont.load_default()
+
+
+def _gallery_wall_rgb(base_hex: str) -> RGB:
+    """Derive a deep, faintly hued gallery wall from today's palette (never pure black)."""
+    import colorsys
+
+    r, g, b = hex_rgb(base_hex)
+    h, s_, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+    s2 = min(s_, 0.55) * 0.85 if s_ > 0.04 else 0.0
+    rr, gg, bb = colorsys.hsv_to_rgb(h, s2, 0.095)
+    return (int(rr * 255), int(gg * 255), int(bb * 255))
+
+
+def _draw_spaced_centered(draw: ImageDraw.ImageDraw, text: str, font: Any, cx: float, y: float, spacing: float, fill: Tuple[int, ...]) -> None:
+    widths = [draw.textlength(ch, font=font) for ch in text]
+    total = sum(widths) + spacing * max(0, len(text) - 1)
+    x = cx - total / 2.0
+    for ch, w_ch in zip(text, widths):
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += w_ch + spacing
+
+
+def render_gallery_preview(
+    scene_data: Dict[str, Any],
+    out_path: Path,
+    wall_hex: str,
+    title_line: str,
+    poem: str,
+    width: int = 2560,
+    height: int = 1440,
+) -> Path:
+    """Screensaver Act-3 look: today's mosaic hung as a framed artwork on a quiet hued wall + serif placard."""
+    import tempfile
+
+    ss = 2
+    W, H = width * ss, height * ss
+    wall = _gallery_wall_rgb(wall_hex)
+    acc = tuple(scene_data.get("acc", (230, 95, 92)))
+    img = Image.new("RGBA", (W, H), (*wall, 255))
+
+    # Calm central ambient glow tinted by today's accent
+    glow = Image.new("RGBA", (W // 8, H // 8), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([W // 32, H // 40, W // 8 - W // 32, H // 8 - H // 40], fill=(*acc, 22))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=W // 80)).resize((W, H), Image.Resampling.BILINEAR)
+    img = Image.alpha_composite(img, glow)
+
+    art_w = int(W * 0.58)
+    art_h = int(art_w * 9 / 16)
+    with tempfile.TemporaryDirectory() as tmp:
+        board_path = Path(tmp) / "board.png"
+        render_mosaic_board(scene_data, board_path, width=art_w // ss * 2, height=art_h // ss * 2, with_pill=False)
+        board = Image.open(board_path).convert("RGBA").resize((art_w, art_h), Image.Resampling.LANCZOS)
+
+    matte = max(16, int(art_h * 0.036))
+    fw, fh = art_w + matte * 2, art_h + matte * 2
+    fx = (W - fw) // 2
+    fy = int(H * 0.44 - fh / 2)
+    radius = max(10, int(matte * 0.8))
+
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([fx, fy + matte, fx + fw, fy + fh + matte], radius=radius, fill=(0, 0, 0, 150))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=matte * 2))
+    img = Image.alpha_composite(img, shadow)
+
+    frame = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    fdraw = ImageDraw.Draw(frame)
+    fdraw.rounded_rectangle([fx, fy, fx + fw, fy + fh], radius=radius, fill=(*mix(wall, (0, 0, 0), 0.55), 255),
+                            outline=(255, 255, 255, 46), width=max(2, ss))
+    img = Image.alpha_composite(img, frame)
+    art_mask = Image.new("L", (art_w, art_h), 0)
+    ImageDraw.Draw(art_mask).rounded_rectangle([0, 0, art_w - 1, art_h - 1], radius=max(4, radius // 2), fill=255)
+    img.paste(board, (fx + matte, fy + matte), art_mask)
+
+    draw = ImageDraw.Draw(img)
+    title_size = int(H * 0.0215)
+    poem_size = int(H * 0.0165)
+    f_title = _load_serif_cjk(title_size)
+    f_poem = _load_serif_cjk(poem_size)
+    ty = fy + fh + int(H * 0.05)
+    _draw_spaced_centered(draw, title_line, f_title, W / 2.0, ty, title_size * 0.14, (255, 255, 255, 235))
+    line_y = ty + int(title_size * 1.9)
+    lw = int(W * 0.022)
+    draw.rounded_rectangle([W // 2 - lw // 2, line_y, W // 2 + lw // 2, line_y + max(2, ss)], radius=1, fill=(*acc, 210))
+    if poem:
+        _draw_spaced_centered(draw, poem, f_poem, W / 2.0, line_y + int(poem_size * 1.1), poem_size * 0.18,
+                              (*mix((255, 255, 255), acc, 0.12), 190))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_path, format="PNG", optimize=True)
     return out_path
 
 
