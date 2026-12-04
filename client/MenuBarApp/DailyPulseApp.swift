@@ -441,6 +441,29 @@ final class DailyPulseViewModel: ObservableObject {
         }
     }
 
+    private func screensaverSettingsDestination() -> (url: URL, mergedInWallpaper: Bool)? {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: "/System/Library/ExtensionKit/Extensions/ScreenSaver.appex"),
+           let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
+            return (url, false)
+        }
+        if fm.fileExists(atPath: "/System/Library/ExtensionKit/Extensions/Wallpaper.appex"),
+           let url = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension") {
+            return (url, true)
+        }
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.desktopscreeneffect?ScreenSaverPref") {
+            return (url, false)
+        }
+        return nil
+    }
+
+    @discardableResult
+    private func openScreensaverSettings() -> Bool {
+        guard let dest = screensaverSettingsDestination() else { return false }
+        NSWorkspace.shared.open(dest.url)
+        return dest.mergedInWallpaper
+    }
+
     private func runScreensaverInstall(openSettings: Bool, userInitiated: Bool) {
         if userInitiated {
             statusMessage = "正在安装内置屏保..."
@@ -448,8 +471,8 @@ final class DailyPulseViewModel: ObservableObject {
         ioQueue.async { [weak self] in
             guard let self = self else { return }
             if self.isInstallingScreensaver {
-                if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
-                    DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+                if openSettings {
+                    DispatchQueue.main.async { _ = self.openScreensaverSettings() }
                 }
                 return
             }
@@ -470,11 +493,14 @@ final class DailyPulseViewModel: ObservableObject {
                     } else {
                         try? DailyPulseStore.syncSaverPrefs(self.state.saverPrefs)
                     }
+                    let mergedInWallpaper = self.screensaverSettingsDestination()?.mergedInWallpaper ?? false
                     if userInitiated {
-                        self.statusMessage = "已安装最新内置屏保至个人屏保目录"
+                        self.statusMessage = mergedInWallpaper
+                            ? "已更新内置屏保，请在「墙纸 → 屏幕保护程序」选择 DailyPulse"
+                            : "已更新内置屏保，请在「屏幕保护程序 → 其他」选择 DailyPulse"
                     }
-                    if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
-                        NSWorkspace.shared.open(url)
+                    if openSettings {
+                        _ = self.openScreensaverSettings()
                     }
                 }
             } catch {
@@ -1245,7 +1271,7 @@ struct DailyPulsePopoverView: View {
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
                         title: "屏保显示时钟与底部铭文",
-                        subtitle: "顶部 80×45 像素时钟 + 美术馆胶囊注脚",
+                        subtitle: "顶部像素时钟 + 底部美术馆展签解读",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.showClock && vm.state.saverPrefs.showCaption },
                             set: { v in
@@ -1258,8 +1284,8 @@ struct DailyPulsePopoverView: View {
                     )
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
-                        title: "屏保微光呼吸动效",
-                        subtitle: "亮色像素砖叠加柔和正弦呼吸闪烁",
+                        title: "屏保场景动态像素光效",
+                        subtitle: "按每日主题叠加 80×45 网格流光、星轨与脉冲动效",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.enableShimmer },
                             set: { v in vm.updateSaverPrefs { $0.enableShimmer = v } }

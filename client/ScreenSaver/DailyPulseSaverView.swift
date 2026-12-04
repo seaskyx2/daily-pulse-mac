@@ -3,13 +3,30 @@ import ScreenSaver
 
 @objc(DailyPulseSaverView)
 public final class DailyPulseSaverView: ScreenSaverView {
+    private struct BoardMetrics {
+        let boardRect: CGRect
+        let pitch: CGFloat
+        let gap: CGFloat
+        let tile: CGFloat
+        let radius: CGFloat
+    }
+
+    private struct GridCoord {
+        let r: Int
+        let c: Int
+    }
+
     private var payload: SaverPayload = SaverPayload(theme: nil, wallpaper: nil, prefs: SaverPrefs(), signature: "")
     private var elapsed: Double = 0
     private var lastReload: TimeInterval = 0
 
+    // Crisp Retina offscreen board cache (never distorted with per-tile jelly wobble)
     private var cachedBoardImage: CGImage?
     private var cachedBoardKey: String = ""
-    private var shimmerCoords: [(r: Int, c: Int)] = []
+    private var darkSkyCoords: [GridCoord] = []
+
+    private var lastDisplayedMinute: Int = -1
+    private var minuteChangeElapsed: Double = -10.0
 
     private let digits: [Character: [String]] = [
         "0": ["1111", "1001", "1001", "1001", "1001", "1001", "1111"],
@@ -57,7 +74,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
             payload = next
             cachedBoardKey = ""
             cachedBoardImage = nil
-            rebuildShimmerIndex()
+            rebuildSkyAnchors()
         }
     }
 
@@ -65,17 +82,24 @@ public final class DailyPulseSaverView: ScreenSaverView {
         board.cols >= 1 && board.cols <= 256 && board.rows >= 1 && board.rows <= 256
     }
 
-    private func rebuildShimmerIndex() {
-        shimmerCoords.removeAll()
+    private func isValidTotemRows(_ rows: [String]) -> Bool {
+        !rows.isEmpty && rows.count <= 64 && rows.allSatisfy { $0.count <= 64 }
+    }
+
+    private func rebuildSkyAnchors() {
+        darkSkyCoords.removeAll(keepingCapacity: true)
         guard let board = payload.theme?.mosaic_board, isValidBoard(board) else { return }
-        let maxRows = min(board.rows, board.lit_rows.count)
+        let upperCutoff = max(1, (board.rows * 56) / 100)
+        let maxRows = min(upperCutoff, board.lit_rows.count)
         for r in 0..<maxRows {
             let rowChars = Array(board.lit_rows[r])
             let maxCols = min(board.cols, rowChars.count)
             for c in 0..<maxCols {
-                if let lv = Int(String(rowChars[c])), lv >= 8 {
-                    shimmerCoords.append((r, c))
-                    if shimmerCoords.count >= 3600 { return }
+                let lv = Int(String(rowChars[c])) ?? 0
+                let inClockBand = (r >= 2 && r <= 10 && c >= board.cols / 2 - 14 && c <= board.cols / 2 + 14)
+                if lv <= 1 && !inClockBand && ((r * 73 + c * 137) % 19 == 0) {
+                    darkSkyCoords.append(GridCoord(r: r, c: c))
+                    if darkSkyCoords.count >= 96 { return }
                 }
             }
         }
@@ -87,18 +111,19 @@ public final class DailyPulseSaverView: ScreenSaverView {
         needsDisplay = true
     }
 
-    private func boardMetrics(cols: Int, rows: Int) -> (boardRect: CGRect, pitch: CGFloat, gap: CGFloat, tile: CGFloat, radius: CGFloat) {
-        let safeCols = max(1, min(256, cols))
-        let safeRows = max(1, min(256, rows))
-        let pitch = max(0.5, min(bounds.width / CGFloat(safeCols), bounds.height / CGFloat(safeRows)))
-        let totalW = pitch * CGFloat(safeCols)
-        let totalH = pitch * CGFloat(safeRows)
-        let bx = (bounds.width - totalW) * 0.5
-        let by = (bounds.height - totalH) * 0.5
-        let gap = max(0.5, pitch * (16.0 / 96.0))
-        let tile = max(1.0, pitch - gap)
-        let radius = max(0.5, tile * 0.24)
-        return (CGRect(x: bx, y: by, width: totalW, height: totalH), pitch, gap, tile, radius)
+    private func clamp(_ value: CGFloat, min minVal: CGFloat, max maxVal: CGFloat) -> CGFloat {
+        Swift.max(minVal, Swift.min(maxVal, value))
+    }
+
+    private func easeOutCubic(_ x: Double) -> Double {
+        let t = max(0.0, min(1.0, x))
+        let inv = 1.0 - t
+        return 1.0 - inv * inv * inv
+    }
+
+    private func easeInOutSine(_ x: Double) -> Double {
+        let t = max(0.0, min(1.0, x))
+        return -(cos(.pi * t) - 1.0) * 0.5
     }
 
     private func mixColor(_ c1: NSColor, with c2: NSColor, fraction t: CGFloat) -> NSColor {
@@ -113,10 +138,56 @@ public final class DailyPulseSaverView: ScreenSaverView {
         )
     }
 
+    private func boardMetrics(cols: Int, rows: Int) -> BoardMetrics {
+        let safeCols = max(1, min(256, cols))
+        let safeRows = max(1, min(256, rows))
+        let pitch = max(0.5, min(bounds.width / CGFloat(safeCols), bounds.height / CGFloat(safeRows)))
+        let totalW = pitch * CGFloat(safeCols)
+        let totalH = pitch * CGFloat(safeRows)
+        let bx = (bounds.width - totalW) * 0.5
+        let by = (bounds.height - totalH) * 0.5
+        let gap = max(0.5, pitch * (16.0 / 96.0))
+        let tile = max(1.0, pitch - gap)
+        let radius = max(0.5, tile * 0.25)
+        return BoardMetrics(
+            boardRect: CGRect(x: bx, y: by, width: totalW, height: totalH),
+            pitch: pitch,
+            gap: gap,
+            tile: tile,
+            radius: radius
+        )
+    }
+
+    private func tileRect(metrics: BoardMetrics, r: Int, c: Int) -> CGRect {
+        let x0 = metrics.boardRect.minX + CGFloat(c) * metrics.pitch + metrics.gap * 0.5
+        let y0 = metrics.boardRect.maxY - CGFloat(r + 1) * metrics.pitch + metrics.gap * 0.5
+        return CGRect(x: x0, y: y0, width: metrics.tile, height: metrics.tile)
+    }
+
+    private func drawCrispTile(in ctx: CGContext, metrics: BoardMetrics, cols: Int, rows: Int, r: Int, c: Int, color: NSColor, glowAlpha: CGFloat = 0.0) {
+        guard r >= 0, r < rows, c >= 0, c < cols else { return }
+        let rect = tileRect(metrics: metrics, r: r, c: c)
+        if glowAlpha > 0.01 {
+            let haloRect = rect.insetBy(dx: -max(0.6, metrics.gap * 0.65), dy: -max(0.6, metrics.gap * 0.65))
+            let haloPath = CGPath(roundedRect: haloRect, cornerWidth: metrics.radius + metrics.gap * 0.35, cornerHeight: metrics.radius + metrics.gap * 0.35, transform: nil)
+            ctx.setFillColor(color.withAlphaComponent(clamp(glowAlpha, min: 0.0, max: 0.55)).cgColor)
+            ctx.addPath(haloPath)
+            ctx.fillPath()
+        }
+        let p = CGPath(roundedRect: rect, cornerWidth: metrics.radius, cornerHeight: metrics.radius, transform: nil)
+        ctx.setFillColor(color.cgColor)
+        ctx.addPath(p)
+        ctx.fillPath()
+    }
+
     private func ensureBoardImage(board: MosaicBoardData) -> CGImage? {
         guard isValidBoard(board), bounds.width > 0, bounds.height > 0 else { return nil }
 
-        let scale = max(1.0, min(4.0, window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0))
+        // Cap max offscreen buffer edge at 3840px so multi-display / 5K-6K Macs stay well under XPC memory limits
+        let backing = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0
+        let maxDim = max(bounds.width, bounds.height)
+        let capScale = maxDim > 0 ? (3840.0 / maxDim) : 2.0
+        let scale = max(1.0, min(backing * 1.25, min(3.0, capScale)))
         let wInt = max(1, Int(bounds.width.rounded()))
         let hInt = max(1, Int(bounds.height.rounded()))
         let scaleInt = Int((scale * 100).rounded())
@@ -157,14 +228,17 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
 
         func spriteFor(colorIdx: Int, isLit: Bool) -> CGImage? {
-            let sk = "\(colorIdx)_\(isLit ? 1 : 0)"
+            let safeIdx = (colorIdx >= 0 && colorIdx < paletteColors.count) ? colorIdx : -1
+            let sk = "\(safeIdx)_\(isLit ? 1 : 0)"
             if let cached = tileSprites[sk] { return cached }
-            let base = (colorIdx >= 0 && colorIdx < paletteColors.count) ? paletteColors[colorIdx] : bgColor
-            let topC = mixColor(base, with: .white, fraction: isLit ? 0.13 : 0.05)
-            let botC = mixColor(base, with: .black, fraction: isLit ? 0.14 : 0.08)
+            let base = safeIdx >= 0 ? paletteColors[safeIdx] : bgColor
+            let topC = mixColor(base, with: .white, fraction: isLit ? 0.14 : 0.05)
+            let botC = mixColor(base, with: .black, fraction: isLit ? 0.14 : 0.09)
 
-            let tw = max(2, Int((tile * scale).rounded()))
-            let th = max(2, Int((tile * scale).rounded()))
+            let padPx = max(1, Int((gap * 0.45 * scale).rounded()))
+            let padPt = CGFloat(padPx) / scale
+            let tw = max(4, Int((tile * scale).rounded()) + padPx * 2)
+            let th = max(4, Int((tile * scale).rounded()) + padPx * 2)
             guard let tctx = CGContext(
                 data: nil,
                 width: tw,
@@ -176,23 +250,33 @@ public final class DailyPulseSaverView: ScreenSaverView {
             ) else { return nil }
             tctx.scaleBy(x: scale, y: scale)
 
-            let rect = CGRect(x: 0, y: 0, width: tile, height: tile)
+            let rect = CGRect(x: padPt, y: padPt, width: tile, height: tile)
+
+            // Macintosh Portable inspired subtle tactile tile drop shadow for floating pixel depth
+            if isLit {
+                let shadowRect = rect.offsetBy(dx: 0, dy: -max(0.5, gap * 0.25))
+                let shadowPath = CGPath(roundedRect: shadowRect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+                tctx.setFillColor(NSColor.black.withAlphaComponent(0.38).cgColor)
+                tctx.addPath(shadowPath)
+                tctx.fillPath()
+            }
+
             let clipPath = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
             tctx.saveGState()
             tctx.addPath(clipPath)
             tctx.clip()
 
             if let grad = CGGradient(colorsSpace: colorSpace, colors: [botC.cgColor, topC.cgColor] as CFArray, locations: [0, 1]) {
-                tctx.drawLinearGradient(grad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: tile), options: [])
+                tctx.drawLinearGradient(grad, start: CGPoint(x: rect.minX, y: rect.minY), end: CGPoint(x: rect.minX, y: rect.maxY), options: [])
             }
             tctx.restoreGState()
 
-            let inset = max(0.5, tile * 0.025)
+            let inset = max(0.45, tile * 0.025)
             let rimRect = rect.insetBy(dx: inset, dy: inset)
-            let rimPath = CGPath(roundedRect: rimRect, cornerWidth: max(0.5, radius - inset), cornerHeight: max(0.5, radius - inset), transform: nil)
+            let rimPath = CGPath(roundedRect: rimRect, cornerWidth: max(0.4, radius - inset), cornerHeight: max(0.4, radius - inset), transform: nil)
             tctx.addPath(rimPath)
-            tctx.setStrokeColor(NSColor.white.withAlphaComponent(isLit ? 0.18 : 0.06).cgColor)
-            tctx.setLineWidth(max(0.5, tile * 0.025))
+            tctx.setStrokeColor(NSColor.white.withAlphaComponent(isLit ? 0.20 : 0.06).cgColor)
+            tctx.setLineWidth(max(0.5, tile * 0.028))
             tctx.strokePath()
 
             let img = tctx.makeImage()
@@ -203,6 +287,9 @@ public final class DailyPulseSaverView: ScreenSaverView {
         }
 
         let maxRows = min(board.rows, board.cells.count)
+        let padFactor = max(1, Int((gap * 0.45 * scale).rounded()))
+        let padPt = CGFloat(padFactor) / scale
+
         for r in 0..<maxRows {
             let rowCells = board.cells[r]
             let litRowChars = r < board.lit_rows.count ? Array(board.lit_rows[r]) : []
@@ -213,7 +300,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
                 let isLit = lv >= 3
                 if let spr = spriteFor(colorIdx: rowCells[c], isLit: isLit) {
                     let x0 = mRect.minX + CGFloat(c) * pitch + gap * 0.5
-                    ctx.draw(spr, in: CGRect(x: x0, y: y0, width: tile, height: tile))
+                    ctx.draw(spr, in: CGRect(x: x0 - padPt, y: y0 - padPt, width: tile + padPt * 2, height: tile + padPt * 2))
                 }
             }
         }
@@ -224,24 +311,224 @@ public final class DailyPulseSaverView: ScreenSaverView {
         return built
     }
 
-    private func drawMosaicClock(in ctx: CGContext, board: MosaicBoardData?, fg: NSColor, accent: NSColor, pulse: CGFloat) {
+    /// Subtle, grid-snapped focal detail inside the active camera coordinate frame (no whole-screen shimmer).
+    private func drawSubtleGridDetail(in ctx: CGContext, board: MosaicBoardData, fg: NSColor, accent: NSColor, localT: Double) {
+        let metrics = boardMetrics(cols: board.cols, rows: board.rows)
+        let cols = board.cols
+        let rows = board.rows
+        let scene = payload.theme?.scene_id ?? ""
+
+        // Restrained sky stars twinkling cleanly one cell at a time
+        if !darkSkyCoords.isEmpty && (scene == "orbital_horizon" || scene == "golden_astrolabe" || scene == "aurora_magnetosphere" || scene == "tidal_cycle" || scene == "monolith_vigil") {
+            for coord in darkSkyCoords {
+                let w = 0.5 + 0.5 * sin(elapsed * 1.1 + Double(coord.c) * 1.3 + Double(coord.r) * 2.1)
+                if w > 0.84 {
+                    let norm = CGFloat((w - 0.84) / 0.16)
+                    let col = ((coord.r + coord.c) % 4 == 0) ? accent : fg
+                    drawCrispTile(in: ctx, metrics: metrics, cols: cols, rows: rows, r: coord.r, c: coord.c, color: col.withAlphaComponent(norm * 0.72), glowAlpha: norm * 0.20)
+                }
+            }
+        }
+
+        switch scene {
+        case "neural_lattice":
+            // Two quiet, stepped synaptic impulses gliding cleanly along grid tracks
+            let stepT = floor(elapsed * 10.0) / 10.0
+            for i in 0..<2 {
+                let row = i == 0 ? 18 : 29
+                let pos = Int(fmod(stepT * (11.0 + Double(i) * 3.0) + Double(i * 37), Double(cols + 10))) - 5
+                let c = i == 0 ? pos : (cols - 1 - pos)
+                for k in 0..<3 {
+                    let col = k == 0 ? NSColor.white : accent
+                    let alpha = CGFloat(0.88 - Double(k) * 0.28)
+                    drawCrispTile(in: ctx, metrics: metrics, cols: cols, rows: rows, r: row, c: c - (i == 0 ? k : -k), color: col.withAlphaComponent(alpha), glowAlpha: k == 0 ? 0.25 : 0.08)
+                }
+            }
+
+        case "orbital_horizon":
+            // Occasional crisp 3-tile shooting star every 6.5s
+            let phase = fmod(localT, 6.5)
+            if phase > 1.8 && phase < 2.9 {
+                let p = (phase - 1.8) / 1.1
+                let mc = Int((Double(cols) * 0.76 - p * 26.0).rounded())
+                let mr = Int((4.0 + p * 12.0).rounded())
+                for k in 0..<3 {
+                    let col = k == 0 ? NSColor.white : mixColor(fg, with: accent, fraction: 0.4)
+                    drawCrispTile(in: ctx, metrics: metrics, cols: cols, rows: rows, r: mr - k, c: mc + k, color: col.withAlphaComponent(0.90 - CGFloat(k) * 0.28), glowAlpha: k == 0 ? 0.24 : 0.0)
+                }
+            }
+
+        default:
+            break
+        }
+    }
+
+    private func drawBoardTransformed(in ctx: CGContext, boardImg: CGImage, scale: CGFloat, tx: CGFloat, ty: CGFloat, alpha: CGFloat, overlay: (() -> Void)? = nil) {
+        ctx.saveGState()
+        ctx.setAlpha(clamp(alpha, min: 0.0, max: 1.0))
+        ctx.interpolationQuality = .high
+        ctx.translateBy(x: bounds.midX + tx, y: bounds.midY + ty)
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.translateBy(x: -bounds.midX, y: -bounds.midY)
+        ctx.draw(boardImg, in: bounds)
+        overlay?()
+        ctx.restoreGState()
+    }
+
+    private func drawSteppedTotemScene(in ctx: CGContext, rows: [String], bg: NSColor, fg: NSColor, accent: NSColor, localT: Double, envelopeAlpha: CGFloat, animated: Bool = true) {
+        guard isValidTotemRows(rows) else { return }
+        ctx.saveGState()
+        ctx.setAlpha(clamp(envelopeAlpha, min: 0.0, max: 1.0))
+
+        // Subtle Macintosh-inspired micro-dot architectural grid on dark canvas
+        let dotStep: CGFloat = max(20.0, bounds.height * 0.026)
+        ctx.setFillColor(fg.withAlphaComponent(0.08).cgColor)
+        var y = dotStep * 0.5
+        while y < bounds.height {
+            var x = dotStep * 0.5
+            while x < bounds.width {
+                ctx.fillEllipse(in: CGRect(x: x - 1.0, y: y - 1.0, width: 2.0, height: 2.0))
+                x += dotStep
+            }
+            y += dotStep
+        }
+
+        // Gentle contemplative camera push-in (0.94 -> 1.04) when animated
+        let camScale: CGFloat
+        if animated {
+            let camP = easeInOutSine(min(1.0, localT / 13.6))
+            camScale = CGFloat(0.94 + 0.10 * camP)
+        } else {
+            camScale = 1.0
+        }
+        ctx.translateBy(x: bounds.midX, y: bounds.midY)
+        ctx.scaleBy(x: camScale, y: camScale)
+        ctx.translateBy(x: -bounds.midX, y: -bounds.midY)
+
+        let nrows = rows.count
+        let ncols = rows.map { $0.count }.max() ?? 11
+        let pitch = max(1.5, floor(min(bounds.width, bounds.height) * 0.026))
+        let gap = max(0.3, min(floor(pitch * 0.18), pitch * 0.25))
+        let tile = max(1.0, pitch - gap)
+        let radius = max(0.3, tile * 0.25)
+
+        let totalW = CGFloat(ncols) * pitch - gap
+        let totalH = CGFloat(nrows) * pitch - gap
+        let sx = (bounds.width - totalW) * 0.5
+        let sy = (bounds.height - totalH) * 0.5 + bounds.height * 0.02 + totalH - tile
+
+        // Stepped diagonal tile-by-tile reveal over the first 2.1 seconds (like classic pixel assembly)
+        let revealProgress = animated ? min(1.0, localT / 2.1) : 1.0
+        let maxDiag = Double(nrows + ncols)
+        let cutoff = revealProgress * (maxDiag + 1.0)
+        let pulse = CGFloat(0.5 + 0.5 * sin(elapsed * .pi))
+
+        for (r, row) in rows.enumerated() {
+            for (c, ch) in row.enumerated() where ch != "." {
+                let diag = Double(r + c)
+                if diag > cutoff { continue }
+
+                let x = sx + CGFloat(c) * pitch
+                let y0 = sy - CGFloat(r) * pitch
+                let rect = CGRect(x: x, y: y0, width: tile, height: tile)
+
+                // Subtle slot shadow for floating tactile pixel feel
+                let shadowRect = rect.offsetBy(dx: 0, dy: -max(1.0, gap * 0.35))
+                ctx.setFillColor(mixColor(bg, with: .black, fraction: 0.6).withAlphaComponent(0.65).cgColor)
+                ctx.addPath(CGPath(roundedRect: shadowRect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                ctx.fillPath()
+
+                if ch == "@" || ch == "*" {
+                    if ch == "@" {
+                        let haloRect = rect.insetBy(dx: -gap * 0.75, dy: -gap * 0.75)
+                        ctx.setFillColor(accent.withAlphaComponent(0.22 + 0.14 * pulse).cgColor)
+                        ctx.addPath(CGPath(roundedRect: haloRect, cornerWidth: radius + gap * 0.4, cornerHeight: radius + gap * 0.4, transform: nil))
+                        ctx.fillPath()
+                    }
+                    ctx.setFillColor(accent.withAlphaComponent(ch == "@" ? (0.85 + 0.15 * pulse) : 0.92).cgColor)
+                } else {
+                    ctx.setFillColor(fg.withAlphaComponent(0.95).cgColor)
+                }
+                ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                ctx.fillPath()
+            }
+        }
+        ctx.restoreGState()
+    }
+
+    private func drawCinematicActs(in ctx: CGContext, board: MosaicBoardData, boardImg: CGImage, bg: NSColor, fg: NSColor, accent: NSColor) {
+        let actDuration = 15.0
+        let totalCycle = 45.0
+        let cycleT = fmod(elapsed, totalCycle)
+        let actIndex = Int(cycleT / actDuration) // 0, 1, 2
+        let localT = cycleT - Double(actIndex) * actDuration
+
+        // Smooth museum-grade fade-in / fade-out envelope (zero jarring cuts)
+        let fadeIn = min(1.0, localT / 1.35)
+        let fadeOut = min(1.0, (actDuration - localT) / 1.35)
+        let envelopeAlpha = CGFloat(easeInOutSine(min(fadeIn, fadeOut)))
+
+        switch actIndex {
+        case 0:
+            // Act 0: Macintosh-style "scale in" + stately hero panorama drift
+            let scale: CGFloat
+            let tx: CGFloat
+            if localT < 2.2 {
+                let p = easeOutCubic(localT / 2.2)
+                scale = CGFloat(1.06 - 0.06 * p)
+                tx = 0.0
+            } else {
+                let p = easeInOutSine((localT - 2.2) / (actDuration - 2.2))
+                scale = CGFloat(1.00 + 0.08 * p)
+                tx = -bounds.width * 0.025 * CGFloat(p)
+            }
+            drawBoardTransformed(in: ctx, boardImg: boardImg, scale: scale, tx: tx, ty: 0, alpha: envelopeAlpha) {
+                self.drawSubtleGridDetail(in: ctx, board: board, fg: fg, accent: accent, localT: localT)
+            }
+
+        case 1:
+            // Act 1: Macro zoomed-in smooth scroll across enlarged anodized pixel bricks
+            let p = easeInOutSine(localT / actDuration)
+            let scale = CGFloat(1.36 + 0.07 * p)
+            let tx = bounds.width * CGFloat(0.11 - 0.22 * p)
+            let ty = bounds.height * CGFloat(-0.02 + 0.05 * p)
+            drawBoardTransformed(in: ctx, boardImg: boardImg, scale: scale, tx: tx, ty: ty, alpha: envelopeAlpha) {
+                self.drawSubtleGridDetail(in: ctx, board: board, fg: fg, accent: accent, localT: localT)
+            }
+
+        default:
+            // Act 2: Stepped 11x11 Totem Reveal (falling back to reverse macro drift if totem missing)
+            if let totemRows = payload.theme?.totem_rows, !totemRows.isEmpty {
+                drawSteppedTotemScene(in: ctx, rows: totemRows, bg: bg, fg: fg, accent: accent, localT: localT, envelopeAlpha: envelopeAlpha)
+            } else {
+                let p = easeInOutSine(localT / actDuration)
+                let scale = CGFloat(1.34 + 0.05 * p)
+                let tx = bounds.width * CGFloat(-0.10 + 0.20 * p)
+                let ty = bounds.height * CGFloat(0.03 - 0.05 * p)
+                drawBoardTransformed(in: ctx, boardImg: boardImg, scale: scale, tx: tx, ty: ty, alpha: envelopeAlpha)
+            }
+        }
+    }
+
+    private func drawMosaicClock(in ctx: CGContext, board: MosaicBoardData?, boardBg: NSColor, fg: NSColor, accent: NSColor, pulse: CGFloat) {
         let validBoard = board.flatMap { isValidBoard($0) ? $0 : nil }
         let cols = validBoard?.cols ?? 80
         let rows = validBoard?.rows ?? 45
         let metrics = boardMetrics(cols: cols, rows: rows)
-        let mRect = metrics.boardRect
-        let pitch = metrics.pitch
-        let gap = metrics.gap
-        let tile = metrics.tile
-        let radius = metrics.radius
 
         let comps = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let currentMinute = comps.minute ?? 0
+        if lastDisplayedMinute != -1 && currentMinute != lastDisplayedMinute {
+            minuteChangeElapsed = elapsed
+        }
+        lastDisplayedMinute = currentMinute
+
         var hour = comps.hour ?? 0
         if !payload.prefs.use24Hour {
             hour = hour % 12
             if hour == 0 { hour = 12 }
         }
-        let timeStr = String(format: "%02d:%02d", hour, comps.minute ?? 0)
+        let timeStr = String(format: "%02d:%02d", hour, currentMinute)
         let chars = Array(timeStr)
 
         let widths = chars.map { digits[$0]?.first?.count ?? 4 }
@@ -249,113 +536,181 @@ public final class DailyPulseSaverView: ScreenSaverView {
         var cx = (cols - totalCols) / 2
         let startRow = 3
 
+        let haloColor = mixColor(boardBg, with: .black, fraction: 0.65).withAlphaComponent(0.75)
+        let sinceTick = elapsed - minuteChangeElapsed
+
         for ch in chars {
             guard let mat = digits[ch] else { continue }
             let isColon = (ch == ":")
-            let alpha: CGFloat = isColon ? (0.35 + 0.65 * pulse) : 0.96
-            let col = (isColon ? accent : fg).withAlphaComponent(alpha)
-            ctx.setFillColor(col.cgColor)
 
             for (r, rstr) in mat.enumerated() {
                 for (c, bit) in rstr.enumerated() where bit == "1" {
                     let gx = cx + c
                     let gy = startRow + r
-                    let x0 = mRect.minX + CGFloat(gx) * pitch + gap * 0.5
-                    let y0 = mRect.maxY - CGFloat(gy + 1) * pitch + gap * 0.5
-                    let p = CGPath(roundedRect: CGRect(x: x0, y: y0, width: tile, height: tile), cornerWidth: radius, cornerHeight: radius, transform: nil)
-                    ctx.addPath(p)
+
+                    let baseRect = tileRect(metrics: metrics, r: gy, c: gx)
+                    let padRect = baseRect.insetBy(dx: -max(0.6, metrics.gap * 0.62), dy: -max(0.6, metrics.gap * 0.62))
+                    let padPath = CGPath(roundedRect: padRect, cornerWidth: metrics.radius + metrics.gap * 0.35, cornerHeight: metrics.radius + metrics.gap * 0.35, transform: nil)
+                    ctx.setFillColor(haloColor.cgColor)
+                    ctx.addPath(padPath)
                     ctx.fillPath()
+
+                    if isColon {
+                        let col = mixColor(accent, with: .white, fraction: 0.15 * pulse).withAlphaComponent(0.38 + 0.62 * pulse)
+                        drawCrispTile(in: ctx, metrics: metrics, cols: cols, rows: rows, r: gy, c: gx, color: col, glowAlpha: 0.22 * pulse)
+                    } else {
+                        var brightAlpha: CGFloat = 0.96
+                        if sinceTick >= 0 && sinceTick < 0.45 {
+                            let localPhase = sinceTick * 5.0 - Double(gx - (cols - totalCols) / 2) * 0.08
+                            if localPhase > 0 && localPhase < 1.0 {
+                                brightAlpha = 1.0
+                            }
+                        }
+                        drawCrispTile(in: ctx, metrics: metrics, cols: cols, rows: rows, r: gy, c: gx, color: fg.withAlphaComponent(brightAlpha))
+                    }
                 }
             }
             cx += (mat.first?.count ?? 4) + 2
         }
     }
 
-    private func drawBottomPill(in ctx: CGContext, boardBg: NSColor, fg: NSColor, accent: NSColor) {
+    private func poeticSerifFont(size: CGFloat) -> NSFont {
+        for name in ["STSongti-SC-Regular", "STSongti-SC-Bold", "PingFangSC-Medium"] {
+            if let f = NSFont(name: name, size: size) {
+                return f
+            }
+        }
+        return NSFont.systemFont(ofSize: size, weight: .regular)
+    }
+
+    private func poeticSansFont(size: CGFloat) -> NSFont {
+        for name in ["PingFangSC-Regular", "HiraginoSansGB-W3"] {
+            if let f = NSFont(name: name, size: size) {
+                return f
+            }
+        }
+        return NSFont.systemFont(ofSize: size, weight: .regular)
+    }
+
+    private func drawPoeticCaption(in ctx: CGContext, accent: NSColor, pulse: CGFloat) {
         guard let theme = payload.theme else { return }
-        if bounds.height < 140 { return } // Too small for readable text in tiny Settings thumbnail
+        if bounds.height < 260 { return } // Hide text in compact Settings card/preview thumbnails
 
         let validBoard = theme.mosaic_board.flatMap { isValidBoard($0) ? $0 : nil }
         let cols = validBoard?.cols ?? 80
         let rows = validBoard?.rows ?? 45
         let metrics = boardMetrics(cols: cols, rows: rows)
         let mRect = metrics.boardRect
-        let pitch = metrics.pitch
 
-        let kicker = theme.kicker ?? "\(theme.date.replacingOccurrences(of: "-", with: "."))  ·  \(theme.topic_title_en.uppercased())"
-        let sub = theme.summary_zh
+        let poemSize = clamp(bounds.height * 0.032, min: 22.0, max: 36.0)
+        let metaSize = clamp(bounds.height * 0.015, min: 12.5, max: 16.5)
+        let poemFont = poeticSerifFont(size: poemSize)
+        let metaFont = poeticSansFont(size: metaSize)
 
-        let kSize = max(6.5, pitch * 0.39)
-        let sSize = max(8.0, pitch * 0.54)
-        let kFont = NSFont.systemFont(ofSize: kSize, weight: .semibold)
-        let sFont = NSFont.systemFont(ofSize: sSize, weight: .regular)
+        let rawPoem = theme.summary_zh.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawTitleZh = theme.topic_title_zh.trimmingCharacters(in: .whitespacesAndNewlines)
+        let poemText = rawPoem.isEmpty ? rawTitleZh : rawPoem
+        let formattedDate = theme.date.replacingOccurrences(of: "-", with: ".")
+        let colophonText = (rawTitleZh.isEmpty || poemText == rawTitleZh)
+            ? formattedDate
+            : "\(formattedDate)  ·  \(rawTitleZh)"
 
-        let pStyle = NSMutableParagraphStyle()
-        pStyle.alignment = .center
-        pStyle.lineBreakMode = .byTruncatingTail
+        let textShadow = NSShadow()
+        textShadow.shadowColor = NSColor.black.withAlphaComponent(0.85)
+        textShadow.shadowBlurRadius = 10.0
+        textShadow.shadowOffset = NSSize(width: 0, height: -2)
 
-        let kernK = max(0.6, min(2.2, pitch * 0.08))
-        let kAttr = NSAttributedString(
-            string: kicker,
-            attributes: [.font: kFont, .foregroundColor: accent.withAlphaComponent(0.95), .kern: kernK, .paragraphStyle: pStyle]
+        let centeredWrap = NSMutableParagraphStyle()
+        centeredWrap.alignment = .center
+        centeredWrap.lineBreakMode = .byWordWrapping
+        centeredWrap.lineSpacing = poemSize * 0.36
+
+        let centeredLine = NSMutableParagraphStyle()
+        centeredLine.alignment = .center
+        centeredLine.lineBreakMode = .byTruncatingTail
+
+        let pureWhite = NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.98)
+        let poemAttr = poemText.isEmpty ? nil : NSAttributedString(
+            string: poemText,
+            attributes: [
+                .font: poemFont,
+                .foregroundColor: pureWhite,
+                .kern: 2.6,
+                .paragraphStyle: centeredWrap,
+                .shadow: textShadow,
+            ]
         )
-        let sAttr = NSAttributedString(
-            string: sub,
-            attributes: [.font: sFont, .foregroundColor: fg.withAlphaComponent(0.90), .kern: 0.4, .paragraphStyle: pStyle]
+
+        let colophonAttr = NSAttributedString(
+            string: colophonText,
+            attributes: [
+                .font: metaFont,
+                .foregroundColor: NSColor.white.withAlphaComponent(0.80),
+                .kern: 2.0,
+                .paragraphStyle: centeredLine,
+                .shadow: textShadow,
+            ]
         )
 
-        let maxW = mRect.width * 0.86
-        let textW = min(maxW - pitch * 1.6, max(kAttr.size().width, sAttr.size().width))
-        let pillW = min(maxW, max(120.0, textW + pitch * 2.2))
-        let minPillH = kSize * 1.35 + sSize * 1.45 + 10.0
-        let pillH = max(minPillH, pitch * 2.75)
-        let pillX = mRect.midX - pillW * 0.5
-        let pillY = mRect.minY + pitch * 0.65
+        let maxTextW = min(mRect.width * 0.78, 900.0)
+        let maxPoemH = ceil(poemSize * 1.44 * 2.0 + centeredWrap.lineSpacing + 4.0)
+        let poemH: CGFloat = poemAttr.map {
+            let r = $0.boundingRect(
+                with: CGSize(width: maxTextW, height: maxPoemH),
+                options: [.usesLineFragmentOrigin, .usesFontLeading]
+            )
+            return min(maxPoemH, ceil(r.height) + 4.0)
+        } ?? 0.0
 
-        let pillRect = CGRect(x: pillX, y: pillY, width: pillW, height: pillH)
-        let pillPath = CGPath(roundedRect: pillRect, cornerWidth: pillH * 0.5, cornerHeight: pillH * 0.5, transform: nil)
+        let metaLineH = ceil(metaSize * 1.42)
+        let hairlineH: CGFloat = 1.2
+        let gapAfterPoem: CGFloat = poemH > 0 ? clamp(bounds.height * 0.015, min: 10.0, max: 18.0) : 0.0
+        let gapAfterHairline: CGFloat = clamp(bounds.height * 0.012, min: 8.0, max: 14.0)
+
+        let bottomMargin = max(28.0, bounds.height * 0.062)
+        let colophonY = max(bounds.minY + 20.0, mRect.minY + bottomMargin)
+        let hairlineY = colophonY + metaLineH + gapAfterHairline
+        let poemY = hairlineY + hairlineH + gapAfterPoem
+        let topOfCaptionY = poemY + poemH
+
+        // Strong, smooth bottom vignette scrim guaranteed to span above the full poetic caption block
+        let scrimH = min(bounds.height * 0.45, max(max(190.0, mRect.height * 0.35), (topOfCaptionY - bounds.minY) + 48.0))
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        if let scrim = CGGradient(
+            colorsSpace: colorSpace,
+            colors: [
+                NSColor.black.withAlphaComponent(0.82).cgColor,
+                NSColor.black.withAlphaComponent(0.44).cgColor,
+                NSColor.black.withAlphaComponent(0.0).cgColor
+            ] as CFArray,
+            locations: [0.0, 0.45, 1.0]
+        ) {
+            ctx.saveGState()
+            ctx.drawLinearGradient(
+                scrim,
+                start: CGPoint(x: bounds.midX, y: bounds.minY),
+                end: CGPoint(x: bounds.midX, y: bounds.minY + scrimH),
+                options: []
+            )
+            ctx.restoreGState()
+        }
+
+        let colophonRect = CGRect(x: mRect.midX - maxTextW * 0.5, y: colophonY, width: maxTextW, height: metaLineH)
+        colophonAttr.draw(with: colophonRect, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+
+        // Delicate centered accent hairline
+        let hairlineW: CGFloat = clamp(bounds.width * 0.032, min: 36.0, max: 54.0)
+        let hairlineRect = CGRect(x: mRect.midX - hairlineW * 0.5, y: hairlineY, width: hairlineW, height: hairlineH)
+        let hairlinePath = CGPath(roundedRect: hairlineRect, cornerWidth: hairlineH * 0.5, cornerHeight: hairlineH * 0.5, transform: nil)
         ctx.saveGState()
-        ctx.addPath(pillPath)
-        ctx.setFillColor(boardBg.withAlphaComponent(0.88).cgColor)
+        ctx.addPath(hairlinePath)
+        ctx.setFillColor(accent.withAlphaComponent(0.65 + 0.30 * pulse).cgColor)
         ctx.fillPath()
-        ctx.addPath(pillPath)
-        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.14).cgColor)
-        ctx.setLineWidth(1.0)
-        ctx.strokePath()
         ctx.restoreGState()
 
-        let kLineH = kSize * 1.35
-        let sLineH = sSize * 1.45
-        let kY = pillY + pillH * 0.52
-        let sY = pillY + max(4.0, (pillH * 0.52 - sLineH) * 0.55)
-        kAttr.draw(in: CGRect(x: pillX + 12, y: kY, width: max(20, pillW - 24), height: kLineH))
-        sAttr.draw(in: CGRect(x: pillX + 12, y: sY, width: max(20, pillW - 24), height: sLineH))
-    }
-
-    private func drawNativeTotemFallback(in ctx: CGContext, rows: [String], fg: NSColor, accent: NSColor, pulse: CGFloat) {
-        let nrows = rows.count
-        let ncols = rows.map { $0.count }.max() ?? 11
-        let pitch = floor(min(bounds.width, bounds.height) * 0.026)
-        let gap = max(2.0, floor(pitch * 0.18))
-        let tile = max(4.0, pitch - gap)
-        let radius = tile * 0.24
-
-        let totalW = CGFloat(ncols) * pitch - gap
-        let totalH = CGFloat(nrows) * pitch - gap
-        let sx = (bounds.width - totalW) / 2.0
-        let sy = (bounds.height - totalH) / 2.0 - bounds.height * 0.03 + totalH - tile
-
-        for (r, row) in rows.enumerated() {
-            for (c, ch) in row.enumerated() where ch != "." {
-                let x = sx + CGFloat(c) * pitch
-                let y = sy - CGFloat(r) * pitch
-                let rect = CGRect(x: x, y: y, width: tile, height: tile)
-                let col = (ch == "@" || ch == "*") ? accent.withAlphaComponent(ch == "@" ? (0.75 + 0.25 * pulse) : 0.90) : fg
-                ctx.setFillColor(col.cgColor)
-                let p = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-                ctx.addPath(p)
-                ctx.fillPath()
-            }
+        if let poemAttr = poemAttr, poemH > 0 {
+            let poemRect = CGRect(x: mRect.midX - maxTextW * 0.5, y: poemY, width: maxTextW, height: poemH)
+            poemAttr.draw(with: poemRect, options: [.usesLineFragmentOrigin, .usesFontLeading, .truncatesLastVisibleLine], context: nil)
         }
     }
 
@@ -388,42 +743,31 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let pulse = CGFloat(0.5 + 0.5 * sin(elapsed * .pi))
 
         if let board = theme?.mosaic_board, isValidBoard(board), let boardImg = ensureBoardImage(board: board) {
-            ctx.draw(boardImg, in: bounds)
-
-            if payload.prefs.enableShimmer && !shimmerCoords.isEmpty {
-                let metrics = boardMetrics(cols: board.cols, rows: board.rows)
-                let mRect = metrics.boardRect
-                let pitch = metrics.pitch
-                let gap = metrics.gap
-                let tile = metrics.tile
-                let radius = metrics.radius
-
-                for coord in shimmerCoords {
-                    let wave = 0.5 + 0.5 * sin(elapsed * 2.1 + Double(coord.c) * 0.35 + Double(coord.r) * 0.25)
-                    if wave < 0.45 { continue }
-                    let alpha = CGFloat((wave - 0.45) * 0.24)
-                    let x0 = mRect.minX + CGFloat(coord.c) * pitch + gap * 0.5
-                    let y0 = mRect.maxY - CGFloat(coord.r + 1) * pitch + gap * 0.5
-                    ctx.setFillColor(NSColor.white.withAlphaComponent(alpha).cgColor)
-                    let p = CGPath(roundedRect: CGRect(x: x0, y: y0, width: tile, height: tile), cornerWidth: radius, cornerHeight: radius, transform: nil)
-                    ctx.addPath(p)
-                    ctx.fillPath()
-                }
+            if payload.prefs.enableShimmer {
+                drawCinematicActs(in: ctx, board: board, boardImg: boardImg, bg: bg, fg: fg, accent: accent)
+            } else {
+                ctx.draw(boardImg, in: bounds)
             }
-        } else if theme?.render_mode == "totem_11x11", let rows = theme?.totem_rows, !rows.isEmpty {
-            drawNativeTotemFallback(in: ctx, rows: rows, fg: fg, accent: accent, pulse: pulse)
+        } else if theme?.render_mode == "totem_11x11", let rows = theme?.totem_rows, isValidTotemRows(rows) {
+            let animateTotem = payload.prefs.enableShimmer
+            let localT = animateTotem ? fmod(elapsed, 15.0) : 15.0
+            let envAlpha: CGFloat = animateTotem ? CGFloat(easeInOutSine(min(min(1.0, localT / 1.35), min(1.0, (15.0 - localT) / 1.35)))) : 1.0
+            drawSteppedTotemScene(in: ctx, rows: rows, bg: bg, fg: fg, accent: accent, localT: localT, envelopeAlpha: envAlpha, animated: animateTotem)
         } else if let img = payload.wallpaper {
             drawAspectFillImage(img, in: bounds)
-        } else if let rows = theme?.totem_rows, !rows.isEmpty {
-            drawNativeTotemFallback(in: ctx, rows: rows, fg: fg, accent: accent, pulse: pulse)
+        } else if let rows = theme?.totem_rows, isValidTotemRows(rows) {
+            let animateTotem = payload.prefs.enableShimmer
+            let localT = animateTotem ? fmod(elapsed, 15.0) : 15.0
+            let envAlpha: CGFloat = animateTotem ? CGFloat(easeInOutSine(min(min(1.0, localT / 1.35), min(1.0, (15.0 - localT) / 1.35)))) : 1.0
+            drawSteppedTotemScene(in: ctx, rows: rows, bg: bg, fg: fg, accent: accent, localT: localT, envelopeAlpha: envAlpha, animated: animateTotem)
         }
 
         if payload.prefs.showClock {
-            drawMosaicClock(in: ctx, board: theme?.mosaic_board, fg: fg, accent: accent, pulse: pulse)
+            drawMosaicClock(in: ctx, board: theme?.mosaic_board, boardBg: bg, fg: fg, accent: accent, pulse: pulse)
         }
 
         if payload.prefs.showCaption {
-            drawBottomPill(in: ctx, boardBg: bg, fg: fg, accent: accent)
+            drawPoeticCaption(in: ctx, accent: accent, pulse: pulse)
         }
     }
 }

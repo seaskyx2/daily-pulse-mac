@@ -14,11 +14,12 @@ DailyPulse 80x45 Haute Rounded Pixel-Tile Mosaic Engine
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import math
 import re
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -1197,6 +1198,76 @@ SCENE_CATALOG: List[Dict[str, Any]] = [
 SCENE_META_BY_ID: Dict[str, Dict[str, Any]] = {s["id"]: s for s in SCENE_CATALOG}
 
 
+_VARIATION_PROFILES: Dict[int, Tuple[RGB, float, RGB, float, str]] = {
+    # variant_idx: (tile_tint_rgb, tile_mix, bg_tint_rgb, bg_mix, harmonized_accent_hex)
+    1: ((88, 168, 224), 0.22, (10, 18, 30), 0.14, "#5EC8E5"),   # Nocturne Cool
+    2: ((236, 168, 92), 0.22, (22, 16, 14), 0.14, "#F0A854"),   # Amber Dusk
+    3: ((92, 206, 174), 0.22, (10, 22, 20), 0.14, "#5AD1B2"),   # Jade Mineral
+}
+
+
+def _apply_daily_variation(
+    scene: Dict[str, Any],
+    variation_seed: str,
+    custom_accent_provided: bool = False,
+) -> Dict[str, Any]:
+    """Deterministically apply mirror flip, curated palette shift, and subtle sky stars from a date seed."""
+    digest = hashlib.sha256(variation_seed.encode("utf-8")).digest()
+    mirror = (digest[0] & 1) == 1
+    variant_idx = digest[1] % 4
+
+    grid = scene["grid"]
+    lit = scene["lit"]
+
+    if mirror:
+        scene["grid"] = [list(reversed(row)) for row in grid]
+        scene["lit"] = [list(reversed(row)) for row in lit]
+        grid = scene["grid"]
+        lit = scene["lit"]
+
+    orig_bg = hex_rgb(scene["board_bg"])
+    profile = _VARIATION_PROFILES.get(variant_idx)
+    if profile is not None:
+        tint_rgb, tint_frac, bg_tint_rgb, bg_frac, harm_accent_hex = profile
+        new_bg = mix(orig_bg, bg_tint_rgb, bg_frac)
+        scene["board_bg"] = rgb_hex(new_bg)
+        for r in range(ROWS):
+            for c in range(COLS):
+                lv = lit[r][c]
+                if lv >= 0.12:
+                    grid[r][c] = mix(grid[r][c], tint_rgb, tint_frac * min(1.0, 0.55 + lv * 0.45))
+                elif grid[r][c] == orig_bg:
+                    grid[r][c] = new_bg
+                else:
+                    grid[r][c] = mix(grid[r][c], bg_tint_rgb, bg_frac)
+        if not custom_accent_provided:
+            scene["acc"] = mix(scene["acc"], hex_rgb(harm_accent_hex), 0.72)
+
+    # Sprinkle 10 deterministic micro-stars in dark upper canvas outside clock safe band (rows 2..10, cols 24..55)
+    bg_rgb = hex_rgb(scene["board_bg"])
+    star_fg = scene["fg"]
+    star_acc = scene["acc"]
+    added = 0
+    step_idx = 0
+    while added < 10 and step_idx < 48:
+        h = hashlib.sha256(f"{variation_seed}:star:{step_idx}".encode("utf-8")).digest()
+        step_idx += 1
+        r = h[0] % 22
+        c = h[1] % COLS
+        if 2 <= r <= 10 and 24 <= c <= 55:
+            continue
+        if lit[r][c] <= 0.05:
+            star_lv = 0.28 + (h[2] % 19) * 0.01
+            star_col = mix(bg_rgb, star_acc if (h[3] % 4 == 0) else star_fg, 0.35 + (h[4] % 20) * 0.015)
+            grid[r][c] = star_col
+            lit[r][c] = round(star_lv, 3)
+            added += 1
+
+    scene["accent_hex"] = rgb_hex(scene["acc"])
+    scene["variation_id"] = f"v{variant_idx}_{'m1' if mirror else 'm0'}"
+    return scene
+
+
 def build_scene(
     scene_id: str,
     time_str: str = "02:18",
@@ -1204,15 +1275,35 @@ def build_scene(
     kicker: Optional[str] = None,
     caption: Optional[str] = None,
     accent_hex: Optional[str] = None,
+    variation_seed: Optional[str] = None,
 ) -> Dict[str, Any]:
     builder = SCENE_BUILDERS.get(scene_id, build_scene_prism)
-    return builder(
+    if not variation_seed:
+        scene = builder(
+            time_str=time_str,
+            with_clock=with_clock,
+            kicker=kicker,
+            caption=caption,
+            accent_hex=accent_hex,
+        )
+        scene.setdefault("accent_hex", rgb_hex(scene["acc"]))
+        return scene
+
+    scene = builder(
         time_str=time_str,
-        with_clock=with_clock,
+        with_clock=False,
         kicker=kicker,
         caption=caption,
         accent_hex=accent_hex,
     )
+    _apply_daily_variation(
+        scene,
+        variation_seed=variation_seed,
+        custom_accent_provided=(accent_hex is not None),
+    )
+    if with_clock:
+        stamp_clock_on_grid(scene["grid"], scene["lit"], time_str, scene["fg"], scene["acc"])
+    return scene
 
 
 def keyword_in_text(kw: str, lower_text: str) -> bool:
@@ -1221,11 +1312,14 @@ def keyword_in_text(kw: str, lower_text: str) -> bool:
     return re.search(pattern, lower_text) is not None
 
 
-def match_scene_meta_by_keywords(text: str) -> Dict[str, Any]:
+def match_scene_meta_by_keywords(text: str, exclude_ids: Optional[Set[str]] = None) -> Dict[str, Any]:
     lower = text.lower()
+    pool = [item for item in SCENE_CATALOG if not exclude_ids or item["id"] not in exclude_ids]
+    if not pool:
+        pool = SCENE_CATALOG
     best_score = -1
-    best = SCENE_CATALOG[0]
-    for item in SCENE_CATALOG:
+    best = pool[0]
+    for item in pool:
         score = 0
         for kw in item["keywords"]:
             if keyword_in_text(kw, lower):

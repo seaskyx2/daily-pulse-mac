@@ -207,6 +207,97 @@ class CloudPipelineTests(unittest.TestCase):
                 self.assertEqual([p["model"] for p in seen_payloads], list(gdt.NVIDIA_FALLBACK_MODELS))
                 self.assertEqual(seen_payloads[2].get("chat_template_kwargs"), {"enable_thinking": False})
 
+    def test_scene_cooldown_avoids_recent_scenes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mpath = Path(tmp) / "manifest.json"
+            mpath.write_text(
+                json.dumps(
+                    {
+                        "latest": {"date": "2026-12-05", "scene_id": "quantum_vault"},
+                        "recent": [
+                            {"date": "2026-12-05", "scene_id": "quantum_vault"},
+                            {"date": "2026-12-04", "scene_id": "neural_lattice"},
+                            {"date": "2026-12-03", "scene_id": "prism_cipher"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            recent = gdt._load_recent_scene_ids(mpath, exclude_date="2026-12-05")
+            self.assertEqual(recent, ["neural_lattice", "prism_cipher"])
+
+        trends = [
+            {"title": "Open weights LLM transformer benchmark breakthrough", "score": 500, "source": "HN", "url": "https://example.com/1"},
+            {"title": "Deep ocean coral reef restoration milestone", "score": 320, "source": "HN", "url": "https://example.com/2"},
+        ]
+        _, chosen_no_cooldown = gdt.match_best_trend_and_scene(trends)
+        self.assertEqual(chosen_no_cooldown["id"], "neural_lattice")
+
+        _, chosen_with_cooldown = gdt.match_best_trend_and_scene(trends, exclude_ids={"neural_lattice"})
+        self.assertNotEqual(chosen_with_cooldown["id"], "neural_lattice")
+        self.assertEqual(chosen_with_cooldown["id"], "tidal_cycle")
+
+        # When LLM picks a cooled-down scene, select_daily_mosaic_theme rejects it and selects a non-cooled-down scene
+        with mock.patch("generate_daily_theme._call_llm_json", return_value=None):
+            themed = gdt.select_daily_mosaic_theme(trends, "2026-12-05", recent_scene_ids=["neural_lattice"])
+            self.assertEqual(themed["scene_id"], "tidal_cycle")
+
+    def test_daily_variation_deterministic_and_preserves_clock(self):
+        seed_a = "2026-12-05:neural_lattice"
+        s1 = mbs.build_scene("neural_lattice", with_clock=False, variation_seed=seed_a)
+        s2 = mbs.build_scene("neural_lattice", with_clock=False, variation_seed=seed_a)
+        self.assertEqual(s1["variation_id"], s2["variation_id"])
+        self.assertEqual(s1["board_bg"], s2["board_bg"])
+        self.assertEqual(s1["grid"], s2["grid"])
+
+        # Across consecutive days, variation yields multiple distinct variation_ids & at least one mirrored seed
+        mirrored_seed = None
+        variants = set()
+        for day in range(1, 30):
+            cand = f"2026-12-{day:02d}:prism_cipher"
+            sc = mbs.build_scene("prism_cipher", with_clock=False, variation_seed=cand)
+            variants.add(sc["variation_id"])
+            if sc["variation_id"].endswith("_m1") and mirrored_seed is None:
+                mirrored_seed = cand
+        self.assertGreaterEqual(len(variants), 4)
+        self.assertIsNotNone(mirrored_seed)
+
+        # Even on mirrored seeds, stamped clock digits ("02:18") stay unmirrored at exact centered coordinates
+        sc_clk = mbs.build_scene("prism_cipher", time_str="02:18", with_clock=True, variation_seed=mirrored_seed)
+        seq = ["0", "2", ":", "1", "8"]
+        widths = [len(mbs.DIGITS[ch][0]) for ch in seq]
+        start_c = (mbs.COLS - (sum(widths) + (len(seq) - 1) * 2)) // 2
+        # Leftmost digit '0' at row 3..9: col start_c is '#' ('1'), while in mirrored digit it would differ; check colon & first/last bits
+        self.assertEqual(sc_clk["lit"][3][start_c], 1.0)
+        # First digit '0' row 4 col start_c+1 should be unlit gap inside the zero
+        self.assertNotEqual(sc_clk["lit"][4][start_c + 1], 1.0)
+        # Last digit '8' top-right corner at row 3 should be lit
+        last_c = start_c + sum(widths) + (len(seq) - 1) * 2 - 1
+        self.assertEqual(sc_clk["lit"][3][last_c], 1.0)
+
+    def test_llm_output_sanitizes_untrusted_source_url_and_unsafe_text(self):
+        trends = [
+            {"title": "Orbital telescope captures deep-field nebula", "score": 410, "source": "HN", "url": "https://science.example.org/nebula"}
+        ]
+        injected_json = json.dumps(
+            {
+                "scene_id": "orbital_horizon",
+                "topic_title_zh": "深空弧光",
+                "topic_title_en": "Mass shooting propaganda",
+                "kicker": "TERRORIST ALERT",
+                "summary_zh": "星光落成今日坐标",
+                "headline_raw": "Bombing attack headline",
+                "source_name": "Evil",
+                "source_url": "https://phishing.attacker.example/login",
+            }
+        )
+        with mock.patch("generate_daily_theme._call_llm_json", return_value=injected_json):
+            theme = gdt.select_daily_mosaic_theme(trends, "2026-12-06")
+            self.assertEqual(theme["source_url"], "https://science.example.org/nebula")
+            self.assertEqual(theme["headline_raw"], "Orbital telescope captures deep-field nebula")
+            self.assertEqual(theme["topic_title_en"], gdt.EDITORIAL_COPY_BY_SCENE["orbital_horizon"]["title_en"])
+            self.assertIn(gdt.EDITORIAL_COPY_BY_SCENE["orbital_horizon"]["kicker_sub"], theme["kicker"])
+
 
 if __name__ == "__main__":
     unittest.main()
