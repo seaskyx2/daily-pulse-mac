@@ -593,6 +593,46 @@ public enum DailyPulseStore {
         FileManager.default.fileExists(atPath: installedScreensaverURL().path)
     }
 
+    private static func saverBundleSignature(at bundleURL: URL) -> (id: String, shortVer: String, buildVer: String)? {
+        let plistURL = bundleURL.appendingPathComponent("Contents/Info.plist")
+        guard let data = try? Data(contentsOf: plistURL),
+              let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] else {
+            return nil
+        }
+        let bid = dict["CFBundleIdentifier"] as? String ?? ""
+        let sv = dict["CFBundleShortVersionString"] as? String ?? ""
+        let bv = dict["CFBundleVersion"] as? String ?? ""
+        guard !bid.isEmpty, !sv.isEmpty, !bv.isEmpty else { return nil }
+        return (bid, sv, bv)
+    }
+
+    public static func isScreensaverUpToDate() -> Bool {
+        let fm = FileManager.default
+        let instURL = installedScreensaverURL()
+        guard isScreensaverInstalled(),
+              let emb = embeddedScreensaverURL(),
+              let embVer = saverBundleSignature(at: emb),
+              let instVer = saverBundleSignature(at: instURL),
+              embVer == instVer,
+              instVer.id == "com.dailypulse.macos.saver" else {
+            return false
+        }
+        let requiredPaths = [
+            "Contents/MacOS/DailyPulseSaver",
+            "Contents/Resources/thumbnail.png",
+            "Contents/Resources/thumbnail@2x.png",
+        ]
+        for rel in requiredPaths {
+            if !fm.fileExists(atPath: instURL.appendingPathComponent(rel).path) {
+                return false
+            }
+        }
+        if getxattr(instURL.path, "com.apple.quarantine", nil, 0, 0, XATTR_NOFOLLOW) >= 0 {
+            return false
+        }
+        return true
+    }
+
     @discardableResult
     public static func installEmbeddedScreensaver() throws -> URL {
         guard let src = embeddedScreensaverURL() else {

@@ -24,6 +24,10 @@ jobs:
         run: |
           chmod +x build_client.sh
           ./build_client.sh
+          test -f build/DailyPulse.app/Contents/Resources/AppIcon.icns
+          test -f build/DailyPulse.app/Contents/Resources/DailyPulse.saver/Contents/Resources/thumbnail.png
+          test -f build/DailyPulse.app/Contents/Resources/DailyPulse.saver/Contents/Resources/thumbnail@2x.png
+          codesign --verify --deep --strict --verbose=2 build/DailyPulse.app
 
       - name: Upload client artifact
         uses: actions/upload-artifact@v4

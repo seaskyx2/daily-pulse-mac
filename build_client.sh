@@ -29,8 +29,15 @@ fi
 echo "==> 1/3 Building DailyPulse.saver (Universal arm64 + x86_64)..."
 SAVER="build/DailyPulse.saver"
 rm -rf "$SAVER"
-mkdir -p "$SAVER/Contents/MacOS"
+mkdir -p "$SAVER/Contents/MacOS" "$SAVER/Contents/Resources"
 cp client/ScreenSaver/Info.plist "$SAVER/Contents/Info.plist"
+for THUMB in thumbnail.png thumbnail@2x.png; do
+  if [[ ! -f "client/ScreenSaver/${THUMB}" ]]; then
+    echo "错误：缺少必需的屏保缩略图资源 client/ScreenSaver/${THUMB}" >&2
+    exit 1
+  fi
+  cp "client/ScreenSaver/${THUMB}" "$SAVER/Contents/Resources/${THUMB}"
+done
 
 SAVER_COMMON=(-sdk "$SDK" -swift-version 5 -framework ScreenSaver -framework Cocoa -emit-library -Xlinker -bundle -module-name DailyPulseSaver -O)
 swiftc -target "arm64-apple-macos${DEPLOY}" "${SAVER_COMMON[@]}" \
@@ -67,7 +74,12 @@ lipo -create "$APP/Contents/MacOS/arm64.bin" "$APP/Contents/MacOS/x86_64.bin" \
   -output "$APP/Contents/MacOS/DailyPulse"
 rm -f "$APP/Contents/MacOS/arm64.bin" "$APP/Contents/MacOS/x86_64.bin"
 
-# Embed signed DailyPulse.saver inside DailyPulse.app/Contents/Resources/
+# Embed AppIcon.icns and signed DailyPulse.saver inside DailyPulse.app/Contents/Resources/
+if [[ ! -f client/MenuBarApp/AppIcon.icns ]]; then
+  echo "错误：缺少必需的应用图标 client/MenuBarApp/AppIcon.icns" >&2
+  exit 1
+fi
+cp client/MenuBarApp/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R "$SAVER" "$APP/Contents/Resources/DailyPulse.saver"
 codesign --force --deep --sign - --timestamp=none "$APP"
 

@@ -52,7 +52,7 @@ final class DailyPulseViewModel: ObservableObject {
     @Published var isDownloadingDay: String? = nil
     @Published var statusMessage: String = "准备就绪"
     @Published var previewImage: NSImage? = nil
-    @Published var screensaverInstalled: Bool = DailyPulseStore.isScreensaverInstalled()
+    @Published var screensaverInstalled: Bool = DailyPulseStore.isScreensaverUpToDate()
     @Published var launchAtLoginEnabled: Bool = false
     @Published var launchRequiresApproval: Bool = false
 
@@ -122,7 +122,7 @@ final class DailyPulseViewModel: ObservableObject {
         self.state = DailyPulseStore.loadState()
         _ = self.session
         refreshLaunchAtLoginStatus()
-        if !DailyPulseStore.isScreensaverInstalled(), DailyPulseStore.embeddedScreensaverURL() != nil {
+        if !DailyPulseStore.isScreensaverUpToDate(), DailyPulseStore.embeddedScreensaverURL() != nil {
             runScreensaverInstall(openSettings: false, userInitiated: false)
         }
         loadLocalCatalog(alignMonth: true)
@@ -429,9 +429,19 @@ final class DailyPulseViewModel: ObservableObject {
         runScreensaverInstall(openSettings: openSettings, userInitiated: true)
     }
 
+    private func terminateScreensaverHosts() {
+        for proc in ["legacyScreenSaver", "legacyScreenSaver-x86_64", "WallpaperLegacyExtension"] {
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+            task.arguments = [proc]
+            task.standardOutput = Pipe()
+            task.standardError = Pipe()
+            try? task.run()
+            task.waitUntilExit()
+        }
+    }
+
     private func runScreensaverInstall(openSettings: Bool, userInitiated: Bool) {
-        let activeSnapshot = state.activeDate ?? entries.first?.date
-        let prefsSnapshot = state.saverPrefs
         if userInitiated {
             statusMessage = "正在安装内置屏保..."
         }
@@ -447,25 +457,21 @@ final class DailyPulseViewModel: ObservableObject {
             defer { self.isInstallingScreensaver = false }
 
             do {
+                self.terminateScreensaverHosts()
                 try DailyPulseStore.installEmbeddedScreensaver()
-                if let active = activeSnapshot, DailyPulseStore.isDayArchived(active) {
-                    try DailyPulseStore.activateForSaver(date: active, prefs: prefsSnapshot)
-                } else {
-                    try DailyPulseStore.syncSaverPrefs(prefsSnapshot)
-                }
-
-                let task = Process()
-                task.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
-                task.arguments = ["legacyScreenSaver"]
-                task.standardOutput = Pipe()
-                task.standardError = Pipe()
-                try? task.run()
-                task.waitUntilExit()
+                self.terminateScreensaverHosts()
 
                 DispatchQueue.main.async {
-                    self.screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
+                    self.screensaverInstalled = DailyPulseStore.isScreensaverUpToDate()
+                    if self.state.syncScreensaver,
+                       let active = self.state.activeDate ?? self.entries.first?.date,
+                       DailyPulseStore.isDayArchived(active) {
+                        try? DailyPulseStore.activateForSaver(date: active, prefs: self.state.saverPrefs)
+                    } else {
+                        try? DailyPulseStore.syncSaverPrefs(self.state.saverPrefs)
+                    }
                     if userInitiated {
-                        self.statusMessage = "已安装内置屏保至个人屏保目录"
+                        self.statusMessage = "已安装最新内置屏保至个人屏保目录"
                     }
                     if openSettings, let url = URL(string: "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension") {
                         NSWorkspace.shared.open(url)
@@ -473,10 +479,8 @@ final class DailyPulseViewModel: ObservableObject {
                 }
             } catch {
                 DispatchQueue.main.async {
-                    self.screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
-                    if userInitiated {
-                        self.statusMessage = "屏保安装失败：\(error.localizedDescription)"
-                    }
+                    self.screensaverInstalled = DailyPulseStore.isScreensaverUpToDate()
+                    self.statusMessage = "屏保安装失败：\(error.localizedDescription)"
                 }
             }
         }
@@ -854,7 +858,7 @@ struct DailyPulsePopoverView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             repoInput = vm.state.githubRepo
-            vm.screensaverInstalled = DailyPulseStore.isScreensaverInstalled()
+            vm.screensaverInstalled = DailyPulseStore.isScreensaverUpToDate()
             vm.refreshLaunchAtLoginStatus()
         }
     }
@@ -1413,12 +1417,41 @@ final class DailyPulseAppDelegate: NSObject, NSApplicationDelegate {
     private var popover: NSPopover!
     private var viewModel: DailyPulseViewModel!
 
+    private static func makeMenuBarTemplateIcon() -> NSImage {
+        let size = NSSize(width: 18, height: 18)
+        let img = NSImage(size: size, flipped: false) { _ in
+            let pitch: CGFloat = 4.6
+            let tile: CGFloat = 3.6
+            let radius: CGFloat = 0.9
+            let start = (18.0 - (3.0 * pitch - (pitch - tile))) * 0.5
+
+            // 3x3 rounded pixel pulse diamond (4 cardinal tiles + subtle center core tile)
+            let coords: [(Int, Int, CGFloat)] = [
+                (1, 2, 1.0), // top
+                (0, 1, 1.0), // left
+                (2, 1, 1.0), // right
+                (1, 0, 1.0), // bottom
+                (1, 1, 0.42), // center punctum cue
+            ]
+            for (c, r, alpha) in coords {
+                let x = start + CGFloat(c) * pitch
+                let y = start + CGFloat(r) * pitch
+                NSColor.black.withAlphaComponent(alpha).setFill()
+                NSBezierPath(roundedRect: NSRect(x: x, y: y, width: tile, height: tile), xRadius: radius, yRadius: radius).fill()
+            }
+            return true
+        }
+        img.isTemplate = true
+        return img
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         viewModel = DailyPulseViewModel()
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let btn = statusItem.button {
-            btn.title = "✦"
+            btn.image = Self.makeMenuBarTemplateIcon()
+            btn.imagePosition = .imageOnly
             btn.toolTip = "DailyPulse · 每日热点壁纸与屏保"
             btn.action = #selector(togglePopover(_:))
             btn.target = self
