@@ -27,7 +27,7 @@
      ```
 4. **启用屏保与开机自启**：
    - 启动后屏幕右上角菜单栏出现 **`✦`** 图标，后台会自动拉取今日 4K 壁纸并**静默把内置 `DailyPulse.saver` 装入你的个人屏保目录**；
-   - 打开 **系统设置 → 屏幕保护程序 → 其他**，选中 **DailyPulse**（或在菜单栏 `✦ → ⚙` 直接点「更新内置屏保并打开屏保设置」）；
+   - 打开 **系统设置 → 墙纸 → 屏幕保护程序 → 其他**（macOS 13–15 为 **系统设置 → 屏幕保护程序 → 其他**），选中 **DailyPulse**（或在菜单栏 `✦ → ⚙` 直接点「更新内置屏保并打开屏保设置」，程序会自动按当前 macOS 版本直达对应设置页）；
    - 在 `✦ → ⚙` 打开 **「开机登录自动启动」**，之后每天掀开电脑自动更新。
 
 ---
@@ -37,9 +37,9 @@
 | 模块 | 设计与实现 |
 | :--- | :--- |
 | **菜单栏高定画廊 (`DailyPulse.app`)** | SwiftUI 暗色磨砂悬浮面板，提供 **月历档案**、**我的收藏 `♡`**、**`一直用` 锁定**（锁定后后台照常每日存档新图，不打扰当前桌面）、**一键切回历史任意天**。 |
-| **原生 80×45 动态屏保 (`DailyPulse.saver`)** | 内嵌于 `.app` 内部，采用 CoreGraphics 离屏底板缓存 + 亮色像素砖正弦呼吸微光 + 第 3–9 行实时像素时钟 + 第 41–44 行美术馆铭文胶囊；通过按 UID 隔离的共享目录离线读取，零启动白屏。 |
+| **原生 80×45 动态屏保 (`DailyPulse.saver`)** | 内嵌于 `.app` 内部，借鉴 macOS 自带《Macintosh》分镜编排：45 秒三幕运镜（全景 `scale in` 缓推 → 2× 超采样微距质感巡游 → 逐格拼装 `11×11` 图腾沉思），配固定高锐度像素时钟与无框大字宋体诗意落款；通过按 UID 隔离的共享目录离线读取，零启动白屏。 |
 | **三重自动同步 + 永久不丢旧图** | 启动时、Mac 休眠唤醒 10 秒后、以及每 2 小时自动检查 `manifest.json`（HTTPS 白名单 + SHA-256 严格校验）；历史壁纸与 `theme.json` 永久归档于 `~/Library/Application Support/DailyPulse/archive/YYYY-MM-DD/`。 |
-| **10 款 80×45 高定程序化场景库** | 内置 `prism_cipher`（密文色散）、`fuji_dawn`（绯霞富士）、`golden_astrolabe`（时间星盘）、`neural_lattice`（智核晶格）、`orbital_horizon`（深空弧光）、`aurora_magnetosphere`（极光磁幕）、`quantum_vault`（量子晶盾）、`tidal_cycle`（潮汐波律）、`monolith_vigil`（静默纪念碑）、`silicon_wafer`（光刻晶圆），并兼容 30 款 `11×11` 图腾母版。 |
+| **10 款场景 + 冷却防重与每日变奏** | 内置 `prism_cipher`（密文色散）、`fuji_dawn`（绯霞富士）、`golden_astrolabe`（时间星盘）、`neural_lattice`（智核晶格）、`orbital_horizon`（深空弧光）、`aurora_magnetosphere`（极光磁幕）、`quantum_vault`（量子晶盾）、`tidal_cycle`（潮汐波律）、`monolith_vigil`（静默纪念碑）、`silicon_wafer`（光刻晶圆），并兼容 30 款 `11×11` 图腾母版；内置 **5 天场景冷却防重** 与 **4 套克制氛围调色盘 / 水平镜像 / 微星确定性每日变奏**，天天呈现不重样构图。 |
 | **云端永久归档 & 在线日历馆** | 按月发布至 `archive-YYYY-MM` Release（永不覆盖历史日期）并更新 `daily-latest`；同步刷新仓库 `archive/`、`docs/data/` 与 [GitHub Pages 在线展览馆](https://seaskyx2.github.io/daily-pulse-mac/)。 |
 | **免费 AI 策展 + 零 Key 兜底** | 云端优先调用免费 **NVIDIA NIM**（`z-ai/glm-5.3-flash` → `minimaxai/minimax-m3.1-flash` → `nvidia/nemotron-3.5-lightning-30b-a3b` 三级主备链），同时兼容 `GEMINI_API_KEY` / `OPENAI_API_KEY` 与纯本地词边界语义引擎。 |
 

@@ -30,4 +30,4 @@ open /Applications/DailyPulse.app
 echo ""
 echo "安装并启动完成！"
 echo "1. 点击菜单栏右上角「✦」即可打开 DailyPulse 日历画廊。"
-echo "2. 在「系统设置 → 屏幕保护程序 → 其他」选择 DailyPulse 即可启用屏保。"
+echo "2. 在「系统设置 → 墙纸 → 屏幕保护程序 → 其他」（macOS 13–15 为「屏幕保护程序 → 其他」）选择 DailyPulse 即可启用屏保。"
