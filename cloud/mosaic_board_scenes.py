@@ -1563,6 +1563,7 @@ def render_gallery_preview(
     wall_hex: str,
     title_line: str,
     poem: str,
+    event: str = "",
     width: int = 2560,
     height: int = 1440,
 ) -> Path:
@@ -1621,6 +1622,12 @@ def render_gallery_preview(
     if poem:
         _draw_spaced_centered(draw, poem, f_poem, W / 2.0, line_y + int(poem_size * 1.1), poem_size * 0.18,
                               (*mix((255, 255, 255), acc, 0.12), 190))
+    if event:
+        ev_size = int(H * 0.0125)
+        f_ev = _load_serif_cjk(ev_size)
+        ev = event if len(event) <= 60 else event[:59] + "…"
+        _draw_spaced_centered(draw, f"今日 · {ev}", f_ev, W / 2.0, line_y + int(poem_size * 1.1) + int(poem_size * 2.0),
+                              ev_size * 0.08, (255, 255, 255, 120))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").resize((width, height), Image.Resampling.LANCZOS).save(out_path, format="PNG", optimize=True)

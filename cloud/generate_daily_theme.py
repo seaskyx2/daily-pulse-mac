@@ -79,58 +79,58 @@ EDITORIAL_COPY_BY_SCENE: Dict[str, Dict[str, str]] = {
         "summary_zh": "一束白光穿过玻璃，散作七行静默密语",
     },
     "quantum_vault": {
-        "title_zh": "冰晶微秘 · 量子",
+        "title_zh": "冰晶微秘",
         "title_en": "Quantum Lattice Vault",
         "kicker_sub": "QUANTUM LATTICE VAULT",
-        "summary_zh": "寒晶六角锁住微光，守护下一纪风雪边界",
+        "summary_zh": "六角寒晶锁住微光，守着下一程风雪",
     },
     "neural_lattice": {
-        "title_zh": "星脉初醒 · 智核",
+        "title_zh": "星脉初醒",
         "title_en": "Neural Reasoning Lattice",
         "kicker_sub": "NEURAL REASONING LATTICE",
-        "summary_zh": "深蓝星脉缓缓相连，远处亮起一点琥珀微光",
+        "summary_zh": "千条星脉缓缓相连，远处亮起一点微光",
     },
     "silicon_wafer": {
-        "title_zh": "金线刻微 · 晶圆",
+        "title_zh": "金线刻微",
         "title_en": "Silicon Lithography Die",
         "kicker_sub": "SILICON LITHOGRAPHY DIE",
-        "summary_zh": "靛青细纹织入鎏金经纬，方寸之间自有星河",
+        "summary_zh": "细纹织入经纬，方寸之间自有星河",
     },
     "orbital_horizon": {
-        "title_zh": "晨昏弧线 · 深空",
+        "title_zh": "晨昏弧线",
         "title_en": "Orbital Horizon",
         "kicker_sub": "ORBITAL HORIZON",
-        "summary_zh": "湛蓝弧光轻吻晨昏线，星尘落成今日坐标",
+        "summary_zh": "一道弧光轻吻晨昏线，星尘落成坐标",
     },
     "aurora_magnetosphere": {
-        "title_zh": "极夜微澜 · 磁幕",
+        "title_zh": "极夜微澜",
         "title_en": "Aurora Magnetosphere",
         "kicker_sub": "AURORA MAGNETOSPHERE",
-        "summary_zh": "松石光幕掠过永夜群山，风吹过地球的呼吸",
+        "summary_zh": "光幕掠过永夜群山，风吹过地球的呼吸",
     },
     "tidal_cycle": {
-        "title_zh": "月引三重 · 潮汐",
+        "title_zh": "月引三潮",
         "title_en": "Tidal Harmonic Cycle",
         "kicker_sub": "TIDAL HARMONIC CYCLE",
-        "summary_zh": "新月轻牵三重碧潮，浪花落定又成静水",
+        "summary_zh": "新月轻牵三重潮水，浪花落定又成静水",
     },
     "golden_astrolabe": {
-        "title_zh": "铜轨测时 · 星盘",
+        "title_zh": "铜轨测时",
         "title_en": "The Compounding Astrolabe",
         "kicker_sub": "THE COMPOUNDING ASTROLABE",
-        "summary_zh": "古铜星轨转过流沙，细水长流自有时间回响",
+        "summary_zh": "星轨转过流沙，细水长流自有回响",
     },
     "fuji_dawn": {
-        "title_zh": "绯霞映雪 · 富士",
+        "title_zh": "初阳映雪",
         "title_en": "Hokusai Vermilion Dawn",
         "kicker_sub": "HOKUSAI VERMILION DAWN",
-        "summary_zh": "朱砂初阳落上青蓝山影，湖波碎作千点金",
+        "summary_zh": "初阳落上远山雪顶，湖波碎作千点光",
     },
     "monolith_vigil": {
-        "title_zh": "石碑守望 · 长明",
+        "title_zh": "石碑长明",
         "title_en": "Silent Monolith Vigil",
         "kicker_sub": "SILENT MONOLITH VIGIL",
-        "summary_zh": "玄岩深处两盏灯火长明，微风穿过千年孤寂",
+        "summary_zh": "岩影深处灯火长明，微风穿过千年孤寂",
     },
 }
 
@@ -247,7 +247,7 @@ def _build_scene_topic_copy(
             "topic_title_zh": "智核初明",
             "topic_title_en": "Open Lattice Awakening",
             "kicker": _format_kicker(date_str, "NEURAL LATTICE"),
-            "summary_zh": "千条星脉彼此校准，深海亮起一点琥珀",
+            "summary_zh": "千条星脉彼此校准，深海亮起一点微光",
         }
     if sid == "tidal_cycle" and any(keyword_in_text(k, title_low) for k in ("bee", "sea cow", "marine")):
         return {
@@ -494,7 +494,10 @@ ART_DIRECTOR_STYLE_BIBLE = (
     "- summary_zh: ONE poetic line of 12-20 Chinese characters, ideally two short clauses joined by '，', with concrete "
     "imagery (light, water, wind, stone, an object) and a quiet ending. Translate the story into an image; never report it.\n"
     "  Forbidden words: " + "、".join(BANNED_COPY_WORDS) + ".\n"
-    "- topic_title_en: 3-6 poetic English words in Title Case.  kicker: 2-4 uppercase English words, no date.\n\n"
+    "- topic_title_en: 3-6 poetic English words in Title Case.  kicker: 2-4 uppercase English words, no date.\n"
+    "- event_zh: a PLAIN Chinese sentence (14-30 chars) stating the real news fact behind the poem, so readers can connect "
+    "poem and event, e.g. 一块 RTX 4090 显卡跑起了 7480 亿参数的大模型. Plain facts only (news words allowed here).\n"
+    "- summary_zh must NOT name colours (the palette is chosen separately).\n\n"
     "GOOD summary_zh examples: 一束白光穿过玻璃，散作七行静默密语 / 新月轻牵三重碧潮，浪花落定又成静水 / 霜落铜轨的尽头，远灯一盏未眠\n"
     "BAD summary_zh examples: 某公司发布新模型，参数提升三倍 / 欧洲推出开放权重大模型 / 科技改变未来\n\n"
     "ART DIRECTION (choose ONLY from these enums):\n"
@@ -513,6 +516,7 @@ ART_DIRECTOR_STYLE_BIBLE = (
     "{{\n"
     '  "scene_id": "exact id from catalog",\n'
     '  "topic_title_zh": "...", "topic_title_en": "...", "kicker": "...", "summary_zh": "...",\n'
+    '  "event_zh": "一句直白中文说明今天这条新闻到底发生了什么（14-30字，具体、可读懂，无修辞）",\n'
     '  "headline_raw": "original English headline you chose", "source_name": "source", "source_url": "copy the exact URL from <trends_data>",\n'
     '  "art_direction": {{"palette_family": "...", "light": "...", "composition": "...", "density": "...", "mirror": false, "material_note": "..."}}\n'
     "}}\n\n"
@@ -533,6 +537,14 @@ def _poetic_copy_ok(title_zh: str, summary_zh: str) -> bool:
         return False
     joined = title_zh + summary_zh
     return not any(w in joined for w in BANNED_COPY_WORDS)
+
+
+def _event_line(raw: Any, headline: str) -> str:
+    """Plain-language news explanation shown under the poem; falls back to the original headline."""
+    cand = _clean_text(raw, "", max_len=40)
+    if cand and is_safe_editorial_topic(cand) and 6 <= _copy_len(cand) <= 40:
+        return cand
+    return _clean_text(headline, "", max_len=80)
 
 
 def _load_recent_entries(manifest_path: Path, exclude_date: str, limit: int = 7) -> List[Dict[str, Any]]:
@@ -681,6 +693,7 @@ def select_daily_mosaic_theme(
                     "topic_title_en": safe_title_en,
                     "kicker": _format_kicker(date_str, safe_kicker_sub),
                     "summary_zh": summary_zh,
+                    "event_zh": _event_line(picked.get("event_zh"), safe_headline),
                     "headline_raw": safe_headline,
                     "source_name": _clean_text(picked.get("source_name"), matched_trend["source"], max_len=40),
                     "source_url": safe_source_url,
@@ -705,6 +718,7 @@ def select_daily_mosaic_theme(
         "topic_title_en": copy["topic_title_en"],
         "kicker": copy["kicker"],
         "summary_zh": copy["summary_zh"],
+        "event_zh": _event_line(None, best_trend["title"]),
         "headline_raw": best_trend["title"],
         "source_name": best_trend["source"],
         "source_url": _sanitize_http_url(best_trend["url"]),
@@ -1132,6 +1146,7 @@ def main() -> None:
             wall_hex=theme["palette"]["bg_hex"],
             title_line=f"{today.replace('-', '.')}  ·  {theme.get('topic_title_zh', '')}",
             poem=theme.get("summary_zh", ""),
+            event=theme.get("event_zh") or theme.get("headline_raw", ""),
             width=2560,
             height=1440,
         )
@@ -1173,6 +1188,7 @@ def main() -> None:
         "topic_title_en": theme["topic_title_en"],
         "kicker": theme.get("kicker"),
         "summary_zh": theme["summary_zh"],
+        "event_zh": theme.get("event_zh", ""),
         "headline_raw": theme.get("headline_raw", ""),
         "source_name": theme.get("source_name", ""),
         "source_url": theme.get("source_url", ""),

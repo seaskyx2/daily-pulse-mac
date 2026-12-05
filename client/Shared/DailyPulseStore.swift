@@ -32,6 +32,7 @@ public struct DailyTheme: Codable {
     public let topic_title_en: String
     public let kicker: String?
     public let summary_zh: String
+    public let event_zh: String?
     public let headline_raw: String?
     public let source_name: String?
     public let source_url: String?

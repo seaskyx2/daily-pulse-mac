@@ -84,7 +84,10 @@ FLOATING_SCENES: Set[str] = {"prism_cipher", "quantum_vault", "neural_lattice", 
 # Only scenes with an actual sky receive starlight.
 SKY_SCENES: Set[str] = {"orbital_horizon", "aurora_magnetosphere", "tidal_cycle", "golden_astrolabe", "fuji_dawn", "monolith_vigil"}
 # Scenes whose signature colours must survive retinting (spectrum, vermilion sun).
-TINT_CAP: Dict[str, float] = {"prism_cipher": 0.45, "fuji_dawn": 0.7, "aurora_magnetosphere": 0.75}
+TINT_CAP: Dict[str, float] = {
+    "prism_cipher": 0.45, "fuji_dawn": 0.7, "aurora_magnetosphere": 0.75,
+    "neural_lattice": 1.5, "quantum_vault": 1.35, "silicon_wafer": 1.35,
+}
 
 SOLAR_TERMS: Sequence[Tuple[int, int, str]] = (
     (1, 5, "小寒"), (1, 20, "大寒"), (2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"),
@@ -346,7 +349,8 @@ def apply_art_direction(scene: Dict[str, Any], ad: Dict[str, Any], seed: str) ->
             cur_r = (r0 + r1) / 2.0
             cur_c = (c0 + c1) / 2.0
             target_r = 21.5
-            target_c = {"left_third": 39.5 - 12.0, "right_third": 39.5 + 12.0}.get(ad["composition"], 39.5)
+            narrow = (c1 - c0) < 36  # thirds only read as intentional when the subject is narrow
+            target_c = {"left_third": 39.5 - 12.0, "right_third": 39.5 + 12.0}.get(ad["composition"], 39.5) if narrow else 39.5
             dr = int(round(target_r - cur_r))
             dc = int(round(target_c - cur_c))
             dr = max(-(r0 - 2), min(dr, (ROWS - 3) - r1))
@@ -358,7 +362,7 @@ def apply_art_direction(scene: Dict[str, Any], ad: Dict[str, Any], seed: str) ->
         bg = _hex_rgb(family["bg"])
         tint = family["tint"]
         fg = _hex_rgb(family["fg"])
-        strength = family["strength"] * TINT_CAP.get(sid, 1.0)
+        strength = min(0.88, family["strength"] * TINT_CAP.get(sid, 1.0))
         mist = ad["light"] == "mist"
         for r in range(ROWS):
             for c in range(COLS):

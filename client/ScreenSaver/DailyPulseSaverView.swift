@@ -501,6 +501,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
                     shownChar = intermediateFlapChar(target: targetCh, stepsRemaining: remaining)
                     flipProg = CGFloat(stepPos - floor(stepPos))
                 }
+                if targetCh == " " { continue }
                 drawFlapCard(in: ctx, rect: cardRect, char: shownChar, palette: palette, isAccent: false, flipProgress: flipProg, fontScale: 0.56)
             }
 
@@ -596,7 +597,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
                     ctx.fillPath()
                 }
 
-                let baseCol = isKey ? accent : fg
+                let baseCol = isKey ? accent : mixColor(fg, with: accent, fraction: 0.22)
                 let topCol = mixColor(baseCol, with: .white, fraction: 0.14)
                 let botCol = mixColor(baseCol, with: .black, fraction: 0.14)
 
@@ -725,7 +726,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
 
         let poemSize = clamp(bounds.height * 0.036, min: 20.0, max: 42.0)
         let metaSize = clamp(bounds.height * 0.0155, min: 12.0, max: 17.5)
-        let rawSize = clamp(bounds.height * 0.0125, min: 10.5, max: 14.0)
+        let rawSize = clamp(bounds.height * 0.0145, min: 12.0, max: 16.0)
 
         let rawTitle = cleanDisplayText(payload.theme?.topic_title_zh, fallback: "每日脉搏", maxChars: 48)
         let rawPoem = cleanDisplayText(payload.theme?.summary_zh, fallback: "", maxChars: 120)
@@ -737,7 +738,10 @@ public final class DailyPulseSaverView: ScreenSaverView {
             ? formattedDate
             : "\(formattedDate)  ·  \(rawTitle)"
         let sourceName = cleanDisplayText(payload.theme?.source_name, fallback: "", maxChars: 32)
-        let rawHeadline = sourceName.isEmpty ? "" : "来源 · \(sourceName)"
+        let eventLine = cleanDisplayText(payload.theme?.event_zh ?? payload.theme?.headline_raw, fallback: "", maxChars: 48)
+        let rawHeadline = !eventLine.isEmpty
+            ? "今日 · \(eventLine)"
+            : (sourceName.isEmpty ? "" : "来源 · \(sourceName)")
 
         let wrapStyle = NSMutableParagraphStyle()
         wrapStyle.alignment = .center
@@ -770,7 +774,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
             string: rawHeadline,
             attributes: [
                 .font: cleanSansFont(size: rawSize, weight: .light),
-                .foregroundColor: NSColor.white.withAlphaComponent(0.52),
+                .foregroundColor: NSColor.white.withAlphaComponent(0.64),
                 .kern: 0.8,
                 .paragraphStyle: lineStyle,
             ]

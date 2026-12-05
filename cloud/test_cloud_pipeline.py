@@ -349,7 +349,9 @@ class CloudPipelineTests(unittest.TestCase):
             variation_seed="2026-12-08:quantum_vault",
         )
         _, _, c0, c1 = AD._subject_bbox(sc_left_m1["lit"])
-        self.assertLess((c0 + c1) / 2.0, 39.5)
+        # Wide subjects (>= 36 cols) stay centred so thirds never look like an accidental offset
+        self.assertGreaterEqual(c1 - c0, 36)
+        self.assertLessEqual(abs((c0 + c1) / 2.0 - 39.5), 1.0)
 
     def test_poetic_copy_guard_and_llm_art_direction_passthrough(self):
         self.assertTrue(gdt._poetic_copy_ok("一灯盛星河", "长夜一盏铜灯，苔影里盛着整条星河"))
