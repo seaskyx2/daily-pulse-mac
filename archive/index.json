@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T09:11:46.932287+00:00",
+  "updated_at": "2026-12-05T11:17:47.732966+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
   "total_days": 2,
   "months": [
@@ -9,16 +9,16 @@
     {
       "date": "2026-12-05",
       "render_mode": "mosaic_80x45",
-      "scene_id": "neural_lattice",
-      "totem_id": "neural_spark",
-      "topic_title_zh": "苔下古钥",
-      "topic_title_en": "The Key Beneath the Moss",
-      "kicker": "2026.12.05  ·  AI REDISCOVERS OLD CIPHER",
-      "summary_zh": "重走长夜幽径，苔下古钥微明",
-      "event_zh": "人工智能被指重新发现国安局2015年已知的密码攻击",
-      "headline_raw": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
-      "source_name": "Hacker News",
-      "source_url": "https://an.dywa.ng/ecc.html",
+      "scene_id": "aurora_magnetosphere",
+      "totem_id": "earth_pulse",
+      "topic_title_zh": "长夜微火",
+      "topic_title_en": "Copper Moss Through Stone",
+      "kicker": "2026.12.05  ·  STONE IN SECONDS",
+      "summary_zh": "一寸微光穿石，铜苔在长夜里缓缓生根",
+      "event_zh": "研究者用大型微波设备让水泥在数秒内凝固，并有望减少碳排放。",
+      "headline_raw": "Making cement in seconds just needs a really big microwave",
+      "source_name": "Ars Technica",
+      "source_url": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
       "clock_style": "mosaic_80x45",
       "palette": {
         "bg_hex": "#12110D",
@@ -31,27 +31,27 @@
         "composition": "left_third",
         "density": "sparse",
         "mirror": false,
-        "material_note": "宣纸纤维上的一点铜锈"
+        "material_note": "宣纸纤维与铜锈"
       },
       "totem_rows": [
+        "...........",
+        ".....@.....",
         ".....#.....",
-        ".....#.....",
-        "..#..#..#..",
-        "...#.#.#...",
-        "....###....",
-        "#####@#####",
-        "....###....",
-        "...#.#.#...",
-        "..#..#..#..",
-        ".....#.....",
-        ".....#....."
+        "....#.#....",
+        "....#.#....",
+        "###.#.#.###",
+        "...#...#...",
+        ".......#...",
+        "...........",
+        "...........",
+        "..........."
       ],
       "archive_tag": "archive-2026-12",
       "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png",
       "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png",
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-theme.json",
-      "wallpaper_sha256": "d2bf2652687f267e879b981260f013c75970de50ca13b08a1569705643526940",
-      "theme_sha256": "1ab03e44c00fdeb325c90b89608b152d26b92bbd9ffe58d4cdf1ba7ab4406bcf"
+      "wallpaper_sha256": "5d81066978bfb50639b7356518bf90e6bc762ac0b95d1c576488634f897c40b4",
+      "theme_sha256": "c14d44ffd9aecbfc43bfadcddfd09a87e7d354e556a2d8810713c32b6ec85679"
     },
     {
       "date": "2026-12-04",
