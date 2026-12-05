@@ -412,7 +412,7 @@ def _call_llm_json(
                     NVIDIA_API_URL,
                     headers={"Authorization": f"Bearer {nvidia_key}", "Content-Type": "application/json"},
                     json=payload,
-                    timeout=45,
+                    timeout=90,
                 )
                 if not r.ok:
                     print(f"[warn] NVIDIA NIM ({model_id}) returned HTTP {r.status_code}", file=sys.stderr)
