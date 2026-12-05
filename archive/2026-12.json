@@ -1,6 +1,6 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-05T04:25:22.616041+00:00",
+  "updated_at": "2026-12-05T09:11:46.932287+00:00",
   "total_days": 2,
   "entries": [
     {
@@ -8,26 +8,27 @@
       "render_mode": "mosaic_80x45",
       "scene_id": "neural_lattice",
       "totem_id": "neural_spark",
-      "topic_title_zh": "星脉初醒 · 智核",
-      "topic_title_en": "Neural Reasoning Lattice",
-      "kicker": "2026.12.05  ·  NEURAL REASONING LATTICE",
-      "summary_zh": "深蓝星脉缓缓相连，远处亮起一点琥珀微光",
+      "topic_title_zh": "苔下古钥",
+      "topic_title_en": "The Key Beneath the Moss",
+      "kicker": "2026.12.05  ·  AI REDISCOVERS OLD CIPHER",
+      "summary_zh": "重走长夜幽径，苔下古钥微明",
+      "event_zh": "人工智能被指重新发现国安局2015年已知的密码攻击",
       "headline_raw": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
       "source_name": "Hacker News",
       "source_url": "https://an.dywa.ng/ecc.html",
       "clock_style": "mosaic_80x45",
       "palette": {
-        "bg_hex": "#120D17",
-        "fg_hex": "#F4EFF8",
-        "accent_hex": "#C79BF0"
+        "bg_hex": "#12110D",
+        "fg_hex": "#F4EFE3",
+        "accent_hex": "#D9B36A"
       },
       "art_direction": {
-        "palette_family": "plum_twilight",
+        "palette_family": "bronze_patina",
         "light": "clear",
         "composition": "left_third",
         "density": "sparse",
-        "mirror": true,
-        "material_note": "宣纸纤维"
+        "mirror": false,
+        "material_note": "宣纸纤维上的一点铜锈"
       },
       "totem_rows": [
         ".....#.....",
@@ -46,8 +47,8 @@
       "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png",
       "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png",
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-theme.json",
-      "wallpaper_sha256": "c30a539cd5a75dce9b93c241205fbd6cfa3c63b3d4ced7b59ab2153f3d1d99b8",
-      "theme_sha256": "d33a5baf8f69d3582824f96b9d998442b809a29f43c18569248c7196cc2cf84a"
+      "wallpaper_sha256": "d2bf2652687f267e879b981260f013c75970de50ca13b08a1569705643526940",
+      "theme_sha256": "1ab03e44c00fdeb325c90b89608b152d26b92bbd9ffe58d4cdf1ba7ab4406bcf"
     },
     {
       "date": "2026-12-04",
