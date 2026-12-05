@@ -62,7 +62,7 @@
 
 | 日期 | 主题作品 | 今日热点出处 | 4K 壁纸 / 屏保预览 |
 | :--- | :--- | :--- | :--- |
-| `2026-12-05` | **铜铸暮晖** | [How I almost found the eMudhra d=4 Private Key](https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html) (Hacker News) | [4K 壁纸](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png) · [屏保预览](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png) |
+| `2026-12-05` | **星脉初醒 · 智核** | [Did AI rediscover a cryptographic attack NSA had known since 2015?](https://an.dywa.ng/ecc.html) (Hacker News) | [4K 壁纸](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png) · [屏保预览](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png) |
 | `2026-12-04` | **密文迎向量子黎明** | [Cloudflare will be fully post-quantum in 2027](https://blog.cloudflare.com/project-quantum-leap/) (Cloudflare) | [4K 壁纸](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-wallpaper.png) · [屏保预览](https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-04-preview.png) |
 
 > 在线日历展览馆：`https://seaskyx2.github.io/daily-pulse-mac/`
