@@ -159,9 +159,70 @@ public final class DailyPulseSaverView: ScreenSaverView {
     private var activeTimeChars: [Character] = []
     private var minuteTransitionStart: Double = -10.0
 
-    // Pre-sanitized caption strings cached on payload reload (zero per-frame scalar allocation)
+    private enum ComposedPrimitive {
+        case skyGradient(style: String, horizonRow: Int)
+        case radialField(cx: Double, cy: Double, radius: Double)
+        case starfield(density: String, maxRow: Int)
+        case celestialBody(kind: String, cx: Double, cy: Double, radius: Double)
+        case auroraCurtain(baseRow: Int, height: Int, waves: Int, speed: Double)
+        case cloudBands(count: Int, minRow: Int, maxRow: Int, speed: Double)
+        case planetaryLimb(cx: Double, apexRow: Int, curvature: Double, sunOffset: Double)
+        case mountainRange(style: String, peaks: Int, mainCol: Int, peakRow: Int, baseRow: Int, snowLine: Double)
+        case citySkyline(colStart: Int, colEnd: Int, baseRow: Int, maxHeight: Int, density: Double)
+        case monolithStructure(kind: String, col: Int, topRow: Int, baseRow: Int, beacon: Bool)
+        case bridgeSpan(row: Int, colStart: Int, colEnd: Int, towers: Int, train: Bool)
+        case perspectiveGrid(horizonRow: Int, pulseSpeed: Double)
+        case waterPlane(horizonRow: Int, style: String, waveSpeed: Double)
+        case orbitArc(colStart: Int, colEnd: Int, baseRow: Int, archHeight: Int, actor: String)
+        case concentricRings(cx: Double, cy: Double, rings: Int, outerRadius: Double, spinSpeed: Double, coreGlow: Bool)
+        case networkGraph(layers: Int, span: Int, centerRow: Int, pulseSpeed: Double)
+        case dataStreams(mode: String, centerRow: Int, lanes: Int, speed: Double)
+        case driftingVessel(kind: String, row: Int, direction: Int, searchlight: Bool)
+        case weatherParticles(kind: String, intensity: String, wind: Double)
+        case flockingBirds(row: Int, count: Int, direction: Int)
+
+        var zBand: Int {
+            switch self {
+            case .skyGradient, .radialField: return 0
+            case .starfield, .celestialBody, .auroraCurtain, .cloudBands, .planetaryLimb: return 1
+            case .mountainRange, .citySkyline, .monolithStructure, .bridgeSpan, .perspectiveGrid: return 2
+            case .waterPlane: return 3
+            case .orbitArc, .concentricRings, .networkGraph, .dataStreams, .driftingVessel: return 4
+            case .weatherParticles, .flockingBirds: return 5
+            }
+        }
+
+        var typeKey: String {
+            switch self {
+            case .skyGradient: return "sky_gradient"
+            case .radialField: return "radial_field"
+            case .starfield: return "starfield"
+            case .celestialBody: return "celestial_body"
+            case .auroraCurtain: return "aurora_curtain"
+            case .cloudBands: return "cloud_bands"
+            case .planetaryLimb: return "planetary_limb"
+            case .mountainRange: return "mountain_range"
+            case .citySkyline: return "city_skyline"
+            case .monolithStructure: return "monolith_structure"
+            case .bridgeSpan: return "bridge_span"
+            case .perspectiveGrid: return "perspective_grid"
+            case .waterPlane: return "water_plane"
+            case .orbitArc: return "orbit_arc"
+            case .concentricRings: return "concentric_rings"
+            case .networkGraph: return "network_graph"
+            case .dataStreams: return "data_streams"
+            case .driftingVessel: return "drifting_vessel"
+            case .weatherParticles: return "weather_particles"
+            case .flockingBirds: return "flocking_birds"
+            }
+        }
+    }
+
+    // Pre-sanitized caption strings & validated composed stage cached on payload reload
     private var cachedPoemLine: String = ""
     private var cachedMetaLine: String = ""
+    private var cachedComposedLayers: [ComposedPrimitive] = []
+    private var cachedComposedSeed: Int = 5381
 
     // Two-generation active-matrix rounded-pixel sprite caches (eliminates full-flush frame spikes)
     private var spriteTilePx: Int = 0
@@ -232,6 +293,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
         if next.signature != payload.signature || force {
             payload = next
             rebuildCachedCaptionLines()
+            rebuildCachedComposedStage()
             let desiredInterval = payload.prefs.enableShimmer ? (1.0 / 30.0) : 1.0
             if abs(self.animationTimeInterval - desiredInterval) > 0.01 {
                 self.animationTimeInterval = desiredInterval
@@ -415,7 +477,8 @@ public final class DailyPulseSaverView: ScreenSaverView {
         ad: ResolvedArtDirection,
         dateSeed: Int,
         t: Double,
-        showClock: Bool
+        showClock: Bool,
+        tintCapOverride: Double? = nil
     ) {
         let origBg = canvas.boardBg
         let family = Self.paletteFamilies[ad.paletteFamily] ?? Self.paletteFamilies["gallery_original"]!
@@ -446,7 +509,8 @@ public final class DailyPulseSaverView: ScreenSaverView {
 
         // 3. Luminance-preserving house palette retint + atmospheric light field
         if family.strength > 0 {
-            let strength = min(0.88, family.strength * (Self.tintCap[sceneId] ?? 1.0))
+            let cap = tintCapOverride ?? (Self.tintCap[sceneId] ?? 1.0)
+            let strength = min(0.88, family.strength * cap)
             let isMist = (ad.light == "mist")
             for r in 0..<Self.rows {
                 for c in 0..<Self.cols {
@@ -1500,7 +1564,1135 @@ public final class DailyPulseSaverView: ScreenSaverView {
         return cv
     }
 
+    // MARK: - Composable 20-Primitive Kinetic Stage Engine (v1.1+ Zero-Preset-Template DSL)
+
+    private func clampI(_ val: Int?, _ def: Int, _ lo: Int, _ hi: Int) -> Int {
+        guard let v = val else { return def }
+        return max(lo, min(hi, v))
+    }
+
+    private func clampD(_ val: Double?, _ def: Double, _ lo: Double, _ hi: Double) -> Double {
+        guard let v = val, v.isFinite else { return def }
+        return max(lo, min(hi, v))
+    }
+
+    private func clampEnum(_ val: String?, _ allowed: [String], _ def: String) -> String {
+        guard let v = val, allowed.contains(v) else { return def }
+        return v
+    }
+
+    private func djb2Seed(_ text: String) -> Int {
+        var h = 5381
+        for sc in text.unicodeScalars {
+            h = (((h << 5) &+ h) &+ Int(sc.value)) & 0x7FFFFFFF
+        }
+        return h
+    }
+
+    private func sanitizeLayer(_ raw: DailySceneLayer) -> ComposedPrimitive? {
+        switch raw.type {
+        case "sky_gradient":
+            return .skyGradient(
+                style: clampEnum(raw.style, ["night", "dawn", "dusk", "abyss", "zenith"], "night"),
+                horizonRow: clampI(raw.horizon_row, 31, 20, 38)
+            )
+        case "radial_field":
+            return .radialField(
+                cx: clampD(raw.cx, 39.5, 18.0, 62.0),
+                cy: clampD(raw.cy, 24.0, 15.0, 32.0),
+                radius: clampD(raw.radius, 34.0, 18.0, 46.0)
+            )
+        case "starfield":
+            return .starfield(
+                density: clampEnum(raw.density, ["sparse", "balanced", "rich"], "balanced"),
+                maxRow: clampI(raw.max_row, 26, 14, 42)
+            )
+        case "celestial_body":
+            let kind = clampEnum(raw.kind, ["sun", "crescent_moon", "full_moon", "eclipse", "ringed_planet"], "crescent_moon")
+            let rad = clampD(raw.radius, kind == "ringed_planet" ? 4.6 : 4.2, 2.6, 6.8)
+            var cx = clampD(raw.cx, 58.0, 12.0, 68.0)
+            var cy = clampD(raw.cy, 15.0, 7.5, 25.0)
+            let reach = rad * (kind == "ringed_planet" ? 2.25 : 1.25)
+            if cy - rad < 11.8 && cx >= (23.0 - reach) && cx <= (56.0 + reach) {
+                let leftMax = 23.0 - reach - 0.5
+                let rightMin = 56.0 + reach + 0.5
+                if cy < 15.5 && leftMax >= 12.0 && cx < 39.5 {
+                    cx = min(cx, leftMax)
+                } else if cy < 15.5 && rightMin <= 68.0 && cx >= 39.5 {
+                    cx = max(cx, rightMin)
+                } else {
+                    cy = max(cy, 12.2 + rad)
+                }
+            }
+            return .celestialBody(kind: kind, cx: cx, cy: cy, radius: rad)
+        case "aurora_curtain":
+            return .auroraCurtain(
+                baseRow: clampI(raw.base_row, 21, 16, 26),
+                height: clampI(raw.height, 9, 5, 13),
+                waves: clampI(raw.waves, 2, 1, 3),
+                speed: clampD(raw.speed, 1.0, 0.4, 1.8)
+            )
+        case "cloud_bands":
+            let minR = clampI(raw.min_row, 14, 12, 24)
+            let maxR = clampI(raw.max_row, 25, minR + 3, 33)
+            return .cloudBands(
+                count: clampI(raw.count, 3, 2, 4),
+                minRow: minR,
+                maxRow: maxR,
+                speed: clampD(raw.speed, 1.1, 0.5, 2.0)
+            )
+        case "planetary_limb":
+            return .planetaryLimb(
+                cx: clampD(raw.cx, 39.5, 20.0, 60.0),
+                apexRow: clampI(raw.apex_row, 24, 21, 32),
+                curvature: clampD(raw.curvature, 39.5, 30.0, 52.0),
+                sunOffset: clampD(raw.sun_offset, 0.0, -18.0, 18.0)
+            )
+        case "mountain_range":
+            let style = clampEnum(raw.style, ["fuji", "alpine", "jagged_ice", "rolling"], "alpine")
+            let mc = clampI(raw.main_col, 30, 16, 64)
+            var pr = clampI(raw.peak_row, 14, 11, 25)
+            if mc >= 24 && mc <= 55 && pr < 12 { pr = 12 }
+            let br = clampI(raw.base_row, 33, max(pr + 6, 25), 40)
+            return .mountainRange(
+                style: style,
+                peaks: clampI(raw.peaks, style == "fuji" ? 1 : 3, 1, 4),
+                mainCol: mc,
+                peakRow: pr,
+                baseRow: br,
+                snowLine: clampD(raw.snow_line, 0.28, 0.0, 0.45)
+            )
+        case "city_skyline":
+            let c0 = clampI(raw.col_start, 8, 2, 30)
+            let c1 = clampI(raw.col_end, 72, max(c0 + 20, 48), 78)
+            return .citySkyline(
+                colStart: c0,
+                colEnd: c1,
+                baseRow: clampI(raw.base_row, 33, 26, 39),
+                maxHeight: clampI(raw.max_height, 10, 5, 14),
+                density: clampD(raw.density_num, 0.48, 0.2, 0.75)
+            )
+        case "monolith_structure":
+            let kind = clampEnum(raw.kind, ["lighthouse", "obelisk", "launch_tower", "torii_gate"], "lighthouse")
+            let tr = clampI(raw.top_row, 15, 13, 23)
+            let br = clampI(raw.base_row, 34, max(tr + 8, 27), 39)
+            return .monolithStructure(
+                kind: kind,
+                col: clampI(raw.col, 24, 14, 66),
+                topRow: tr,
+                baseRow: br,
+                beacon: raw.beacon ?? (kind == "lighthouse" || kind == "launch_tower")
+            )
+        case "bridge_span":
+            let c0 = clampI(raw.col_start, 6, 0, 22)
+            let c1 = clampI(raw.col_end, 74, max(c0 + 28, 56), 79)
+            return .bridgeSpan(
+                row: clampI(raw.row, 29, 22, 36),
+                colStart: c0,
+                colEnd: c1,
+                towers: clampI(raw.towers, 2, 1, 2),
+                train: raw.train ?? true
+            )
+        case "perspective_grid":
+            return .perspectiveGrid(
+                horizonRow: clampI(raw.horizon_row, 30, 25, 36),
+                pulseSpeed: clampD(raw.pulse_speed, 1.0, 0.4, 2.0)
+            )
+        case "water_plane":
+            return .waterPlane(
+                horizonRow: clampI(raw.horizon_row, 31, 24, 37),
+                style: clampEnum(raw.style, ["still_lake", "ocean_waves", "ice_floes"], "ocean_waves"),
+                waveSpeed: clampD(raw.wave_speed, 1.0, 0.4, 1.8)
+            )
+        case "orbit_arc":
+            let c0 = clampI(raw.col_start, 14, 6, 32)
+            let c1 = clampI(raw.col_end, 66, max(c0 + 22, 48), 74)
+            let br = clampI(raw.base_row, 25, 19, 36)
+            return .orbitArc(
+                colStart: c0,
+                colEnd: c1,
+                baseRow: br,
+                archHeight: clampI(raw.arch_height, 9, 4, max(4, min(14, br - 12))),
+                actor: clampEnum(raw.actor, ["probe", "comet", "landing_booster"], "probe")
+            )
+        case "concentric_rings":
+            let cy = clampD(raw.cy, 25.0, 20.0, 29.0)
+            let maxR = max(7.0, min(12.4, cy - 11.8))
+            return .concentricRings(
+                cx: clampD(raw.cx, 39.5, 22.0, 58.0),
+                cy: cy,
+                rings: clampI(raw.rings, 3, 2, 3),
+                outerRadius: clampD(raw.outer_radius, 10.5, 6.5, maxR),
+                spinSpeed: clampD(raw.spin_speed, 0.55, 0.2, 1.4),
+                coreGlow: raw.core_glow ?? true
+            )
+        case "network_graph":
+            return .networkGraph(
+                layers: clampI(raw.layers, 4, 3, 5),
+                span: clampI(raw.span, 50, 32, 60),
+                centerRow: clampI(raw.center_row, 25, 22, 28),
+                pulseSpeed: clampD(raw.pulse_speed, 1.15, 0.5, 2.0)
+            )
+        case "data_streams":
+            return .dataStreams(
+                mode: clampEnum(raw.mode, ["prism_dispersion", "inward_beams", "horizontal_lanes", "vertical_matrix"], "prism_dispersion"),
+                centerRow: clampI(raw.center_row, 24, 20, 29),
+                lanes: clampI(raw.lanes, 5, 3, 7),
+                speed: clampD(raw.speed, 6.8, 3.5, 10.0)
+            )
+        case "drifting_vessel":
+            let d = (raw.direction ?? 1) < 0 ? -1 : 1
+            return .driftingVessel(
+                kind: clampEnum(raw.kind, ["sailboat", "icebreaker", "cargo"], "sailboat"),
+                row: clampI(raw.row, 34, 26, 39),
+                direction: d,
+                searchlight: raw.searchlight ?? false
+            )
+        case "weather_particles":
+            return .weatherParticles(
+                kind: clampEnum(raw.kind, ["rain", "snow", "rising_embers", "fireflies", "shooting_stars"], "shooting_stars"),
+                intensity: clampEnum(raw.intensity, ["light", "medium", "rich"], "medium"),
+                wind: clampD(raw.wind, 0.2, -0.8, 0.8)
+            )
+        case "flocking_birds":
+            let d = (raw.direction ?? 1) < 0 ? -1 : 1
+            return .flockingBirds(
+                row: clampI(raw.row, 16, 13, 23),
+                count: clampI(raw.count, 3, 2, 4),
+                direction: d
+            )
+        default:
+            return nil
+        }
+    }
+
+    private func rebuildCachedComposedStage() {
+        cachedComposedLayers = []
+        guard let theme = payload.theme, let spec = theme.scene_spec, !spec.layers.isEmpty else { return }
+
+        let sid = theme.scene_id ?? "composed_stage"
+        cachedComposedSeed = djb2Seed("\(theme.date):\(sid)")
+        let ad = resolveArtDirection(for: theme)
+
+        var cleaned: [ComposedPrimitive] = []
+        var seen: Set<String> = []
+        var hasBackdrop = false
+        var nonBackdropCount = 0
+
+        for item in spec.layers.prefix(12) {
+            guard let prim = sanitizeLayer(item) else { continue }
+            let tk = prim.typeKey
+            if seen.contains(tk) { continue }
+            let isBg = (prim.zBand == 0)
+            if isBg {
+                if hasBackdrop { continue }
+            } else {
+                if nonBackdropCount >= 6 { continue }
+            }
+            if tk == "perspective_grid" && seen.contains("water_plane") { continue }
+            if tk == "water_plane" && seen.contains("perspective_grid") { continue }
+            if tk == "planetary_limb" && (seen.contains("water_plane") || seen.contains("mountain_range") || seen.contains("drifting_vessel")) { continue }
+            if (tk == "water_plane" || tk == "mountain_range" || tk == "drifting_vessel") && seen.contains("planetary_limb") { continue }
+
+            if isBg { hasBackdrop = true } else { nonBackdropCount += 1 }
+            seen.insert(tk)
+            cleaned.append(prim)
+        }
+
+        if seen.contains("drifting_vessel") && !seen.contains("water_plane") {
+            cleaned.removeAll { $0.typeKey == "drifting_vessel" }
+            seen.remove("drifting_vessel")
+        }
+
+        // Forward-compatibility guard: if future cloud specs contain only unknown primitives,
+        // leave cachedComposedLayers empty so buildLivingScene falls back to mosaic_board!
+        guard cleaned.contains(where: { $0.zBand >= 1 }) else { return }
+
+        if !hasBackdrop {
+            let abstractOnly = (!seen.isDisjoint(with: ["concentric_rings", "network_graph", "data_streams"]))
+                && seen.isDisjoint(with: ["water_plane", "mountain_range", "city_skyline", "aurora_curtain", "planetary_limb"])
+            if abstractOnly {
+                cleaned.insert(.radialField(cx: 39.5, cy: 24.0, radius: 36.0), at: 0)
+            } else {
+                let st = ad.light == "dawn" ? "dawn" : (ad.light == "dusk" ? "dusk" : "night")
+                cleaned.insert(.skyGradient(style: st, horizonRow: 31), at: 0)
+            }
+        }
+
+        // Spatial World Coherence (matches cloud/scene_composer.py)
+        let landscapeSet: Set<String> = ["water_plane", "mountain_range", "city_skyline", "bridge_span", "drifting_vessel", "monolith_structure"]
+        let instrumentSet: Set<String> = ["concentric_rings", "network_graph", "data_streams"]
+        if !seen.isDisjoint(with: landscapeSet) && !seen.isDisjoint(with: instrumentSet) {
+            let firstLand = cleaned.firstIndex(where: { landscapeSet.contains($0.typeKey) }) ?? 999
+            let firstInst = cleaned.firstIndex(where: { instrumentSet.contains($0.typeKey) }) ?? 999
+            let dropGroup = firstLand <= firstInst ? instrumentSet : landscapeSet
+            cleaned.removeAll { dropGroup.contains($0.typeKey) }
+            seen.subtract(dropGroup)
+        }
+
+        let focal = seen.subtracting(["sky_gradient", "radial_field", "starfield", "weather_particles", "cloud_bands", "flocking_birds"])
+        if focal.isEmpty {
+            cleaned.append(.celestialBody(kind: "crescent_moon", cx: 58.5, cy: 14.0, radius: 3.8))
+            cleaned.append(.mountainRange(style: "alpine", peaks: 3, mainCol: 30, peakRow: 15, baseRow: 31, snowLine: 0.28))
+            cleaned.append(.waterPlane(horizonRow: 31, style: "ocean_waves", waveSpeed: 1.0))
+        }
+
+        var sharedHorizon: Int? = nil
+        for p in cleaned {
+            if case .waterPlane(let hz, _, _) = p { sharedHorizon = hz; break }
+            if case .perspectiveGrid(let hz, _) = p { sharedHorizon = hz }
+        }
+
+        if let hz = sharedHorizon {
+            cleaned = cleaned.map { p in
+                switch p {
+                case .skyGradient(let st, _):
+                    return .skyGradient(style: st, horizonRow: hz)
+                case .mountainRange(let st, let pk, let mc, let pr, _, let sl):
+                    return .mountainRange(style: st, peaks: pk, mainCol: mc, peakRow: min(pr, hz - 7), baseRow: hz, snowLine: sl)
+                case .citySkyline(let c0, let c1, _, let mh, let dn):
+                    return .citySkyline(colStart: c0, colEnd: c1, baseRow: hz, maxHeight: mh, density: dn)
+                case .monolithStructure(let kd, let c, let tr, _, let bc):
+                    return .monolithStructure(kind: kd, col: c, topRow: min(tr, hz - 9), baseRow: hz, beacon: bc)
+                case .bridgeSpan(let r, let c0, let c1, let tw, let trn):
+                    return .bridgeSpan(row: max(20, min(r, hz - 3)), colStart: c0, colEnd: c1, towers: tw, train: trn)
+                case .driftingVessel(let kd, let r, let dir, let sl):
+                    return .driftingVessel(kind: kd, row: min(Self.rows - 4, max(hz + 2, r)), direction: dir, searchlight: sl)
+                case .starfield(let dn, let mr):
+                    return .starfield(density: dn, maxRow: min(mr, hz - 1))
+                default:
+                    return p
+                }
+            }
+        }
+
+        // Spatial de-confliction: monolith vs mountain / bridge
+        var mtnMainCol: Int? = nil
+        for p in cleaned {
+            if case .mountainRange(_, _, let mc, _, _, _) = p { mtnMainCol = mc; break }
+        }
+        var monoCol: Int? = nil
+        if let mCol = mtnMainCol {
+            cleaned = cleaned.map { p in
+                if case .monolithStructure(let kd, let c, let tr, let br, let bc) = p {
+                    let fixedC = abs(c - mCol) < 18 ? (mCol < 40 ? 58 : 22) : c
+                    monoCol = fixedC
+                    return .monolithStructure(kind: kd, col: fixedC, topRow: tr, baseRow: br, beacon: bc)
+                }
+                return p
+            }
+        } else {
+            for p in cleaned {
+                if case .monolithStructure(_, let c, _, _, _) = p { monoCol = c; break }
+            }
+        }
+        if let mc = monoCol {
+            cleaned = cleaned.map { p in
+                if case .bridgeSpan(let r, let c0, let c1, let tw, let trn) = p, mc >= c0 - 3 && mc <= c1 + 3 {
+                    if mc < 40 {
+                        return .bridgeSpan(row: r, colStart: min(42, max(c0, mc + 5)), colEnd: c1, towers: tw, train: trn)
+                    } else {
+                        return .bridgeSpan(row: r, colStart: c0, colEnd: max(38, min(c1, mc - 5)), towers: tw, train: trn)
+                    }
+                }
+                return p
+            }
+        }
+
+        cleaned.sort { $0.zBand < $1.zBand }
+
+        // One-time density guard at t=0 matching cloud/scene_composer.py
+        var probe = PixelCanvas(bg: RGB(8, 12, 20))
+        for p in cleaned { drawComposedPrimitive(p, in: &probe, seed: cachedComposedSeed, t: 0.0) }
+        var litCount = probe.lit.reduce(0) { $0 + $1.filter { $0 >= 0.26 }.count }
+        while litCount > Int(Double(Self.cols * Self.rows) * 0.46) && cleaned.count > 3 {
+            var dropIdx = cleaned.lastIndex(where: { $0.zBand >= 4 || $0.typeKey == "cloud_bands" })
+            if dropIdx == nil && litCount > Int(Double(Self.cols * Self.rows) * 0.48) {
+                let band1 = cleaned.indices.filter { cleaned[$0].typeKey == "aurora_curtain" || cleaned[$0].typeKey == "celestial_body" }
+                if band1.count >= 2 { dropIdx = band1.last }
+            }
+            if let idx = dropIdx {
+                cleaned.remove(at: idx)
+                probe = PixelCanvas(bg: RGB(8, 12, 20))
+                for p in cleaned { drawComposedPrimitive(p, in: &probe, seed: cachedComposedSeed, t: 0.0) }
+                litCount = probe.lit.reduce(0) { $0 + $1.filter { $0 >= 0.26 }.count }
+            } else {
+                break
+            }
+        }
+
+        cachedComposedLayers = cleaned
+    }
+
+    private func drawComposedPrimitive(_ prim: ComposedPrimitive, in cv: inout PixelCanvas, seed: Int, t: Double) {
+        switch prim {
+        case .skyGradient(let style, let horizon):
+            let pair: (String, String)
+            switch style {
+            case "dawn": pair = ("#0B1220", "#5C3D4E")
+            case "dusk": pair = ("#0D1021", "#543449")
+            case "abyss": pair = ("#04070D", "#0A1422")
+            case "zenith": pair = ("#081119", "#132836")
+            default: pair = ("#060A13", "#0E1A2F")
+            }
+            let topC = RGB.hex(pair.0), botC = RGB.hex(pair.1)
+            cv.boardBg = topC.mixed(with: RGB(0, 0, 0), t: 0.35)
+            for r in 0..<Self.rows {
+                let u = min(1.0, Double(r) / Double(max(1, horizon)))
+                let rowCol = topC.mixed(with: botC, t: pow(u, 1.35))
+                let lv = r <= horizon ? (0.08 + 0.09 * u) : 0.06
+                for c in 0..<Self.cols { cv.set(r, c, rowCol, lv) }
+            }
+
+        case .radialField(let cx, let cy, let rad):
+            let inner = RGB.hex("#131E2E"), outer = RGB.hex("#080C14")
+            cv.boardBg = RGB.hex("#05080E")
+            for r in 0..<Self.rows {
+                for c in 0..<Self.cols {
+                    let d = min(1.0, hypot((Double(c) - cx) / rad, (Double(r) - cy) / (rad * 0.58)))
+                    cv.set(r, c, inner.mixed(with: outer, t: d), 0.10 * (1.0 - d))
+                }
+            }
+
+        case .starfield(let density, let maxRow):
+            let target = density == "sparse" ? 10 : (density == "rich" ? 32 : 20)
+            var added = 0, step = 0
+            while added < target && step < target * 6 {
+                let h1 = hashUnit(seed &+ step &* 137 &+ 19)
+                let h2 = hashUnit(seed &+ step &* 269 &+ 57)
+                let h3 = hashUnit(seed &+ step &* 401 &+ 91)
+                step += 1
+                let r = 2 + Int(h1 * Double(max(1, maxRow - 2)))
+                let c = 1 + Int(h2 * Double(Self.cols - 2))
+                if r >= 1 && r <= 10 && c >= 24 && c <= 55 { continue }
+                if cv.lit[r][c] > 0.22 { continue }
+                let tw = 0.5 + 0.5 * sin(t * (1.2 + h3 * 2.0) + Double(step) * 1.9)
+                let col = RGB.hex(step % 6 == 0 ? "#FDE68A" : "#E2E8F0")
+                cv.blend(r, c, col, t: 0.35 + 0.55 * tw * h3, lit: 0.38 + 0.55 * tw * h3)
+                added += 1
+            }
+
+        case .celestialBody(let kind, let cx, let cy, let rad):
+            let pulse = 0.5 + 0.5 * sin(t * 1.6)
+            let r0 = max(1, Int(floor(cy - rad - 3.0)))
+            let r1 = min(Self.rows - 1, Int(ceil(cy + rad + 3.0)))
+            let c0 = max(1, Int(floor(cx - rad * 2.2 - 2.0)))
+            let c1 = min(Self.cols - 1, Int(ceil(cx + rad * 2.2 + 2.0)))
+            guard r0 <= r1, c0 <= c1 else { break }
+            for r in r0...r1 {
+                for c in c0...c1 {
+                    let dx = Double(c) - cx, dy = Double(r) - cy
+                    let d = hypot(dx, dy)
+                    switch kind {
+                    case "sun":
+                        if d <= rad {
+                            cv.set(r, c, quantizeMix(["#FFF3C4", "#F7B96D", "#EC7D4E", "#D4523A"], d / max(0.5, rad)), 0.96)
+                        } else if d <= rad + 1.6 && (r + c + Int(floor(t * 2.5))) % 2 == 0 {
+                            cv.blend(r, c, .hex("#E07A56"), t: 0.38 * (0.6 + 0.4 * pulse), lit: 0.45)
+                        }
+                    case "full_moon":
+                        if d <= rad {
+                            let crater = sin(Double(c) * 0.9 + Double(r) * 0.7) > 0.55
+                            cv.set(r, c, .hex(crater ? "#D8D2C5" : "#F5EFE0"), 0.94)
+                        } else if d <= rad + 1.5 {
+                            cv.blend(r, c, .hex("#64748B"), t: 0.26 * pulse, lit: 0.28)
+                        }
+                    case "eclipse":
+                        if d >= rad - 0.85 && d <= rad + 0.65 {
+                            let flare = 0.75 + 0.25 * sin(atan2(dy, dx) * 3.0 - t * 1.8)
+                            cv.set(r, c, RGB.hex("#F59E0B").mixed(with: .hex("#FFF8DC"), t: flare), 0.98)
+                        } else if d < rad - 0.85 {
+                            cv.set(r, c, .hex("#07090E"), 0.14)
+                        }
+                    case "ringed_planet":
+                        let rx = dx * 0.92 + dy * 0.38
+                        let ry = (-dx * 0.38 + dy * 0.92) * 2.6
+                        let ringD = hypot(rx, ry)
+                        let inRing = ringD >= rad * 1.32 && ringD <= rad * 2.05
+                        if d <= rad {
+                            let band = 0.5 + 0.5 * sin(dy * 1.6 - t * 0.8)
+                            cv.set(r, c, RGB.hex("#3B6E8C").mixed(with: .hex("#93D5EE"), t: band * 0.7), 0.86)
+                        }
+                        if inRing && (dy >= 0 || d > rad) {
+                            let glint = 0.7 + 0.3 * sin(rx * 0.5 - t * 2.0)
+                            cv.set(r, c, RGB.hex("#94A3B8").mixed(with: .hex("#FDE68A"), t: glint), 0.88)
+                        }
+                    default: // crescent_moon
+                        let dCut = hypot(dx - rad * 0.48, dy + rad * 0.24)
+                        if d <= rad && dCut > rad * 0.88 {
+                            cv.set(r, c, .hex(d < rad - 0.7 ? "#F5E9CC" : "#CDBE9C"), 0.95)
+                        }
+                    }
+                }
+            }
+
+        case .auroraCurtain(let baseRow, let hBase, let waves, let spd):
+            let ramp = ["#D4FBE8", "#7EE6BD", "#36B992", "#24806F", "#2A5A78", "#33456E"]
+            for c in 2..<(Self.cols - 2) {
+                let cd = Double(c)
+                let hem = Double(baseRow) + 3.6 * sin(cd * 0.09 * Double(waves) - t * 0.85 * spd + 0.6) + 1.6 * sin(cd * 0.25 + t * 1.3 * spd)
+                let substorm = 0.5 + 0.5 * sin(cd * 0.14 - t * 1.5 * spd + 1.1)
+                let strength = 0.48 + 0.52 * substorm
+                let hCol = Int((Double(hBase) * (0.55 + 0.55 * strength)).rounded())
+                let bottom = Int(hem.rounded())
+                let edgeFade = min(1.0, Double(min(c - 2, Self.cols - 3 - c)) / 8.0)
+                let rayShift = sin(cd * 0.9 - t * 2.3 * spd)
+                let clockCeil = (c >= 23 && c <= 56) ? 11 : ((c >= 20 && c <= 59) ? 9 : 2)
+                for k in 0..<max(1, hCol) {
+                    let rr = bottom - k
+                    if rr < clockCeil { break }
+                    let u = Double(k) / Double(max(1, hCol - 1))
+                    if u > 0.42 && rayShift < -0.15 { continue }
+                    if u > 0.74 && sin(cd * 1.7 + t * 3.0 * spd) < 0.1 { continue }
+                    let lv = max(0.22, (0.95 - 0.58 * u) * (0.62 + 0.38 * strength) * (0.52 + 0.48 * edgeFade))
+                    cv.set(rr, c, quantizeMix(ramp, u), lv)
+                }
+            }
+
+        case .cloudBands(let cnt, let minR, let maxR, let spd):
+            for i in 0..<cnt {
+                let u = Double(i) / Double(max(1, cnt - 1))
+                let row = Int((Double(minR) + u * Double(maxR - minR)).rounded())
+                let clen = 14 + (i * 5) % 11
+                let vel = spd * (0.75 + 0.35 * Double(i))
+                let baseX = posMod(hashUnit(seed &+ i &* 71) * 70.0 + t * vel, Double(Self.cols + clen)) - Double(clen)
+                for k in 0..<clen {
+                    let cc = Int((baseX + Double(k)).rounded())
+                    if cc >= 0 && cc < Self.cols {
+                        let arch = sin(Double(k) / Double(max(1, clen - 1)) * .pi)
+                        cv.blend(row, cc, .hex("#7A8299"), t: 0.38 * arch, lit: 0.32 * arch)
+                        if arch > 0.62 {
+                            cv.blend(row - 1, cc, .hex("#A3ADC2"), t: 0.28 * arch, lit: 0.26)
+                        }
+                    }
+                }
+            }
+
+        case .planetaryLimb(let pcx, let apexRow, let pr, let sunOff):
+            let pcy = Double(apexRow) + pr
+            let sunC = pcx + sunOff + 9.5 * sin(t * 0.32)
+            for r in max(14, apexRow - 2)..<Self.rows {
+                for c in 0..<Self.cols {
+                    let d = hypot(Double(c) - pcx, Double(r) - pcy)
+                    if abs(d - pr) <= 1.25 {
+                        let angFade = max(0.0, 1.0 - abs(Double(c) - sunC) / 38.0)
+                        if d < pr {
+                            cv.set(r, c, RGB.hex("#224C7A").mixed(with: .hex("#9EE0FF"), t: angFade), angFade > 0.42 ? 0.90 : 0.56)
+                        } else {
+                            cv.set(r, c, RGB.hex("#14263D").mixed(with: .hex("#3B82C4"), t: angFade), 0.50)
+                        }
+                    } else if d < pr - 1.25 {
+                        let depth = min(1.0, (pr - d) / 14.0)
+                        var body = RGB.hex("#142742").mixed(with: .hex("#080D16"), t: depth)
+                        let band = sin(Double(c) * 0.22 - t * 0.65 + Double(r) * 0.14) * cos(Double(r) * 0.31 - t * 0.22)
+                        var lv = 0.20
+                        if band > 0.68 && depth < 0.78 {
+                            let gt = (band - 0.68) / 0.32
+                            body = body.mixed(with: .hex("#3882A8"), t: 0.48 * gt)
+                            lv = 0.28 + 0.28 * gt
+                        }
+                        cv.set(r, c, body, lv)
+                    }
+                }
+            }
+
+        case .mountainRange(let style, let peaks, let mainCol, let peakRow, let baseRow, let snowRatio):
+            let spanH = max(6, baseRow - peakRow)
+            if style == "fuji" && peaks == 1 {
+                for r in peakRow..<baseRow {
+                    let dy = Double(r - peakRow)
+                    let halfW = 1.6 + 0.78 * dy + 0.012 * dy * dy
+                    let c0 = max(0, Int(floor(Double(mainCol) - halfW)))
+                    let c1 = min(Self.cols - 1, Int(ceil(Double(mainCol) + halfW)))
+                    if c0 <= c1 {
+                        for c in c0...c1 {
+                            let rel = (Double(c - mainCol)) / max(1.0, halfW)
+                            let snowD = Double(spanH) * snowRatio + 1.2 * sin(Double(c) * 0.9)
+                            if dy <= snowD && snowRatio > 0.05 {
+                                cv.set(r, c, .hex(rel > 0.15 ? "#FFF6E8" : "#CBD5E1"), 0.90)
+                            } else {
+                                cv.set(r, c, .hex(rel > 0 ? "#263452" : "#182238"), 0.48)
+                            }
+                        }
+                    }
+                }
+            } else {
+                for c in 0..<Self.cols {
+                    var elev = 0.0
+                    for p in 0..<peaks {
+                        let jitter = Int(hashUnit(seed &+ p &* 31) * 9.0 - 4.0)
+                        let rawPc = mainCol + (p - peaks / 2) * 19 + jitter
+                        let pc = ((rawPc % Self.cols) + Self.cols) % Self.cols
+                        let ph = Double(spanH) * (p == 0 ? 1.0 : (0.62 + 0.28 * hashUnit(seed &+ p &* 59)))
+                        let dist = Double(abs(c - pc))
+                        let slope = style == "jagged_ice" ? 0.55 : (style == "rolling" ? 0.36 : 0.44)
+                        let hHere = max(0.0, ph - dist * slope * (1.0 + 0.18 * sin(Double(c) * 0.7 + Double(p))))
+                        elev = max(elev, hHere)
+                    }
+                    if style == "rolling" {
+                        elev = max(elev, Double(spanH) * (0.32 + 0.16 * sin(Double(c) * 0.09 + 0.8)))
+                    }
+                    let topR = Int((Double(baseRow) - elev).rounded())
+                    if max(11, topR) < baseRow {
+                        for r in max(11, topR)..<baseRow {
+                            let dy = Double(r - topR)
+                            let snowLim = elev * snowRatio + 0.8 * sin(Double(c) * 1.1)
+                            if dy <= snowLim && elev >= Double(spanH) * 0.45 && snowRatio > 0.05 {
+                                cv.set(r, c, .hex(style == "jagged_ice" ? "#E2F1F8" : "#F1F5F9"), 0.88)
+                            } else if r == topR {
+                                cv.set(r, c, .hex("#4B6478"), 0.54)
+                            } else {
+                                let shade = RGB.hex("#1E2D3D").mixed(with: .hex("#101924"), t: min(1.0, dy / Double(max(4, spanH))))
+                                cv.set(r, c, shade, 0.36)
+                            }
+                        }
+                    }
+                }
+            }
+
+        case .citySkyline(let c0, let c1, let baseR, let maxH, let winD):
+            var c = c0, bIdx = 0
+            while c < c1 {
+                let bw = 3 + Int(hashUnit(seed &+ bIdx &* 43) * 3.5)
+                let actualBw = min(c1, c + bw) - c
+                if actualBw < 2 { break }
+                let bh = 3 + Int(hashUnit(seed &+ bIdx &* 89 &+ 7) * Double(maxH))
+                let topR = max(13, baseR - bh)
+                for rr in topR..<baseR {
+                    for cc in c..<(c + actualBw) {
+                        let isEdge = (cc == c || rr == topR)
+                        cv.set(rr, cc, .hex(isEdge ? "#243044" : "#141C2B"), isEdge ? 0.38 : 0.26)
+                        if rr > topR && cc > c && cc < c + actualBw - 1 && (rr - topR) % 2 == 1 {
+                            let wh = hashUnit(seed &+ rr &* 97 &+ cc &* 31)
+                            if wh < winD {
+                                let flick = 0.5 + 0.5 * sin(t * (0.6 + wh * 1.8) + Double(rr + cc))
+                                if flick > 0.25 {
+                                    cv.set(rr, cc, .hex(wh < winD * 0.6 ? "#FDE68A" : "#7DD3FC"), 0.65 + 0.30 * flick)
+                                }
+                            }
+                        }
+                    }
+                }
+                if bh >= maxH - 2 && bIdx % 2 == 0 {
+                    let blink = 0.5 + 0.5 * sin(t * 3.4 + Double(bIdx))
+                    cv.set(topR - 1, c + actualBw / 2, .hex("#FB7185"), 0.55 + 0.42 * blink)
+                }
+                c += bw + 1
+                bIdx += 1
+            }
+
+        case .monolithStructure(let kind, let col, let topR, let baseR, let beacon):
+            switch kind {
+            case "obelisk":
+                for r in topR..<baseR {
+                    let hw = r < topR + 3 ? 1 : 2
+                    for cc in (col - hw)...(col + hw) {
+                        let sh = cc == col - hw ? "#94A3B8" : (cc == col + hw ? "#2A2E39" : "#525866")
+                        cv.set(r, cc, .hex(sh), cc == col - hw ? 0.56 : 0.40)
+                    }
+                }
+                if beacon {
+                    let fl = 0.75 + 0.25 * sin(t * 4.5)
+                    cv.set(topR + 4, col, .hex("#FFF7D6"), 0.98 * fl)
+                    cv.set(topR + 5, col, .hex("#F59E0B"), 0.92 * fl)
+                }
+            case "launch_tower":
+                for r in topR..<baseR {
+                    cv.set(r, col - 2, .hex("#64748B"), 0.58)
+                    if (r - topR) % 2 == 0 { cv.set(r, col - 1, .hex("#475569"), 0.45) }
+                    if r >= topR + 3 { cv.set(r, col + 1, .hex("#F8FAFC"), 0.90) }
+                }
+                cv.set(topR + 2, col + 1, .hex("#EF4444"), 0.88)
+                if beacon {
+                    let glow = 0.65 + 0.35 * sin(t * 5.0)
+                    for dc in -2...3 {
+                        cv.blend(baseR - 1, col + dc, .hex("#FDE68A"), t: 0.75 * glow, lit: 0.94 * glow)
+                    }
+                }
+            case "torii_gate":
+                let span = 6
+                for cc in (col - span)...(col + span) {
+                    cv.set(topR, cc, .hex("#D9534F"), 0.86)
+                    if abs(cc - col) <= span - 1 { cv.set(topR + 2, cc, .hex("#B53F3B"), 0.76) }
+                }
+                for r in (topR + 1)..<baseR {
+                    cv.set(r, col - span + 2, .hex("#C94A46"), 0.80)
+                    cv.set(r, col + span - 2, .hex("#9E3532"), 0.72)
+                }
+            default: // lighthouse with sweeping searchlight cone
+                for r in (topR + 2)..<baseR {
+                    let u = Double(r - topR) / Double(max(1, baseR - topR))
+                    let hw = u < 0.55 ? 1 : 2
+                    let stripe = ((r - topR) / 3) % 2 == 0
+                    for cc in (col - hw)...(col + hw) {
+                        cv.set(r, cc, .hex(stripe ? "#E2E8F0" : "#C85A48"), stripe ? 0.78 : 0.64)
+                    }
+                }
+                for cc in (col - 1)...(col + 1) { cv.set(topR + 1, cc, .hex("#FFF7D6"), 0.98) }
+                cv.set(topR, col, .hex("#475569"), 0.58)
+                if beacon {
+                    let sweep = sin(t * 1.25)
+                    let dirSign = sweep >= 0 ? 1 : -1
+                    let reach = Int((6.0 + 22.0 * abs(sweep)).rounded())
+                    if reach > 2 {
+                        for step in 2..<reach {
+                            let bc = col + dirSign * step
+                            let br = topR + 1 - step / 7
+                            let fade = (1.0 - Double(step) / Double(max(3, reach))) * abs(sweep)
+                            cv.blend(br, bc, .hex("#FEF3C7"), t: 0.52 * fade, lit: 0.78 * fade)
+                            if step > 6 {
+                                cv.blend(br + 1, bc, .hex("#FDE68A"), t: 0.32 * fade, lit: 0.55 * fade)
+                            }
+                        }
+                    }
+                }
+            }
+
+        case .bridgeSpan(let row, let c0, let c1, let towers, let train):
+            for c in c0...c1 { cv.set(row, c, .hex("#64748B"), 0.62) }
+            let tCols = towers == 1 ? [c0 + (c1 - c0) / 2] : [c0 + (c1 - c0) / 3, c0 + 2 * (c1 - c0) / 3]
+            for tc in tCols {
+                for r in max(13, row - 8)..<min(Self.rows - 2, row + 6) {
+                    cv.set(r, tc, .hex("#94A3B8"), 0.74)
+                }
+                cv.set(max(13, row - 8), tc, .hex("#F59E0B"), 0.90)
+            }
+            var c = c0
+            while c <= c1 {
+                let nearest = tCols.map { abs(c - $0) }.min() ?? 10
+                let sag = min(6, Int((Double(nearest) * 0.32).rounded()))
+                let cr = max(14, row - 7 + sag)
+                if cr < row { cv.set(cr, c, .hex("#475569"), 0.44) }
+                c += 2
+            }
+            if train {
+                let spanLen = max(12, c1 - c0)
+                let head = c0 + Int(posMod(t * 9.5, Double(spanLen + 12))) - 6
+                for k in 0..<7 {
+                    let tc = head - k
+                    if tc >= c0 && tc <= c1 {
+                        cv.set(row - 1, tc, .hex(k == 0 ? "#FFF7D6" : "#7DD3FC"), k == 0 ? 0.98 : 0.86)
+                    }
+                }
+            }
+
+        case .perspectiveGrid(let hz, let spd):
+            for c in 0..<Self.cols { cv.set(hz, c, .hex("#386682"), 0.62) }
+            for r in (hz + 1)..<Self.rows {
+                let depth = Double(r - hz) / Double(max(1, Self.rows - 1 - hz))
+                let rowBg = RGB.hex("#0A1320").mixed(with: .hex("#060A12"), t: depth)
+                for c in 0..<Self.cols { cv.set(r, c, rowBg, 0.12) }
+                let scan = posMod(sqrt(depth) * 5.0 - t * spd * 0.65, 1.0)
+                if scan < 0.18 {
+                    for c in 0..<Self.cols { cv.blend(r, c, .hex("#2C5875"), t: 0.55, lit: 0.42) }
+                }
+            }
+            for beam in -6...6 {
+                for r in (hz + 1)..<Self.rows {
+                    let depth = Double(r - hz) / Double(max(1, Self.rows - 1 - hz))
+                    let cc = Int((39.5 + Double(beam) * (3.2 + depth * 9.5)).rounded())
+                    if cc >= 0 && cc < Self.cols {
+                        let isPulse = abs(posMod(depth * 3.0 - t * spd + Double(abs(beam)) * 0.2, 1.0) - 0.5) < 0.14
+                        cv.set(r, cc, .hex(isPulse ? "#7DD3FC" : "#1E3F58"), isPulse ? 0.88 : 0.40)
+                    }
+                }
+            }
+
+        case .waterPlane(let hz, let style, let wspd):
+            let snapG = cv.grid
+            let snapL = cv.lit
+            for c in 0..<Self.cols { cv.set(hz, c, .hex("#2E4A66"), 0.50) }
+            for r in (hz + 1)..<Self.rows {
+                let dy = r - hz
+                let depth = Double(dy) / Double(max(1, Self.rows - 1 - hz))
+                let mirrorR = max(1, hz - dy)
+                let ripShift = Int((1.1 * sin(t * 2.2 * wspd + Double(dy) * 0.85)).rounded())
+                for c in 0..<Self.cols {
+                    let baseSea = RGB.hex("#0E1C2E").mixed(with: .hex("#07101C"), t: depth)
+                    let sc = max(0, min(Self.cols - 1, c + ripShift))
+                    let aboveC = snapG[mirrorR][sc]
+                    let aboveL = snapL[mirrorR][sc]
+                    var col = baseSea.mixed(with: aboveC, t: 0.36 * (1.0 - 0.45 * depth))
+                    var lv = 0.15 + 0.35 * aboveL * (1.0 - 0.5 * depth)
+                    if aboveL >= 0.82 && sin(Double(c) * 1.7 + Double(r) * 1.3 - t * 4.0 * wspd) > -0.15 {
+                        col = col.mixed(with: aboveC, t: 0.72)
+                        lv = max(lv, 0.82 * (1.0 - 0.3 * depth))
+                    }
+                    cv.set(r, c, col, lv)
+                }
+            }
+            if style == "ocean_waves" {
+                let flow = posMod(t * 0.46 * wspd, 1.0)
+                for k in 0..<6 {
+                    let kf = Double(k) + flow
+                    let baseY = Double(hz) + 1.5 + kf * 1.1 + kf * kf * 0.28
+                    if baseY >= Double(Self.rows) { continue }
+                    let near = min(1.0, kf / 5.5)
+                    let fade = kf < 0.7 ? (kf / 0.7) : (kf > 5.3 ? max(0.0, (6.0 - kf) / 0.7) : 1.0)
+                    let crest = RGB.hex("#5D87A8").mixed(with: .hex("#D6EEF8"), t: near)
+                    for c in 0..<Self.cols {
+                        let segMask = sin(Double(c) * 0.17 + Double(k) * 2.3 - t * 0.6 * wspd)
+                        if segMask < (kf >= 2.0 ? -0.10 : 0.12) { continue }
+                        let wy = Int((baseY + (0.28 + kf * 0.18) * sin(Double(c) * (0.38 - kf * 0.03) + Double(k) * 1.7 - t * 1.6 * wspd)).rounded())
+                        if wy > hz && wy < Self.rows {
+                            cv.blend(wy, c, crest, t: 0.72 * fade, lit: (0.48 + 0.36 * near) * fade)
+                        }
+                    }
+                }
+            } else if style == "ice_floes" {
+                for idx in 0..<7 {
+                    let floeW = 4 + (idx % 4) * 2
+                    let fy = hz + 2 + Int(hashUnit(seed &+ idx &* 61) * Double(max(2, Self.rows - hz - 4)))
+                    let dir = idx % 2 == 0 ? 1.0 : -1.0
+                    let fx = Int(posMod(hashUnit(seed &+ idx &* 103) * Double(Self.cols) + t * 0.55 * wspd * dir, Double(Self.cols)))
+                    for k in 0..<floeW {
+                        cv.set(fy, (fx + k) % Self.cols, .hex(k < floeW - 1 ? "#D8ECF4" : "#8FB4C9"), 0.80)
+                    }
+                }
+            }
+
+        case .orbitArc(let c0, let c1, let baseR, let archH, let actor):
+            let span = max(12.0, Double(c1 - c0))
+            let prog = posMod(t * 0.065, 1.0)
+            let headC = Double(c0) + prog * span
+            for c in c0...c1 {
+                let u = Double(c - c0) / span
+                let ay = Int((Double(baseR) - Double(archH) * sin(u * .pi)).rounded())
+                if ay >= 11 && ay < Self.rows {
+                    let trail = headC - Double(c)
+                    if trail >= 0 && trail <= 10.0 {
+                        let k = 1.0 - trail / 10.0
+                        cv.set(ay, c, RGB.hex("#64748B").mixed(with: .hex("#FBBF24"), t: k), 0.45 + 0.50 * k)
+                    } else if c % 2 == 0 {
+                        cv.set(ay, c, .hex("#475569"), 0.34)
+                    }
+                }
+            }
+            let pc = Int(headC.rounded())
+            let pu = max(0.0, min(1.0, Double(pc - c0) / span))
+            let prRow = Int((Double(baseR) - Double(archH) * sin(pu * .pi)).rounded())
+            switch actor {
+            case "comet":
+                for dr in -1...1 {
+                    for dc in -1...1 where abs(dr) + abs(dc) <= 1 {
+                        cv.set(prRow + dr, pc + dc, .hex(dr == 0 && dc == 0 ? "#FFF9E6" : "#7DD3FC"), 0.96)
+                    }
+                }
+            case "landing_booster":
+                cv.set(prRow - 1, pc, .hex("#F8FAFC"), 0.90)
+                cv.set(prRow, pc, .hex("#E2E8F0"), 0.92)
+                cv.set(prRow + 1, pc, .hex("#FFF3B0"), 0.98)
+                cv.blend(prRow + 2, pc, .hex("#F97316"), t: 0.85, lit: 0.90)
+            default:
+                for (dr, dc) in [(-1, -1), (-1, 1), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (1, 0)] {
+                    let core = (dr == 0 && dc == 0)
+                    cv.set(prRow + dr, pc + dc, .hex(core ? "#FFF6CC" : "#E2E8F0"), core ? 1.0 : 0.85)
+                }
+            }
+
+        case .concentricRings(let cx, let cy, let rings, let outerR, let spd, let coreGlow):
+            for idx in 0..<rings {
+                let rad = outerR * (1.0 - Double(idx) * 0.27)
+                let rot = t * spd * (idx % 2 == 0 ? 1.0 : -1.4)
+                let r0 = max(11, Int(cy - rad - 1.0)), r1 = min(Self.rows - 1, Int(cy + rad + 1.0))
+                let c0 = max(1, Int(cx - rad - 1.0)), c1 = min(Self.cols - 1, Int(cx + rad + 1.0))
+                if r0 <= r1 && c0 <= c1 {
+                    for r in r0...r1 {
+                        for c in c0...c1 {
+                            let d = hypot(Double(c) - cx, Double(r) - cy)
+                            if abs(d - rad) <= 0.48 {
+                                let ang = atan2(Double(r) - cy, Double(c) - cx) - rot
+                                if idx == 0 || Int(floor(posMod(ang, .pi * 2.0) * 5.0)) % 2 == 0 {
+                                    cv.set(r, c, .hex(idx == 0 ? "#8B6E42" : "#4A7C94"), 0.58)
+                                }
+                            }
+                        }
+                    }
+                }
+                let beads = idx == 0 ? 12 : 6
+                for b in 0..<beads {
+                    let ang = Double(b) * (2.0 * .pi / Double(beads)) + rot
+                    let bx = Int((cx + cos(ang) * rad).rounded())
+                    let by = Int((cy + sin(ang) * rad).rounded())
+                    if by >= 11 {
+                        cv.set(by, bx, .hex(b == 0 ? "#FFF5CC" : "#EBBF6E"), b == 0 ? 0.96 : 0.86)
+                    }
+                }
+            }
+            if coreGlow {
+                let pulse = 0.82 + 0.18 * sin(t * 3.6)
+                let icx = Int(cx.rounded()), icy = Int(cy.rounded())
+                for dr in -1...1 {
+                    for dc in -1...1 where abs(dr) + abs(dc) <= 1 {
+                        cv.set(icy + dr, icx + dc, .hex(dr == 0 && dc == 0 ? "#FFF8DE" : "#F4B95A"), pulse)
+                    }
+                }
+            }
+
+        case .networkGraph(let lcnt, let span, let crow, let spd):
+            let startC = (Self.cols - span) / 2
+            let lcols = (0..<lcnt).map { startC + Int((Double($0 * span) / Double(max(1, lcnt - 1))).rounded()) }
+            let lrows: [[Int]] = (0..<lcnt).map { i in
+                let nNodes = (i % 2 == 1) ? 4 : 3
+                return (0..<nNodes).map { k in crow + Int(((Double(k) - Double(nNodes - 1) / 2.0) * 5.0).rounded()) }
+            }
+            let wave = posMod(t * spd, Double(lcnt) + 0.6)
+            for li in 0..<(lcnt - 1) {
+                let x1 = lcols[li], x2 = lcols[li + 1]
+                let seg = wave - Double(li)
+                let steps = max(1, x2 - x1)
+                for y1 in lrows[li] {
+                    for y2 in lrows[li + 1] where abs(y1 - y2) <= 8 {
+                        for st in 1..<steps {
+                            let u = Double(st) / Double(steps)
+                            let gx = x1 + st, gy = Int((Double(y1) * (1.0 - u) + Double(y2) * u).rounded())
+                            var col = RGB.hex("#2C6485")
+                            var lv = 0.44
+                            if abs(u - seg) < 0.24 {
+                                let boost = 1.0 - abs(u - seg) / 0.24
+                                col = col.mixed(with: .hex("#FDE68A"), t: 0.85 * boost)
+                                lv = 0.55 + 0.42 * boost
+                            }
+                            cv.set(gy, gx, col, lv)
+                        }
+                    }
+                }
+            }
+            for (li, lx) in lcols.enumerated() {
+                let fire = max(0.0, 1.0 - abs(wave - Double(li)) * 1.3)
+                for ly in lrows[li] {
+                    for (dr, dc) in [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)] {
+                        let core = (dr == 0 && dc == 0)
+                        let base = RGB.hex(core ? "#FFF6D6" : "#5BA8C9")
+                        cv.set(ly + dr, lx + dc, base.mixed(with: .hex("#FFE89E"), t: 0.5 * fire), (core ? 0.94 : 0.68) + 0.06 * fire)
+                    }
+                }
+            }
+
+        case .dataStreams(let mode, let crow, let lanes, let spd):
+            let spectrum = ["#E65F5C", "#F28F3B", "#F5CB5C", "#52B788", "#38BDF8", "#5E60CE", "#9D4EDD"]
+            switch mode {
+            case "inward_beams":
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) * 2 + i * 4
+                    guard rr >= 12 && rr <= Self.rows - 5 else { continue }
+                    let pktL = 6 + Int(posMod(t * spd + Double(i) * 4.0, 22.0))
+                    let pktR = 73 - Int(posMod(t * spd + Double(i) * 4.0 + 2.0, 22.0))
+                    for c in 6..<28 where (c + i) % 3 != 0 {
+                        let hot = abs(c - pktL) <= 1
+                        cv.set(rr, c, .hex(hot ? "#FFF3B0" : "#3885A3"), hot ? 0.96 : 0.62)
+                    }
+                    for c in 52..<74 where (c + i) % 3 != 0 {
+                        let hot = abs(c - pktR) <= 1
+                        cv.set(rr, c, .hex(hot ? "#FFF3B0" : "#3885A3"), hot ? 0.96 : 0.62)
+                    }
+                }
+            case "horizontal_lanes":
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) * 2 + i * 4
+                    guard rr >= 12 && rr <= Self.rows - 5 else { continue }
+                    let sCol = RGB.hex(spectrum[(i * 2) % spectrum.count])
+                    let head = 6 + Int(posMod(t * (spd + Double(i) * 0.9) + Double(i) * 9.0, 68.0))
+                    for c in 6..<74 {
+                        let dist = posMod(Double(head - c), 68.0)
+                        if dist < 18.0 {
+                            let fade = 1.0 - dist / 18.0
+                            cv.blend(rr, c, sCol.mixed(with: RGB(255, 255, 255), t: dist < 2.0 ? 0.55 : 0.0), t: 0.85 * fade, lit: 0.94 * fade)
+                        }
+                    }
+                }
+            case "vertical_matrix":
+                let stepC = max(6, 56 / max(1, lanes))
+                for i in 0..<lanes {
+                    let cc = 12 + i * stepC
+                    if cc >= Self.cols - 8 { break }
+                    let headR = 12 + Int(posMod(t * (spd * 0.7 + Double(i) * 0.4) + Double(i) * 5.0, 28.0))
+                    for r in 12..<40 {
+                        let dist = posMod(Double(headR - r), 28.0)
+                        if dist < 9.0 {
+                            let fade = 1.0 - dist / 9.0
+                            cv.blend(r, cc, .hex(dist < 1.5 ? "#CCFBF1" : "#34D399"), t: 0.82 * fade, lit: 0.92 * fade)
+                        }
+                    }
+                }
+            default: // prism_dispersion
+                let sc0 = 28, sc1 = 34
+                for r in (crow - 9)...(crow + 9) {
+                    for c in sc0...sc1 {
+                        let edge = (c == sc0 || c == sc1 || r == crow - 9 || r == crow + 9)
+                        cv.set(r, c, .hex(c == sc0 ? "#CFE2F8" : (edge ? "#6D8EB8" : "#162236")), c == sc0 ? 0.86 : (edge ? 0.68 : 0.38))
+                    }
+                }
+                let pulseC = 3.0 + posMod(t * spd * 2.2, Double(sc0 - 3))
+                for c in 3..<sc0 {
+                    let rr = Int((Double(crow + 5) - Double(c - 3) * 5.0 / Double(sc0 - 3)).rounded())
+                    let hot = abs(Double(c) - pulseC) < 2.0
+                    cv.set(rr, c, .hex(hot ? "#FFFFFF" : "#E2E8F0"), hot ? 1.0 : 0.78)
+                }
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) + i * 2
+                    let sCol = RGB.hex(spectrum[i % spectrum.count])
+                    let dynLen = 28 + (i * 5) % 13
+                    let off = t * (spd + Double(i) * 0.6) + Double(i) * 3.1
+                    let head = Int(posMod(off, Double(dynLen)))
+                    for k in 0..<dynLen {
+                        let cc = sc1 + 2 + k
+                        if cc >= Self.cols - 2 { break }
+                        let slot = Int(floor(Double(k) - off))
+                        if ((slot &* 7 &+ i &* 3) % 5 == 0) && k > dynLen / 2 { continue }
+                        let isH = abs(k - head) <= 1
+                        cv.set(rr, cc, sCol.mixed(with: RGB(255, 255, 255), t: isH ? 0.6 : 0.0), isH ? 0.98 : 0.82)
+                    }
+                }
+            }
+
+        case .driftingVessel(let kind, let row, let dSign, let searchlight):
+            let cx = Int((posMod(20.0 + t * 1.15 * Double(dSign), Double(Self.cols + 16)) - 8.0).rounded())
+            let hullW = kind == "sailboat" ? 3 : 5
+            for dc in (-hullW)...hullW {
+                cv.set(row, cx + dc, .hex(kind == "icebreaker" ? "#D97706" : "#CBD5E1"), 0.80)
+            }
+            if kind == "sailboat" {
+                for dr in 1...4 {
+                    for dc in 0..<max(1, 4 - dr) {
+                        cv.set(row - dr, cx - dc * dSign, .hex("#F8FAFC"), 0.92)
+                    }
+                }
+            } else {
+                cv.set(row - 1, cx - dSign, .hex("#E2E8F0"), 0.84)
+                cv.set(row - 2, cx - dSign, .hex("#FBBF24"), 0.94)
+            }
+            if searchlight {
+                for step in 1...10 {
+                    let bc = cx + dSign * (hullW + step)
+                    let br = row - 1 - step / 5
+                    let fade = 1.0 - Double(step) / 11.0
+                    cv.blend(br, bc, .hex("#FEF3C7"), t: 0.48 * fade, lit: 0.72 * fade)
+                }
+            }
+
+        case .weatherParticles(let kind, let intensity, let wind):
+            if kind == "shooting_stars" {
+                let nMeteors = intensity == "light" ? 1 : 2
+                for m in 0..<nMeteors {
+                    let period = 6.5 + Double(m) * 3.2
+                    let cyc = floor((t + Double(m) * 2.7) / period)
+                    let loc = (t + Double(m) * 2.7) - cyc * period
+                    if loc >= 0 && loc <= 1.35 {
+                        let u1 = hashUnit(seed &+ Int(cyc) &* 977 &+ m &* 31)
+                        let u2 = hashUnit(seed &+ Int(cyc) &* 613 &+ m &* 73)
+                        let dDir = u2 >= 0.5 ? 1.0 : -1.0
+                        let sc = dDir > 0 ? (10.0 + u1 * 36.0) : (34.0 + u1 * 36.0)
+                        let sr = 3.0 + u2 * 11.0
+                        let prog = loc / 1.35
+                        let hc = sc + dDir * prog * 17.0, hr = sr + prog * 6.0
+                        for tail in 0..<5 {
+                            let tc = Int((hc - dDir * Double(tail)).rounded())
+                            let tr = Int((hr - Double(tail) * 0.36).rounded())
+                            if tr >= 1 && tr <= 22 && tc >= 1 && tc < Self.cols - 1 && cv.lit[tr][tc] < 0.45 {
+                                let fade = (1.0 - Double(tail) / 5.0) * sin(prog * .pi)
+                                if fade > 0.1 {
+                                    cv.blend(tr, tc, .hex(tail == 0 ? "#FFF9E6" : "#93C5FD"), t: 0.90 * fade, lit: 0.95 * fade)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                let cnt = intensity == "light" ? 8 : (intensity == "rich" ? 26 : 16)
+                for i in 0..<cnt {
+                    let h1 = hashUnit(seed &+ i &* 173 &+ 11)
+                    let h2 = hashUnit(seed &+ i &* 311 &+ 47)
+                    switch kind {
+                    case "rain":
+                        let spd = 16.0 + h2 * 8.0
+                        let ry = posMod(h1 * Double(Self.rows) + t * spd, Double(Self.rows))
+                        let rx = posMod(h2 * Double(Self.cols) + t * wind * 8.0, Double(Self.cols))
+                        let ir = Int(ry), ic = Int(rx)
+                        if !(ir >= 2 && ir <= 10 && ic >= 24 && ic <= 55) {
+                            cv.blend(ir, ic, .hex("#93C5FD"), t: 0.55, lit: 0.62)
+                            cv.blend(ir - 1, Int(rx - wind * 0.5), .hex("#60A5FA"), t: 0.32, lit: 0.40)
+                        }
+                    case "snow":
+                        let spd = 3.2 + h2 * 2.2
+                        let ry = posMod(h1 * Double(Self.rows) + t * spd, Double(Self.rows))
+                        let sway = 1.8 * sin(t * 1.4 + Double(i))
+                        let rx = posMod(h2 * Double(Self.cols) + sway + t * wind * 3.0, Double(Self.cols))
+                        let ir = Int(ry), ic = Int(rx)
+                        if !(ir >= 2 && ir <= 10 && ic >= 24 && ic <= 55) {
+                            cv.blend(ir, ic, .hex("#F1F5F9"), t: 0.72, lit: 0.80)
+                        }
+                    case "rising_embers":
+                        let period = 6.5 + h2 * 3.5
+                        let u = posMod(t * 0.85 + h1 * period, period) / period
+                        let ir = Int((39.0 - u * 26.0).rounded())
+                        let ic = Int(posMod(14.0 + h2 * 52.0 + 2.4 * sin(u * 5.0 + Double(i)) + u * wind * 8.0, Double(Self.cols)).rounded())
+                        let fade = sin(u * .pi)
+                        if ir >= 11 && ir < Self.rows && fade > 0.15 {
+                            cv.blend(ir, ic, .hex("#FCD34D"), t: 0.78 * fade, lit: 0.88 * fade)
+                        }
+                    default: // fireflies
+                        let ir = 14 + Int(h1 * 24.0 + 1.8 * sin(t * 0.9 + Double(i)))
+                        let ic = Int(posMod(h2 * Double(Self.cols) + 2.5 * cos(t * 0.7 + Double(i) * 1.7), Double(Self.cols)))
+                        let glow = max(0.0, sin(t * (1.8 + h2 * 1.5) + Double(i) * 2.3))
+                        if glow > 0.25 {
+                            cv.blend(ir, ic, .hex("#FDE68A"), t: 0.80 * glow, lit: 0.90 * glow)
+                        }
+                    }
+                }
+            }
+
+        case .flockingBirds(let baseR, let cnt, let dSign):
+            let leadX = Int((posMod(15.0 + t * 2.3 * Double(dSign), Double(Self.cols + 20)) - 10.0).rounded())
+            let leadY = baseR + Int((1.1 * sin(t * 0.85)).rounded())
+            for idx in 0..<cnt {
+                let bx = leadX - idx * 4 * dSign
+                let by = leadY + (idx % 2) * 2
+                let wingUp = Int(floor(t * 4.6 + Double(idx))) % 2 == 0
+                if by >= 11 && by < Self.rows - 6 {
+                    cv.blend(by, bx, .hex("#CBD5E1"), t: 0.65, lit: 0.60)
+                    let wy = wingUp ? by - 1 : by
+                    cv.blend(wy, bx - 1, .hex("#94A3B8"), t: 0.55, lit: 0.50)
+                    cv.blend(wy, bx + 1, .hex("#94A3B8"), t: 0.55, lit: 0.50)
+                }
+            }
+        }
+    }
+
     private func buildLivingScene(theme: DailyTheme?, t: Double, showClock: Bool) -> PixelCanvas {
+        if !cachedComposedLayers.isEmpty {
+            var canvas = PixelCanvas(
+                bg: RGB.hex(theme?.palette.bg_hex ?? "#0A1412"),
+                fg: RGB.hex(theme?.palette.fg_hex ?? "#EAF5F1"),
+                acc: RGB.hex(theme?.palette.accent_hex ?? "#6FD3B8")
+            )
+            var hasPrism = false
+            for prim in cachedComposedLayers {
+                if case .dataStreams(let mode, _, _, _) = prim, mode == "prism_dispersion" {
+                    hasPrism = true
+                }
+                drawComposedPrimitive(prim, in: &canvas, seed: cachedComposedSeed, t: t)
+            }
+            let rawAd = resolveArtDirection(for: theme)
+            let stageAd = ResolvedArtDirection(
+                paletteFamily: rawAd.paletteFamily,
+                light: rawAd.light,
+                composition: rawAd.composition,
+                density: rawAd.density,
+                mirror: false
+            )
+            applyArtDirection(
+                to: &canvas,
+                sceneId: "composed_stage",
+                ad: stageAd,
+                dateSeed: cachedComposedSeed,
+                t: t,
+                showClock: showClock,
+                tintCapOverride: hasPrism ? 0.50 : 1.05
+            )
+            return canvas
+        }
+
         let sid = theme?.scene_id ?? ""
         let accHex = theme?.palette.accent_hex
         var canvas: PixelCanvas
@@ -1793,15 +2985,19 @@ public final class DailyPulseSaverView: ScreenSaverView {
             }
         }
 
-        // Optical bloom pass for radiant pixels (stars, probes, sun glints, photon heads, clock colon)
+        // Optical bloom pass for radiant pixels (capped at 240 to bound 4K/5K GPU fill rate)
         if tile >= 3.0 && !radiantCells.isEmpty {
             let haloRadius = tile * 1.15
-            for item in radiantCells {
+            let strideStep = max(1, (radiantCells.count + 239) / 240)
+            var i = 0
+            while i < radiantCells.count {
+                let item = radiantCells[i]
                 if let gSpr = glowSprite(for: item.rgb) {
                     let cx = item.x + tile * 0.5
                     let cy = item.y + tile * 0.5
                     ctx.draw(gSpr, in: CGRect(x: cx - haloRadius, y: cy - haloRadius, width: haloRadius * 2.0, height: haloRadius * 2.0))
                 }
+                i += strideStep
             }
         }
     }

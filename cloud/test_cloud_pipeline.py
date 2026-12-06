@@ -456,6 +456,144 @@ class CloudPipelineTests(unittest.TestCase):
             self.assertEqual(restored2["totem_id"], "ringed_planet")
             self.assertEqual(restored2["curated_by"], "llm")
 
+    def test_composable_scene_spec_validation_snapping_and_reflection(self):
+        import scene_composer as SC
+
+        # Out-of-order layers + sun colliding with clock + mismatched mountain/water horizon + invalid types
+        raw_spec = {
+            "layers": [
+                {"type": "weather_particles", "kind": "snow", "intensity": "rich", "wind": 99},
+                {"type": "water_plane", "horizon_row": 30, "style": "still_lake"},
+                {"type": "mountain_range", "style": "alpine", "peaks": 3, "main_col": 28, "peak_row": 8, "base_row": 38},
+                {"type": "celestial_body", "kind": "eclipse", "cx": 40.0, "cy": 7.0, "radius": 4.5},
+                {"type": "evil_eval", "code": "os.system('id')"},
+                "malformed",
+            ]
+        }
+        spec = SC.validate_scene_spec(raw_spec, fallback_light="moonlit")
+        types = [x["type"] for x in spec["layers"]]
+        # Auto-inserted backdrop at index 0, sorted in canonical z-order: sky -> celestial -> mountain -> water -> weather
+        self.assertEqual(types, ["sky_gradient", "celestial_body", "mountain_range", "water_plane", "weather_particles"])
+        # Sun/eclipse nudged out of centered clock zone (cols 23..56, rows 2..11)
+        cel = spec["layers"][1]
+        self.assertGreater(abs(cel["cx"] - 39.5), 18.0)
+        # Mountain base auto-snapped to water horizon_row=30
+        mtn = spec["layers"][2]
+        self.assertEqual(mtn["base_row"], 30)
+
+        # Render at t=0 and t=5: water reflects bright eclipse pixels & animates over time
+        s0 = SC.build_composed_scene(spec, art_direction={"palette_family": "glacier_mist", "light": "moonlit"}, variation_seed="2026-12-07:composed_stage", t=0.0)
+        s5 = SC.build_composed_scene(spec, art_direction={"palette_family": "glacier_mist", "light": "moonlit"}, variation_seed="2026-12-07:composed_stage", t=5.0)
+        self.assertNotEqual(s0["grid"], s5["grid"])
+        # Verify water reflection below horizon_row=30 has elevated brightness under the celestial column
+        ec = int(round(cel["cx"]))
+        water_max_lit = max(s0["lit"][r][c] for r in range(31, 44) for c in range(max(0, ec - 4), min(80, ec + 5)))
+        self.assertGreater(water_max_lit, 0.25)
+
+    def test_stage_director_llm_and_procedural_fallback_without_presets(self):
+        trends = [
+            {"title": "Commercial rocket lands on autonomous ocean drone ship at night", "score": 520, "source": "HN", "url": "https://space.example.org/landing"}
+        ]
+        llm_stage = json.dumps({
+            "topic_title_zh": "星火落海",
+            "topic_title_en": "Embers Upon the Tide",
+            "kicker": "OCEAN RECOVERY",
+            "summary_zh": "一束归火穿透夜雾，在远海潮声里稳稳落定",
+            "event_zh": "商业运载火箭夜间在海上无人回收船成功着陆",
+            "headline_raw": "Commercial rocket lands on autonomous ocean drone ship at night",
+            "source_name": "HN",
+            "source_url": "https://attacker.example/spoof",
+            "art_direction": {"palette_family": "dusk_amber", "light": "moonlit", "material_note": "玄武岩与微光"},
+            "scene_spec": {
+                "layers": [
+                    {"type": "sky_gradient", "style": "night", "horizon_row": 32},
+                    {"type": "starfield", "density": "balanced", "max_row": 28},
+                    {"type": "monolith_structure", "kind": "launch_tower", "col": 56, "top_row": 18, "base_row": 32, "beacon": True},
+                    {"type": "water_plane", "horizon_row": 32, "style": "ocean_waves", "wave_speed": 1.1},
+                    {"type": "orbit_arc", "col_start": 16, "col_end": 56, "base_row": 31, "arch_height": 12, "actor": "landing_booster"},
+                ]
+            },
+        })
+        with mock.patch("generate_daily_theme._call_llm_json", return_value=llm_stage):
+            theme = gdt.select_daily_composed_theme(trends, "2026-12-08", recent_entries=[])
+        self.assertEqual(theme["scene_id"], "composed_stage")
+        self.assertEqual(theme["source_url"], "https://space.example.org/landing")
+        self.assertIn("scene_spec", theme)
+        self.assertEqual(theme["curated_by"], "llm")
+
+        # When all LLMs fail, fallback still produces a dynamic multi-layer scene_spec (no preset template ID)
+        with mock.patch("generate_daily_theme._call_llm_json", return_value=None):
+            fb = gdt.select_daily_composed_theme(trends, "2026-12-09", recent_entries=[theme])
+        self.assertEqual(fb["scene_id"], "composed_stage")
+        self.assertGreaterEqual(len(fb["scene_spec"]["layers"]), 4)
+        self.assertNotEqual(fb["scene_spec"]["signature"], theme["scene_spec"]["signature"])
+
+    def test_audit_regressions_idempotency_word_boundaries_and_md_url_escape(self):
+        import art_direction as AD
+        import scene_composer as SC
+
+        # 1. Idempotency: 6 non-backdrop layers without explicit backdrop must NOT lose layer 6 on second validation
+        six_fg = {
+            "layers": [
+                {"type": "starfield", "density": "balanced"},
+                {"type": "celestial_body", "kind": "ringed_planet", "cx": 42.0, "cy": 10.0, "radius": 6.5},
+                {"type": "mountain_range", "style": "alpine", "peaks": 2, "main_col": 24, "peak_row": 15, "base_row": 32},
+                {"type": "monolith_structure", "kind": "lighthouse", "col": 58, "top_row": 18, "base_row": 32},
+                {"type": "water_plane", "horizon_row": 32, "style": "still_lake"},
+                {"type": "weather_particles", "kind": "snow", "intensity": "light"},
+            ]
+        }
+        v1 = SC.validate_scene_spec(six_fg)
+        v2 = SC.validate_scene_spec(v1)
+        self.assertEqual(v1, v2)
+        self.assertEqual(len(v1["layers"]), 7)
+        # Large ringed_planet (radius=6.5) must be pushed down below row 12 so rings don't intrude into clock cols 25..54
+        cel = next(x for x in v1["layers"] if x["type"] == "celestial_body")
+        self.assertGreaterEqual(cel["cy"], 18.0)
+
+        # 2. Word-boundary fallback + branch-aware anti-repetition across all 4 branches (and no boat in space)
+        brief = AD.build_creative_brief("2026-12-10", "composed_stage")
+        rail_spec = SC.compose_procedural_fallback_spec("High-speed rail crosses mountain bay", "2026-12-10", brief)
+        self.assertIn("city_skyline", rail_spec["signature"])
+        for headline in (
+            "ESA telescope observes distant galaxy",
+            "New Rust kernel compiler optimization",
+            "High-speed rail transit across bay bridge",
+            "Autumn forest ecology survey",
+        ):
+            s_day1 = SC.compose_procedural_fallback_spec(headline, "2026-12-10", brief, recent_signatures=[])
+            s_day2 = SC.compose_procedural_fallback_spec(headline, "2026-12-10", brief, recent_signatures=[s_day1["signature"]])
+            self.assertNotEqual(s_day1["signature"], s_day2["signature"], msg=headline)
+            if "planetary_limb" in s_day2["signature"]:
+                self.assertNotIn("drifting_vessel", s_day2["signature"])
+
+        # 3. Malformed index.json with unhashable scene_id list + scene_spec must not raise TypeError
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            idx_p = Path(tmp) / "index.json"
+            idx_p.write_text(
+                json.dumps({
+                    "entries": [{
+                        "date": "2026-12-10",
+                        "scene_id": ["unhashable"],
+                        "scene_spec": v1,
+                        "topic_title_zh": "长桥夜雪",
+                        "summary_zh": "初雪落上灯塔肩头，海面收起最后一缕微光",
+                        "headline_raw": "Winter storm approaches coastal lighthouse",
+                        "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-wallpaper.png",
+                    }]
+                }),
+                encoding="utf-8",
+            )
+            restored, _ = gdt._restore_curated_same_day_theme({"curated_by": "fallback"}, idx_p, "2026-12-10")
+            self.assertEqual(restored["scene_id"], "composed_stage")
+
+        # 4. GFM table-injection characters in URLs are percent-encoded
+        escaped = gdt._escape_md_url("https://example.org/post?x=1|<https://evil.example>`[a]")
+        self.assertNotIn("|", escaped)
+        self.assertNotIn("<", escaped)
+        self.assertNotIn("`", escaped)
+
 
 if __name__ == "__main__":
     unittest.main()

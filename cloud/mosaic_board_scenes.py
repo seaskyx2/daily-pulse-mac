@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import art_direction as AD
+import scene_composer as SC
 
 COLS, ROWS = 80, 45
 
@@ -1225,11 +1226,36 @@ def build_scene(
     accent_hex: Optional[str] = None,
     variation_seed: Optional[str] = None,
     art_direction: Optional[Dict[str, Any]] = None,
+    scene_spec: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Build a scene; when a seed or art direction is given, apply the art-direction layer.
+    """Build a scene (either from a declarative `scene_spec` or a legacy `scene_id`); apply art-direction layer.
 
     The clock (preview only) is always stamped *after* art direction so it is never mirrored or tinted.
     """
+    seed = variation_seed or f"{dt.date.today().isoformat()}:{scene_id}"
+    if scene_spec is not None or scene_id == "composed_stage":
+        effective_ad = art_direction
+        if effective_ad is None:
+            date_part = seed.split(":", 1)[0]
+            brief = AD.build_creative_brief(date_part, "composed_stage")
+            effective_ad = AD.default_art_direction(brief)
+        scene = SC.build_composed_scene(
+            scene_spec or {},
+            art_direction=effective_ad,
+            variation_seed=seed,
+            t=0.0,
+        )
+        _apply_metadata(scene, kicker, caption, accent_hex)
+        scene.setdefault("accent_hex", rgb_hex(scene["acc"]))
+        if with_clock:
+            for r in range(2, 11):
+                for c in range(25, 55):
+                    if scene["lit"][r][c] > 0.30:
+                        scene["grid"][r][c] = mix(scene["grid"][r][c], scene["grid"][1][c], 0.72)
+                        scene["lit"][r][c] = 0.16
+            stamp_clock_on_grid(scene["grid"], scene["lit"], time_str, scene["fg"], scene["acc"])
+        return scene
+
     builder = SCENE_BUILDERS.get(scene_id, build_scene_prism)
     if not variation_seed and art_direction is None:
         scene = builder(
@@ -1241,8 +1267,6 @@ def build_scene(
         )
         scene.setdefault("accent_hex", rgb_hex(scene["acc"]))
         return scene
-
-    seed = variation_seed or f"{dt.date.today().isoformat()}:{scene_id}"
     scene = builder(
         time_str=time_str,
         with_clock=False,

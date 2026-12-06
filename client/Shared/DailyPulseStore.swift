@@ -16,6 +16,243 @@ public struct DailyPalette: Codable, Equatable {
     }
 }
 
+public struct DailySceneLayer: Codable, Equatable {
+    public let type: String
+    public let style: String?
+    public let kind: String?
+    public let mode: String?
+    public let actor: String?
+    public let density: String?
+    public let intensity: String?
+    public let horizon_row: Int?
+    public let base_row: Int?
+    public let peak_row: Int?
+    public let top_row: Int?
+    public let center_row: Int?
+    public let min_row: Int?
+    public let max_row: Int?
+    public let apex_row: Int?
+    public let row: Int?
+    public let col: Int?
+    public let main_col: Int?
+    public let col_start: Int?
+    public let col_end: Int?
+    public let height: Int?
+    public let max_height: Int?
+    public let arch_height: Int?
+    public let peaks: Int?
+    public let waves: Int?
+    public let count: Int?
+    public let towers: Int?
+    public let rings: Int?
+    public let layers: Int?
+    public let span: Int?
+    public let lanes: Int?
+    public let direction: Int?
+    public let cx: Double?
+    public let cy: Double?
+    public let radius: Double?
+    public let outer_radius: Double?
+    public let curvature: Double?
+    public let sun_offset: Double?
+    public let snow_line: Double?
+    public let density_num: Double?
+    public let speed: Double?
+    public let wave_speed: Double?
+    public let pulse_speed: Double?
+    public let spin_speed: Double?
+    public let wind: Double?
+    public let beacon: Bool?
+    public let train: Bool?
+    public let core_glow: Bool?
+    public let searchlight: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case type, style, kind, mode, actor, density, intensity
+        case horizon_row, base_row, peak_row, top_row, center_row, min_row, max_row, apex_row, row
+        case col, main_col, col_start, col_end, height, max_height, arch_height
+        case peaks, waves, count, towers, rings, layers, span, lanes, direction
+        case cx, cy, radius, outer_radius, curvature, sun_offset, snow_line
+        case density_num
+        case speed, wave_speed, pulse_speed, spin_speed, wind
+        case beacon, train, core_glow, searchlight
+    }
+
+    private static func decodeFiniteDouble(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Double? {
+        if let d = try? c.decodeIfPresent(Double.self, forKey: key), d.isFinite { return d }
+        if let i = try? c.decodeIfPresent(Int.self, forKey: key) { return Double(i) }
+        return nil
+    }
+
+    private static func decodeRoundedInt(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Int? {
+        if let i = try? c.decodeIfPresent(Int.self, forKey: key) { return i }
+        if let d = try? c.decodeIfPresent(Double.self, forKey: key), d.isFinite, abs(d) < 100_000 {
+            return Int(d.rounded())
+        }
+        return nil
+    }
+
+    private static func decodeSafeString(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> String? {
+        guard let s = try? c.decodeIfPresent(String.self, forKey: key) else { return nil }
+        return String(s.prefix(48))
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.type = Self.decodeSafeString(c, .type) ?? ""
+        self.style = Self.decodeSafeString(c, .style)
+        self.kind = Self.decodeSafeString(c, .kind)
+        self.mode = Self.decodeSafeString(c, .mode)
+        self.actor = Self.decodeSafeString(c, .actor)
+        // Note: `density` in `starfield` is String ("sparse|balanced|rich"), while in `city_skyline` it is Double (0.2..0.75)
+        if let ds = Self.decodeSafeString(c, .density) {
+            self.density = ds
+            self.density_num = Self.decodeFiniteDouble(c, .density_num)
+        } else {
+            self.density = nil
+            self.density_num = Self.decodeFiniteDouble(c, .density) ?? Self.decodeFiniteDouble(c, .density_num)
+        }
+        self.intensity = Self.decodeSafeString(c, .intensity)
+        self.horizon_row = Self.decodeRoundedInt(c, .horizon_row)
+        self.base_row = Self.decodeRoundedInt(c, .base_row)
+        self.peak_row = Self.decodeRoundedInt(c, .peak_row)
+        self.top_row = Self.decodeRoundedInt(c, .top_row)
+        self.center_row = Self.decodeRoundedInt(c, .center_row)
+        self.min_row = Self.decodeRoundedInt(c, .min_row)
+        self.max_row = Self.decodeRoundedInt(c, .max_row)
+        self.apex_row = Self.decodeRoundedInt(c, .apex_row)
+        self.row = Self.decodeRoundedInt(c, .row)
+        self.col = Self.decodeRoundedInt(c, .col)
+        self.main_col = Self.decodeRoundedInt(c, .main_col)
+        self.col_start = Self.decodeRoundedInt(c, .col_start)
+        self.col_end = Self.decodeRoundedInt(c, .col_end)
+        self.height = Self.decodeRoundedInt(c, .height)
+        self.max_height = Self.decodeRoundedInt(c, .max_height)
+        self.arch_height = Self.decodeRoundedInt(c, .arch_height)
+        self.peaks = Self.decodeRoundedInt(c, .peaks)
+        self.waves = Self.decodeRoundedInt(c, .waves)
+        self.count = Self.decodeRoundedInt(c, .count)
+        self.towers = Self.decodeRoundedInt(c, .towers)
+        self.rings = Self.decodeRoundedInt(c, .rings)
+        self.layers = Self.decodeRoundedInt(c, .layers)
+        self.span = Self.decodeRoundedInt(c, .span)
+        self.lanes = Self.decodeRoundedInt(c, .lanes)
+        self.direction = Self.decodeRoundedInt(c, .direction)
+        self.cx = Self.decodeFiniteDouble(c, .cx)
+        self.cy = Self.decodeFiniteDouble(c, .cy)
+        self.radius = Self.decodeFiniteDouble(c, .radius)
+        self.outer_radius = Self.decodeFiniteDouble(c, .outer_radius)
+        self.curvature = Self.decodeFiniteDouble(c, .curvature)
+        self.sun_offset = Self.decodeFiniteDouble(c, .sun_offset)
+        self.snow_line = Self.decodeFiniteDouble(c, .snow_line)
+        self.speed = Self.decodeFiniteDouble(c, .speed)
+        self.wave_speed = Self.decodeFiniteDouble(c, .wave_speed)
+        self.pulse_speed = Self.decodeFiniteDouble(c, .pulse_speed)
+        self.spin_speed = Self.decodeFiniteDouble(c, .spin_speed)
+        self.wind = Self.decodeFiniteDouble(c, .wind)
+        self.beacon = try? c.decodeIfPresent(Bool.self, forKey: .beacon)
+        self.train = try? c.decodeIfPresent(Bool.self, forKey: .train)
+        self.core_glow = try? c.decodeIfPresent(Bool.self, forKey: .core_glow)
+        self.searchlight = try? c.decodeIfPresent(Bool.self, forKey: .searchlight)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(type, forKey: .type)
+        try c.encodeIfPresent(style, forKey: .style)
+        try c.encodeIfPresent(kind, forKey: .kind)
+        try c.encodeIfPresent(mode, forKey: .mode)
+        try c.encodeIfPresent(actor, forKey: .actor)
+        if let d = density {
+            try c.encode(d, forKey: .density)
+        } else if let dn = density_num {
+            try c.encode(dn, forKey: .density)
+        }
+        try c.encodeIfPresent(intensity, forKey: .intensity)
+        try c.encodeIfPresent(horizon_row, forKey: .horizon_row)
+        try c.encodeIfPresent(base_row, forKey: .base_row)
+        try c.encodeIfPresent(peak_row, forKey: .peak_row)
+        try c.encodeIfPresent(top_row, forKey: .top_row)
+        try c.encodeIfPresent(center_row, forKey: .center_row)
+        try c.encodeIfPresent(min_row, forKey: .min_row)
+        try c.encodeIfPresent(max_row, forKey: .max_row)
+        try c.encodeIfPresent(apex_row, forKey: .apex_row)
+        try c.encodeIfPresent(row, forKey: .row)
+        try c.encodeIfPresent(col, forKey: .col)
+        try c.encodeIfPresent(main_col, forKey: .main_col)
+        try c.encodeIfPresent(col_start, forKey: .col_start)
+        try c.encodeIfPresent(col_end, forKey: .col_end)
+        try c.encodeIfPresent(height, forKey: .height)
+        try c.encodeIfPresent(max_height, forKey: .max_height)
+        try c.encodeIfPresent(arch_height, forKey: .arch_height)
+        try c.encodeIfPresent(peaks, forKey: .peaks)
+        try c.encodeIfPresent(waves, forKey: .waves)
+        try c.encodeIfPresent(count, forKey: .count)
+        try c.encodeIfPresent(towers, forKey: .towers)
+        try c.encodeIfPresent(rings, forKey: .rings)
+        try c.encodeIfPresent(layers, forKey: .layers)
+        try c.encodeIfPresent(span, forKey: .span)
+        try c.encodeIfPresent(lanes, forKey: .lanes)
+        try c.encodeIfPresent(direction, forKey: .direction)
+        try c.encodeIfPresent(cx, forKey: .cx)
+        try c.encodeIfPresent(cy, forKey: .cy)
+        try c.encodeIfPresent(radius, forKey: .radius)
+        try c.encodeIfPresent(outer_radius, forKey: .outer_radius)
+        try c.encodeIfPresent(curvature, forKey: .curvature)
+        try c.encodeIfPresent(sun_offset, forKey: .sun_offset)
+        try c.encodeIfPresent(snow_line, forKey: .snow_line)
+        try c.encodeIfPresent(speed, forKey: .speed)
+        try c.encodeIfPresent(wave_speed, forKey: .wave_speed)
+        try c.encodeIfPresent(pulse_speed, forKey: .pulse_speed)
+        try c.encodeIfPresent(spin_speed, forKey: .spin_speed)
+        try c.encodeIfPresent(wind, forKey: .wind)
+        try c.encodeIfPresent(beacon, forKey: .beacon)
+        try c.encodeIfPresent(train, forKey: .train)
+        try c.encodeIfPresent(core_glow, forKey: .core_glow)
+        try c.encodeIfPresent(searchlight, forKey: .searchlight)
+    }
+}
+
+public struct DailySceneSpec: Codable, Equatable {
+    public let version: Int?
+    public let signature: String?
+    public let layers: [DailySceneLayer]
+
+    private struct FailableLayer: Decodable {
+        let value: DailySceneLayer?
+        init(from decoder: Decoder) {
+            self.value = try? DailySceneLayer(from: decoder)
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version, signature, layers
+    }
+
+    public init(version: Int? = 1, signature: String? = nil, layers: [DailySceneLayer] = []) {
+        self.version = version
+        self.signature = signature
+        self.layers = Array(layers.prefix(12))
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try? c.decodeIfPresent(Int.self, forKey: .version)
+        self.signature = (try? c.decodeIfPresent(String.self, forKey: .signature)).map { String($0.prefix(128)) }
+        var out: [DailySceneLayer] = []
+        if var arr = try? c.nestedUnkeyedContainer(forKey: .layers) {
+            var scanned = 0
+            while !arr.isAtEnd && out.count < 12 && scanned < 24 {
+                scanned += 1
+                if let item = try? arr.decode(FailableLayer.self).value, !item.type.isEmpty {
+                    out.append(item)
+                }
+            }
+        }
+        self.layers = out
+    }
+}
+
 public struct DailyArtDirection: Codable, Equatable {
     public let palette_family: String?
     public let light: String?
@@ -65,6 +302,7 @@ public struct DailyTheme: Codable {
     public let clock_style: String?
     public let palette: DailyPalette
     public let art_direction: DailyArtDirection?
+    public let scene_spec: DailySceneSpec?
     public let variation_id: String?
     public let totem_id: String?
     public let totem_rows: [String]?
@@ -92,6 +330,7 @@ public struct DailyTheme: Codable {
             clock_style: clock_style,
             palette: palette,
             art_direction: art_direction,
+            scene_spec: scene_spec,
             totem_rows: totem_rows,
             wallpaper_url: wallpaper_url,
             preview_url: preview_url,
@@ -119,6 +358,7 @@ public struct DailyArchiveEntry: Codable, Identifiable, Equatable {
     public let clock_style: String?
     public let palette: DailyPalette
     public let art_direction: DailyArtDirection?
+    public let scene_spec: DailySceneSpec?
     public let totem_rows: [String]?
     public let wallpaper_url: String?
     public let preview_url: String?
@@ -147,6 +387,7 @@ public struct DailyArchiveEntry: Codable, Identifiable, Equatable {
             clock_style: pickStr(remote.clock_style, clock_style),
             palette: remote.palette,
             art_direction: remote.art_direction ?? art_direction,
+            scene_spec: remote.scene_spec ?? scene_spec,
             totem_rows: remote.totem_rows ?? totem_rows,
             wallpaper_url: pickStr(remote.wallpaper_url, wallpaper_url),
             preview_url: pickStr(remote.preview_url, preview_url),
@@ -497,7 +738,8 @@ public enum DailyPulseStore {
     }
 
     public static func loadArchiveIndex() -> DailyArchiveIndex? {
-        guard let data = try? Data(contentsOf: archiveIndexURL) else { return nil }
+        guard let data = try? Data(contentsOf: archiveIndexURL),
+              data.count <= 2 * 1024 * 1024 else { return nil }
         return try? JSONDecoder().decode(DailyArchiveIndex.self, from: data)
     }
 
@@ -534,7 +776,8 @@ public enum DailyPulseStore {
 
     public static func loadArchivedTheme(date: String) -> DailyTheme? {
         guard let tURL = themeURL(for: date),
-              let data = try? Data(contentsOf: tURL) else { return nil }
+              let data = try? Data(contentsOf: tURL),
+              data.count <= 2 * 1024 * 1024 else { return nil }
         return try? JSONDecoder().decode(DailyTheme.self, from: data)
     }
 
@@ -649,7 +892,7 @@ public enum DailyPulseStore {
             if let tData = try? Data(contentsOf: tURL),
                tData.count <= 2 * 1024 * 1024,
                let theme = try? JSONDecoder().decode(DailyTheme.self, from: tData) {
-                let sig = "\(theme.date)|\(theme.scene_id ?? "")|\(fileStamp(tURL))|\(fileStamp(pURL))"
+                let sig = "\(theme.date)|\(theme.scene_id ?? "")|\(theme.scene_spec?.signature ?? "")|\(fileStamp(tURL))|\(fileStamp(pURL))"
                 return SaverPayload(theme: theme, wallpaper: nil, prefs: prefs, signature: sig)
             }
         }

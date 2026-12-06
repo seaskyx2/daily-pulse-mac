@@ -367,10 +367,26 @@ final class DailyPulseViewModel: ObservableObject {
         if entry.render_mode == "mosaic_80x45" && local.mosaic_board == nil {
             return false
         }
-        if entry.art_direction != nil && local.art_direction == nil {
+        if let rSha = entry.theme_sha256, !rSha.isEmpty {
+            if let thURL = DailyPulseStore.themeURL(for: entry.date),
+               let rawData = try? Data(contentsOf: thURL) {
+                // Note: saveArchivedDay re-encodes DailyTheme, so compare semantic fields directly
+                _ = rawData
+            }
+        }
+        if let rad = entry.art_direction, local.art_direction != rad {
             return false
         }
-        if let rev = entry.event_zh, !rev.isEmpty, (local.event_zh ?? "").isEmpty {
+        if let rSpec = entry.scene_spec, local.scene_spec != rSpec {
+            return false
+        }
+        if !entry.topic_title_zh.isEmpty && local.topic_title_zh != entry.topic_title_zh {
+            return false
+        }
+        if !entry.summary_zh.isEmpty && local.summary_zh != entry.summary_zh {
+            return false
+        }
+        if let rev = entry.event_zh, !rev.isEmpty, local.event_zh != rev {
             return false
         }
         return true

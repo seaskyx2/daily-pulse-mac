@@ -310,7 +310,12 @@ def _light_background(bg: RGB, light: str, r: int, c: int) -> RGB:
     return base
 
 
-def apply_art_direction(scene: Dict[str, Any], ad: Dict[str, Any], seed: str) -> Dict[str, Any]:
+def apply_art_direction(
+    scene: Dict[str, Any],
+    ad: Dict[str, Any],
+    seed: str,
+    tint_cap_override: Optional[float] = None,
+) -> Dict[str, Any]:
     """Mutate scene in-place according to a validated art direction."""
     ad = {
         "palette_family": ad.get("palette_family", "gallery_original") if isinstance(ad, dict) else "gallery_original",
@@ -362,7 +367,8 @@ def apply_art_direction(scene: Dict[str, Any], ad: Dict[str, Any], seed: str) ->
         bg = _hex_rgb(family["bg"])
         tint = family["tint"]
         fg = _hex_rgb(family["fg"])
-        strength = min(0.88, family["strength"] * TINT_CAP.get(sid, 1.0))
+        cap = tint_cap_override if tint_cap_override is not None else TINT_CAP.get(sid, 1.0)
+        strength = min(0.88, family["strength"] * cap)
         mist = ad["light"] == "mist"
         for r in range(ROWS):
             for c in range(COLS):
