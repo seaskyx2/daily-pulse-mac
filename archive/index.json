@@ -1,11 +1,58 @@
 {
-  "updated_at": "2026-12-05T11:17:47.732966+00:00",
+  "updated_at": "2026-12-06T03:59:48.405111+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 2,
+  "total_days": 3,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-06",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "orbital_horizon",
+      "totem_id": "ringed_planet",
+      "topic_title_zh": "银河造册",
+      "topic_title_en": "A Census of Starlight",
+      "kicker": "2026.12.06  ·  GAIA STAR CENSUS",
+      "summary_zh": "银河铺展如镜，二十亿星子在长夜各归其位",
+      "event_zh": "欧空局盖亚望远镜绘出银河系二十亿颗恒星的新星图",
+      "headline_raw": "Gaia unveils two-billion-star map of our galaxy and beyond",
+      "source_name": "ESA",
+      "source_url": "https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A1412",
+        "fg_hex": "#EAF5F1",
+        "accent_hex": "#6FD3B8"
+      },
+      "art_direction": {
+        "palette_family": "ink_jade",
+        "light": "moonlit",
+        "composition": "right_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "宣纸纤维上的星屑"
+      },
+      "totem_rows": [
+        ".........@.",
+        "...#####...",
+        "..#######.#",
+        "..#######..",
+        ".#######...",
+        "#######....",
+        "######.#...",
+        "..#####....",
+        ".#.........",
+        "...........",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-theme.json",
+      "wallpaper_sha256": "49a704a2a4b94791813fc583755a707d8bef49621b6c964e17cf7092818d638d",
+      "theme_sha256": "ea3fe508ee73d62284a094f89e18b2a9436e7a04813b411dfee30fd9fd40a576"
+    },
     {
       "date": "2026-12-05",
       "render_mode": "mosaic_80x45",
