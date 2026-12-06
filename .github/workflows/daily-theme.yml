@@ -63,6 +63,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ -f "dist/daily-pack/.preserved_noop" ]; then
+            echo "Existing curated theme for today is intact; skipping release clobber."
+            exit 0
+          fi
           TODAY="${{ steps.meta.outputs.today }}"
           MONTH="${{ steps.meta.outputs.month }}"
           ARCHIVE_TAG="archive-${MONTH}"

@@ -2,6 +2,7 @@ import Cocoa
 import CryptoKit
 import Darwin
 import Foundation
+import os
 
 public struct DailyPalette: Codable, Equatable {
     public let bg_hex: String
@@ -12,6 +13,31 @@ public struct DailyPalette: Codable, Equatable {
         self.bg_hex = bg_hex
         self.fg_hex = fg_hex
         self.accent_hex = accent_hex
+    }
+}
+
+public struct DailyArtDirection: Codable, Equatable {
+    public let palette_family: String?
+    public let light: String?
+    public let composition: String?
+    public let density: String?
+    public let mirror: Bool?
+    public let material_note: String?
+
+    public init(
+        palette_family: String? = nil,
+        light: String? = nil,
+        composition: String? = nil,
+        density: String? = nil,
+        mirror: Bool? = nil,
+        material_note: String? = nil
+    ) {
+        self.palette_family = palette_family
+        self.light = light
+        self.composition = composition
+        self.density = density
+        self.mirror = mirror
+        self.material_note = material_note
     }
 }
 
@@ -38,6 +64,8 @@ public struct DailyTheme: Codable {
     public let source_url: String?
     public let clock_style: String?
     public let palette: DailyPalette
+    public let art_direction: DailyArtDirection?
+    public let variation_id: String?
     public let totem_id: String?
     public let totem_rows: [String]?
     public let wallpaper_url: String?
@@ -57,11 +85,13 @@ public struct DailyTheme: Codable {
             topic_title_en: topic_title_en,
             kicker: kicker,
             summary_zh: summary_zh,
+            event_zh: event_zh,
             headline_raw: headline_raw,
             source_name: source_name,
             source_url: source_url,
             clock_style: clock_style,
             palette: palette,
+            art_direction: art_direction,
             totem_rows: totem_rows,
             wallpaper_url: wallpaper_url,
             preview_url: preview_url,
@@ -82,17 +112,49 @@ public struct DailyArchiveEntry: Codable, Identifiable, Equatable {
     public let topic_title_en: String
     public let kicker: String?
     public let summary_zh: String
+    public let event_zh: String?
     public let headline_raw: String?
     public let source_name: String?
     public let source_url: String?
     public let clock_style: String?
     public let palette: DailyPalette
+    public let art_direction: DailyArtDirection?
     public let totem_rows: [String]?
     public let wallpaper_url: String?
     public let preview_url: String?
     public let theme_url: String?
     public let wallpaper_sha256: String?
     public let theme_sha256: String?
+
+    public func merged(preferringRemote remote: DailyArchiveEntry) -> DailyArchiveEntry {
+        let pickStr: (String?, String?) -> String? = { rem, loc in
+            if let r = rem, !r.isEmpty { return r }
+            return loc
+        }
+        return DailyArchiveEntry(
+            date: date,
+            render_mode: pickStr(remote.render_mode, render_mode),
+            scene_id: pickStr(remote.scene_id, scene_id),
+            totem_id: pickStr(remote.totem_id, totem_id),
+            topic_title_zh: remote.topic_title_zh.isEmpty ? topic_title_zh : remote.topic_title_zh,
+            topic_title_en: remote.topic_title_en.isEmpty ? topic_title_en : remote.topic_title_en,
+            kicker: pickStr(remote.kicker, kicker),
+            summary_zh: remote.summary_zh.isEmpty ? summary_zh : remote.summary_zh,
+            event_zh: pickStr(remote.event_zh, event_zh),
+            headline_raw: pickStr(remote.headline_raw, headline_raw),
+            source_name: pickStr(remote.source_name, source_name),
+            source_url: pickStr(remote.source_url, source_url),
+            clock_style: pickStr(remote.clock_style, clock_style),
+            palette: remote.palette,
+            art_direction: remote.art_direction ?? art_direction,
+            totem_rows: remote.totem_rows ?? totem_rows,
+            wallpaper_url: pickStr(remote.wallpaper_url, wallpaper_url),
+            preview_url: pickStr(remote.preview_url, preview_url),
+            theme_url: pickStr(remote.theme_url, theme_url),
+            wallpaper_sha256: pickStr(remote.wallpaper_sha256, wallpaper_sha256),
+            theme_sha256: pickStr(remote.theme_sha256, theme_sha256)
+        )
+    }
 }
 
 public struct DailyArchiveIndex: Codable {
@@ -246,6 +308,8 @@ public extension NSColor {
 }
 
 public enum DailyPulseStore {
+    private static let log = Logger(subsystem: "com.dailypulse.macos", category: "store")
+
     public enum StoreError: LocalizedError {
         case embeddedSaverMissing
         case invalidDateKey(String)
@@ -425,7 +489,11 @@ public enum DailyPulseStore {
         if let data = try? JSONEncoder().encode(state) {
             try? data.write(to: stateURL, options: .atomic)
         }
-        try? syncSaverPrefs(state.saverPrefs)
+        do {
+            try syncSaverPrefs(state.saverPrefs)
+        } catch {
+            log.error("Failed to sync saver prefs: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     public static func loadArchiveIndex() -> DailyArchiveIndex? {
@@ -519,10 +587,15 @@ public enum DailyPulseStore {
     }
 
     public static func syncSaverPrefs(_ prefs: SaverPrefs) throws {
+        let data = try JSONEncoder().encode(prefs)
+        let fallbackCur = appSupportDir.appendingPathComponent("current", isDirectory: true)
+        try? FileManager.default.createDirectory(at: fallbackCur, withIntermediateDirectories: true)
+        try? data.write(to: fallbackCur.appendingPathComponent("prefs.json"), options: .atomic)
+
         guard ensureSafeSharedActiveDir(createIfMissing: true) else {
+            log.error("Unsafe shared directory ownership at \(sharedActiveDir.path, privacy: .public)")
             throw StoreError.unsafeSharedDirectory(sharedActiveDir.path)
         }
-        let data = try JSONEncoder().encode(prefs)
         try atomicWriteSharedFile(data, to: sharedActiveDir.appendingPathComponent("prefs.json"))
     }
 
@@ -533,13 +606,22 @@ public enum DailyPulseStore {
         }
         let themeData = try Data(contentsOf: srcTheme)
         let wpData = try Data(contentsOf: srcWP)
+        let prefsData = try JSONEncoder().encode(prefs)
+
+        // Maintain non-sandbox fallback copy under ~/Library/Application Support/DailyPulse/current
+        let fallbackCur = appSupportDir.appendingPathComponent("current", isDirectory: true)
+        try? FileManager.default.createDirectory(at: fallbackCur, withIntermediateDirectories: true)
+        try? wpData.write(to: fallbackCur.appendingPathComponent("wallpaper.png"), options: .atomic)
+        try? themeData.write(to: fallbackCur.appendingPathComponent("theme.json"), options: .atomic)
+        try? prefsData.write(to: fallbackCur.appendingPathComponent("prefs.json"), options: .atomic)
+
         guard ensureSafeSharedActiveDir(createIfMissing: true) else {
+            log.error("Unsafe shared directory ownership at \(sharedActiveDir.path, privacy: .public)")
             throw StoreError.unsafeSharedDirectory(sharedActiveDir.path)
         }
         // Write wallpaper first, then theme.json, then prefs.json atomically
         try atomicWriteSharedFile(wpData, to: sharedActiveDir.appendingPathComponent("wallpaper.png"))
         try atomicWriteSharedFile(themeData, to: sharedActiveDir.appendingPathComponent("theme.json"))
-        let prefsData = try JSONEncoder().encode(prefs)
         try atomicWriteSharedFile(prefsData, to: sharedActiveDir.appendingPathComponent("prefs.json"))
     }
 
@@ -555,21 +637,20 @@ public enum DailyPulseStore {
 
         for dir in candidates {
             let tURL = dir.appendingPathComponent("theme.json")
-            let wURL = dir.appendingPathComponent("wallpaper.png")
             let pURL = dir.appendingPathComponent("prefs.json")
 
             var prefs = SaverPrefs()
             if let pData = try? Data(contentsOf: pURL),
+               pData.count <= 64 * 1024,
                let decoded = try? JSONDecoder().decode(SaverPrefs.self, from: pData) {
                 prefs = decoded
             }
 
             if let tData = try? Data(contentsOf: tURL),
+               tData.count <= 2 * 1024 * 1024,
                let theme = try? JSONDecoder().decode(DailyTheme.self, from: tData) {
-                let needsBitmap = (theme.mosaic_board == nil) && !(theme.render_mode == "totem_11x11" && !(theme.totem_rows?.isEmpty ?? true))
-                let img = needsBitmap ? NSImage(contentsOf: wURL) : nil
-                let sig = "\(theme.date)|\(theme.scene_id ?? "")|\(fileStamp(tURL))|\(fileStamp(wURL))|\(fileStamp(pURL))"
-                return SaverPayload(theme: theme, wallpaper: img, prefs: prefs, signature: sig)
+                let sig = "\(theme.date)|\(theme.scene_id ?? "")|\(fileStamp(tURL))|\(fileStamp(pURL))"
+                return SaverPayload(theme: theme, wallpaper: nil, prefs: prefs, signature: sig)
             }
         }
         return SaverPayload(theme: nil, wallpaper: nil, prefs: SaverPrefs(), signature: "empty")

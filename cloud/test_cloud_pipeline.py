@@ -372,6 +372,89 @@ class CloudPipelineTests(unittest.TestCase):
         self.assertEqual(theme["art_direction"]["palette_family"], "glacier_mist")
         self.assertTrue(theme["art_direction"]["mirror"])
         self.assertIn("solar_term", theme["creative_brief"])
+        self.assertEqual(theme["curated_by"], "llm")
+
+    def test_same_day_fallback_does_not_overwrite_llm_curated_entry(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            idx_path = Path(tmp) / "index.json"
+            idx_path.write_text(
+                json.dumps(
+                    {
+                        "entries": [
+                            {
+                                "date": "2026-12-06",
+                                "scene_id": "orbital_horizon",
+                                "totem_id": "ringed_planet",
+                                "topic_title_zh": "银河造册",
+                                "topic_title_en": "A Census of Starlight",
+                                "kicker": "2026.12.06  ·  GAIA STAR CENSUS",
+                                "summary_zh": "银河铺展如镜，二十亿星子在长夜各归其位",
+                                "event_zh": "欧空局盖亚望远镜绘出银河系二十亿颗恒星的新星图",
+                                "headline_raw": "Gaia unveils two-billion-star map",
+                                "source_name": "ESA",
+                                "source_url": "https://www.esa.int/gaia",
+                                "art_direction": {
+                                    "palette_family": "ink_jade",
+                                    "light": "moonlit",
+                                    "composition": "right_third",
+                                    "density": "rich",
+                                    "mirror": False,
+                                },
+                                "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-wallpaper.png",
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            trends = [{"title": "Linux kernel patch update", "score": 120, "source": "HN", "url": "https://kernel.org/p"}]
+            with mock.patch("generate_daily_theme._call_llm_json", return_value=None):
+                fallback_cand = gdt.select_daily_mosaic_theme(trends, "2026-12-06", recent_entries=[])
+            self.assertEqual(fallback_cand["curated_by"], "fallback")
+            restored, already_pub = gdt._restore_curated_same_day_theme(fallback_cand, idx_path, "2026-12-06")
+            self.assertFalse(already_pub)
+            self.assertEqual(restored["scene_id"], "orbital_horizon")
+            self.assertEqual(restored["topic_title_zh"], "银河造册")
+            self.assertEqual(restored["event_zh"], "欧空局盖亚望远镜绘出银河系二十亿颗恒星的新星图")
+            self.assertEqual(restored["art_direction"]["palette_family"], "ink_jade")
+            self.assertEqual(restored["curated_by"], "llm")
+
+            # Edge cases: empty event_zh must fall back to prev's own headline_raw (never candidate's unrelated news),
+            # unhashable totem_id (e.g. list) and non-enum curated_by must not crash or leak.
+            idx_path.write_text(
+                json.dumps(
+                    {
+                        "entries": [
+                            {
+                                "date": "2026-12-06",
+                                "scene_id": "orbital_horizon",
+                                "totem_id": ["unhashable"],
+                                "topic_title_zh": "银河造册",
+                                "topic_title_en": "A Census of Starlight",
+                                "summary_zh": "银河铺展如镜，二十亿星子在长夜各归其位",
+                                "event_zh": "",
+                                "headline_raw": "Gaia unveils two-billion-star map",
+                                "source_name": "ESA",
+                                "source_url": "https://www.esa.int/gaia",
+                                "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-wallpaper.png",
+                                "wallpaper_sha256": "a" * 64,
+                                "theme_sha256": "b" * 64,
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            restored2, already_pub2 = gdt._restore_curated_same_day_theme(fallback_cand, idx_path, "2026-12-06")
+            self.assertTrue(already_pub2)
+            self.assertEqual(restored2["event_zh"], "Gaia unveils two-billion-star map")
+            self.assertNotIn("Linux kernel", restored2["event_zh"])
+            self.assertEqual(restored2["totem_id"], "ringed_planet")
+            self.assertEqual(restored2["curated_by"], "llm")
 
 
 if __name__ == "__main__":

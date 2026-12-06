@@ -166,13 +166,17 @@ final class DailyPulseViewModel: ObservableObject {
         ioQueue.async { [weak self] in
             guard let self = self else { return }
             var map: [String: DailyArchiveEntry] = [:]
-            if let idx = DailyPulseStore.loadArchiveIndex() {
-                for e in idx.entries where DailyPulseStore.isValidDateKey(e.date) {
-                    map[e.date] = e
-                }
-            }
             for e in DailyPulseStore.loadArchivedEntriesFromDisk() where DailyPulseStore.isValidDateKey(e.date) {
                 map[e.date] = e
+            }
+            if let idx = DailyPulseStore.loadArchiveIndex() {
+                for e in idx.entries where DailyPulseStore.isValidDateKey(e.date) {
+                    if let existing = map[e.date] {
+                        map[e.date] = existing.merged(preferringRemote: e)
+                    } else {
+                        map[e.date] = e
+                    }
+                }
             }
             let sorted = map.values.sorted { $0.date > $1.date }
             let count = DailyPulseStore.archivedDates().count
@@ -363,12 +367,23 @@ final class DailyPulseViewModel: ObservableObject {
         if entry.render_mode == "mosaic_80x45" && local.mosaic_board == nil {
             return false
         }
+        if entry.art_direction != nil && local.art_direction == nil {
+            return false
+        }
+        if let rev = entry.event_zh, !rev.isEmpty, (local.event_zh ?? "").isEmpty {
+            return false
+        }
         return true
     }
 
     func updateSaverPrefs(_ mutate: (inout SaverPrefs) -> Void) {
         mutate(&state.saverPrefs)
         DailyPulseStore.saveState(state)
+        do {
+            try DailyPulseStore.syncSaverPrefs(state.saverPrefs)
+        } catch {
+            statusMessage = "屏保设置同步失败：\(error.localizedDescription)"
+        }
     }
 
     func setAutoUpdateDaily(_ enabled: Bool) {
@@ -584,6 +599,7 @@ final class DailyPulseViewModel: ObservableObject {
                       let http = response as? HTTPURLResponse,
                       (200...299).contains(http.statusCode),
                       let data = data,
+                      data.count <= 2 * 1024 * 1024,
                       let idx = try? JSONDecoder().decode(DailyArchiveIndex.self, from: data) else {
                     return
                 }
@@ -617,6 +633,7 @@ final class DailyPulseViewModel: ObservableObject {
                 return
             }
             guard let data = data,
+                  data.count <= 2 * 1024 * 1024,
                   let manifest = try? JSONDecoder().decode(DailyManifest.self, from: data),
                   DailyPulseStore.isValidDateKey(manifest.latest.date) else {
                 DispatchQueue.main.async {
@@ -657,6 +674,9 @@ final class DailyPulseViewModel: ObservableObject {
                             self.selectedDate = latest.date
                             _ = self.activateDay(date: latest.date, updateStatus: "已更新今日主题：\(latest.date)")
                         } else {
+                            if self.state.syncScreensaver && self.state.activeDate == latest.date {
+                                try? DailyPulseStore.activateForSaver(date: latest.date, prefs: self.state.saverPrefs)
+                            }
                             self.statusMessage = "已静默归档新主题 (\(latest.date))"
                         }
                     case .failure(let dlErr):
@@ -672,10 +692,10 @@ final class DailyPulseViewModel: ObservableObject {
     private func mergeRecentManifest(latest: DailyArchiveEntry, recent: [DailyArchiveEntry]) {
         var map: [String: DailyArchiveEntry] = Dictionary(entries.map { ($0.date, $0) }, uniquingKeysWith: { _, new in new })
         if DailyPulseStore.isValidDateKey(latest.date) {
-            map[latest.date] = latest
+            map[latest.date] = map[latest.date]?.merged(preferringRemote: latest) ?? latest
         }
         for r in recent where DailyPulseStore.isValidDateKey(r.date) {
-            map[r.date] = r
+            map[r.date] = map[r.date]?.merged(preferringRemote: r) ?? r
         }
         entries = map.values.sorted { $0.date > $1.date }
         if selectedDate.isEmpty {
@@ -783,8 +803,8 @@ final class DailyPulseViewModel: ObservableObject {
                     fail(http.statusCode, "theme.json 下载失败 (HTTP \(http.statusCode))")
                     return
                 }
-                guard let tData = tData, !tData.isEmpty else {
-                    fail(9, "theme.json 为空")
+                guard let tData = tData, !tData.isEmpty, tData.count <= 2 * 1024 * 1024 else {
+                    fail(9, "theme.json 为空或超出大小限制")
                     return
                 }
                 if let expectedTSha = entry.theme_sha256, Self.isValidSha256Hex(expectedTSha) {
@@ -1007,10 +1027,20 @@ struct DailyPulsePopoverView: View {
 
             if let entry = entry {
                 HStack(alignment: .top, spacing: 8) {
-                    Text(entry.summary_zh)
-                        .font(.system(size: 12.5))
-                        .foregroundColor(.white.opacity(0.75))
-                        .lineLimit(2)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(entry.summary_zh)
+                            .font(.system(size: 12.5))
+                            .foregroundColor(.white.opacity(0.80))
+                            .lineLimit(2)
+                        if let ev = entry.event_zh?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !ev.isEmpty,
+                           ev != entry.summary_zh {
+                            Text("今日 · \(ev)")
+                                .font(.system(size: 10.5))
+                                .foregroundColor(.white.opacity(0.48))
+                                .lineLimit(1)
+                        }
+                    }
                     Spacer(minLength: 4)
                     if let src = entry.source_url,
                        let u = URL(string: src),
@@ -1271,8 +1301,8 @@ struct DailyPulsePopoverView: View {
                     )
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
-                        title: "屏保显示时钟与底部铭文",
-                        subtitle: "顶部像素时钟 + 底部美术馆展签解读",
+                        title: "屏保显示时钟与今日题签",
+                        subtitle: "全屏圆角像素时钟 + 呼吸隐现诗句与事件说明",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.showClock && vm.state.saverPrefs.showCaption },
                             set: { v in
@@ -1285,8 +1315,8 @@ struct DailyPulsePopoverView: View {
                     )
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
-                        title: "屏保场景动态像素光效",
-                        subtitle: "按每日主题叠加 80×45 网格流光、星轨与脉冲动效",
+                        title: "全屏圆角像素场景灵动演绎",
+                        subtitle: "80×45 满屏圆角像素实时流光、潮汐、星轨与脉冲",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.enableShimmer },
                             set: { v in vm.updateSaverPrefs { $0.enableShimmer = v } }

@@ -701,6 +701,7 @@ def select_daily_mosaic_theme(
                     "totem_rows": fallback_totem["rows"],
                     "art_direction": AD.validate_art_direction(picked.get("art_direction"), brief),
                     "creative_brief": {"season": brief["season"], "solar_term": brief["solar_term"]},
+                    "curated_by": "llm",
                 }
             print(f"[warn] LLM returned unknown or cooled-down scene_id '{sid}'; using deterministic fallback.", file=sys.stderr)
         except Exception as exc:
@@ -726,6 +727,7 @@ def select_daily_mosaic_theme(
         "totem_rows": fallback_totem["rows"],
         "art_direction": AD.default_art_direction(brief),
         "creative_brief": {"season": brief["season"], "solar_term": brief["solar_term"]},
+        "curated_by": "fallback",
     }
 
 
@@ -874,6 +876,72 @@ def _load_json_list_entries(path: Path) -> List[Dict[str, Any]]:
     return []
 
 
+def _restore_curated_same_day_theme(
+    candidate: Dict[str, Any],
+    index_path: Path,
+    date_str: str,
+) -> Tuple[Dict[str, Any], bool]:
+    """Prevent a same-day fallback rerun (e.g. transient LLM timeout) from clobbering an earlier LLM-curated entry."""
+    if candidate.get("curated_by") != "fallback":
+        return candidate, False
+    for prev in _load_json_list_entries(index_path):
+        if prev.get("date") != date_str or _is_placeholder_entry(prev):
+            continue
+        prev_curated = prev.get("curated_by")
+        if prev_curated not in (None, "llm"):
+            return candidate, False
+        sid = prev.get("scene_id")
+        if not isinstance(sid, str) or sid not in SCENE_META_BY_ID:
+            return candidate, False
+        meta = SCENE_META_BY_ID[sid]
+        base_copy = EDITORIAL_COPY_BY_SCENE[sid]
+        fallback_totem = TOTEM_BY_ID[meta["fallback_totem_id"]]
+        tid = prev.get("totem_id")
+        resolved_totem = TOTEM_BY_ID[tid] if (isinstance(tid, str) and tid in TOTEM_BY_ID) else fallback_totem
+        brief = AD.build_creative_brief(date_str, sid)
+
+        raw_headline = _clean_text(prev.get("headline_raw"), meta["name_en"], max_len=160)
+        safe_headline = raw_headline if is_safe_editorial_topic(raw_headline) else meta["name_en"]
+        raw_title_zh = _clean_text(prev.get("topic_title_zh"), base_copy["title_zh"], max_len=40)
+        safe_title_zh = raw_title_zh if is_safe_editorial_topic(raw_title_zh) else base_copy["title_zh"]
+        raw_title_en = _clean_text(prev.get("topic_title_en"), base_copy["title_en"], max_len=60)
+        safe_title_en = raw_title_en if is_safe_editorial_topic(raw_title_en) else base_copy["title_en"]
+        raw_summary = _clean_text(prev.get("summary_zh"), base_copy["summary_zh"], max_len=80)
+        safe_summary = raw_summary if is_safe_editorial_topic(raw_summary) else base_copy["summary_zh"]
+        raw_kicker = _clean_text(prev.get("kicker"), _format_kicker(date_str, base_copy["kicker_sub"]), max_len=64)
+        safe_kicker = raw_kicker if is_safe_editorial_topic(raw_kicker) else _format_kicker(date_str, base_copy["kicker_sub"])
+        raw_event = _clean_text(prev.get("event_zh"), "", max_len=80)
+        safe_event = raw_event if (raw_event and is_safe_editorial_topic(raw_event)) else safe_headline
+
+        print(f"[info] Preserving existing curated theme for {date_str} ('{sid}') instead of fallback overwrite.", file=sys.stderr)
+        already_published = bool(
+            isinstance(prev.get("wallpaper_sha256"), str)
+            and len(prev["wallpaper_sha256"]) == 64
+            and isinstance(prev.get("theme_sha256"), str)
+            and len(prev["theme_sha256"]) == 64
+        )
+        return {
+            "date": date_str,
+            "render_mode": "mosaic_80x45",
+            "scene_id": sid,
+            "totem_id": resolved_totem["id"],
+            "topic_title_zh": safe_title_zh,
+            "topic_title_en": safe_title_en,
+            "kicker": safe_kicker,
+            "summary_zh": safe_summary,
+            "event_zh": safe_event,
+            "headline_raw": safe_headline,
+            "source_name": _clean_text(prev.get("source_name"), meta["category"], max_len=40),
+            "source_url": _sanitize_http_url(prev.get("source_url"), "https://github.com"),
+            "palette": dict(meta["palette"]),
+            "totem_rows": resolved_totem["rows"],
+            "art_direction": AD.validate_art_direction(prev.get("art_direction"), brief),
+            "creative_brief": {"season": brief["season"], "solar_term": brief["solar_term"]},
+            "curated_by": "llm",
+        }, already_published
+    return candidate, False
+
+
 def _merge_entries(
     existing: List[Dict[str, Any]],
     new_entry: Dict[str, Any],
@@ -1002,6 +1070,10 @@ def main() -> None:
 
     mode = "totem" if (args.totem_id and args.mode == "mosaic" and not args.scene_id) else args.mode
 
+    noop_marker = out_dir / ".preserved_noop"
+    if noop_marker.exists():
+        noop_marker.unlink()
+
     if mode == "totem":
         if args.totem_id:
             t = TOTEM_BY_ID[args.totem_id]
@@ -1076,6 +1148,7 @@ def main() -> None:
                 "source_url": "https://github.com",
                 "palette": meta["palette"],
                 "totem_rows": fallback_totem["rows"],
+                "curated_by": "cli",
             }
         elif args.offline_demo:
             meta = SCENE_META_BY_ID["prism_cipher"]
@@ -1095,6 +1168,7 @@ def main() -> None:
                 "source_url": "https://github.com",
                 "palette": meta["palette"],
                 "totem_rows": fallback_totem["rows"],
+                "curated_by": "demo",
             }
         else:
             trends = fetch_global_trends()
@@ -1103,6 +1177,15 @@ def main() -> None:
             theme = select_daily_mosaic_theme(
                 trends, today, recent_scene_ids=recent_scene_ids, recent_entries=recent_entries
             )
+            has_cli_copy = any([args.title_zh, args.title_en, args.summary_zh, args.kicker, args.headline_raw, args.preview_out])
+            if not has_cli_copy:
+                theme, skip_republish = _restore_curated_same_day_theme(
+                    theme, Path(args.archive_dir) / "index.json", today
+                )
+                if skip_republish and Path(args.manifest).exists():
+                    noop_marker.write_text(f"{today}\n", encoding="utf-8")
+                    print(f"[ok] Existing published curated entry for {today} is intact; skipping republish.", file=sys.stderr)
+                    return
 
         if args.title_zh:
             theme["topic_title_zh"] = _clean_text(args.title_zh, theme["topic_title_zh"], max_len=40)
@@ -1195,6 +1278,7 @@ def main() -> None:
         "clock_style": clock_style,
         "palette": theme["palette"],
         "art_direction": theme.get("art_direction"),
+        "curated_by": theme.get("curated_by"),
         "totem_rows": theme["totem_rows"],
         "archive_tag": archive_tag,
         "wallpaper_url": theme["wallpaper_url"],
