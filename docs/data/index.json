@@ -1,11 +1,98 @@
 {
-  "updated_at": "2026-12-06T03:59:48.405111+00:00",
+  "updated_at": "2026-12-07T04:20:21.091907+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 3,
+  "total_days": 4,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-07",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "雾中蚀刻星环",
+      "topic_title_en": "Etching Stars in Copper Fog",
+      "kicker": "2026.12.07  ·  SINGULARITY IN MIST",
+      "summary_zh": "星环在铜雾里被逐一刻平，纸上留下一道裂隙",
+      "event_zh": "一份匿名论文用Lean形式化证明了奇点消解的定理。",
+      "headline_raw": "Anonymous Lean proof of resolution of singularities",
+      "source_name": "Hacker News",
+      "source_url": "https://www.math.ias.edu/~bhatt/resolutions/index.html",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#160C0C",
+        "fg_hex": "#F8EEEA",
+        "accent_hex": "#E8644A"
+      },
+      "art_direction": {
+        "palette_family": "vermilion_lacquer",
+        "light": "mist",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "黄铜蚀刻"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+cloud_bands+celestial_body+concentric_rings",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 28
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 22
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 16,
+            "max_row": 26,
+            "speed": 0.9
+          },
+          {
+            "type": "celestial_body",
+            "kind": "eclipse",
+            "cx": 16.75,
+            "cy": 13.0,
+            "radius": 4.6
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 40.0,
+            "cy": 24.0,
+            "rings": 3,
+            "outer_radius": 10.5,
+            "spin_speed": 0.6,
+            "core_glow": true
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-theme.json",
+      "wallpaper_sha256": "29b0b2248a45e92899f55c90f23b58c5d609c215117750956e94d7ab23312ba3",
+      "theme_sha256": "e76e54c587ca1c1df2fdbf586763bb5078d453daf69e0c95b6df4349ea7d6692"
+    },
     {
       "date": "2026-12-06",
       "render_mode": "mosaic_80x45",
