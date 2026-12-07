@@ -175,6 +175,49 @@ struct SaverEngineRegressionTests {
             assertCond(g.width >= 1 && g.height == 15 && g.coverage.count == g.width * g.height, "Invalid glyph metrics for \(ch)")
         }
 
-        print("[ok] All 7 DailyPulse v1.2.0 Saver Engine regression checks passed!")
+        // 8. Unordered NSWindow (occlusionState.contains(.visible) == false, simulating legacyScreenSaver.appex XPC window)
+        _ = NSApplication.shared
+        let remoteWin = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 640, height: 360),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        remoteWin.isReleasedWhenClosed = false
+        assertCond(!remoteWin.occlusionState.contains(.visible), "Expected unordered NSWindow to lack .visible occlusionState")
+        guard let hostedView = DailyPulseSaverView(frame: NSRect(x: 0, y: 0, width: 640, height: 360), isPreview: true) else {
+            fatalError("Failed to initialize hosted DailyPulseSaverView")
+        }
+        remoteWin.contentView = hostedView
+        hostedView.layoutSubtreeIfNeeded()
+        let tHostStart = CACurrentMediaTime()
+        hostedView.startAnimation()
+        for _ in 0..<10 {
+            hostedView.animateOneFrame()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.018))
+        }
+        let hostElapsed = CACurrentMediaTime() - tHostStart
+        assertCond(hostElapsed < 2.0, "Hosted rendering stalled on unordered NSWindow (\(hostElapsed)s)")
+        if MTLCreateSystemDefaultDevice() != nil {
+            let activeMetalLayer = hostedView.layer?.sublayers?.compactMap { $0 as? CAMetalLayer }.first
+            assertCond(activeMetalLayer != nil && activeMetalLayer?.isHidden == false, "Hosted CAMetalLayer must remain active and visible even when occlusionState lacks .visible")
+            assertCond(activeMetalLayer?.allowsNextDrawableTimeout == true, "allowsNextDrawableTimeout must be true to prevent main-thread deadlock")
+            assertCond(hostedView.livePresentedFrameCount >= 5, "Expected >= 5 live frames presented on unordered NSWindow, got \(hostedView.livePresentedFrameCount)")
+        }
+
+        // Hidden view guard must stop presentation cleanly
+        let countBeforeHide = hostedView.livePresentedFrameCount
+        hostedView.isHidden = true
+        for _ in 0..<4 {
+            hostedView.animateOneFrame()
+        }
+        assertCond(hostedView.livePresentedFrameCount == countBeforeHide, "Hidden view must not present new frames")
+
+        hostedView.stopAnimation()
+        assertCond((hostedView.layer?.sublayers?.compactMap { $0 as? CAMetalLayer }.isEmpty ?? true), "stopAnimation must tear down CAMetalLayer")
+        remoteWin.close()
+        remoteWin.contentView = nil
+
+        print("[ok] All 8 DailyPulse v1.2.1 Saver Engine regression checks passed!")
     }
 }

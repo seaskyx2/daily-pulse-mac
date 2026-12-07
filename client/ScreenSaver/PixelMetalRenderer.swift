@@ -337,12 +337,10 @@ final class PixelMetalRenderer {
     @discardableResult
     func renderToMetalLayer(
         _ metalLayer: CAMetalLayer,
-        rgbaBytes: [UInt8],
         cols: Int,
         rows: Int,
-        boardBg: (r: Int, g: Int, b: Int),
-        pose: PixelCameraPose,
-        time: Double
+        time: Double,
+        prepareFrame: () -> (rgbaBytes: [UInt8], boardBg: (r: Int, g: Int, b: Int), pose: PixelCameraPose)
     ) -> LiveRenderOutcome {
         guard let queue = commandQueue,
               let pso = pipelineState else {
@@ -363,7 +361,9 @@ final class PixelMetalRenderer {
                   let cmd = queue.makeCommandBuffer() else {
                 return .droppedTransient
             }
-            guard let gridTex = nextRingTextureAndUpload(rgbaBytes: rgbaBytes, cols: cols, rows: rows) else {
+
+            let frame = prepareFrame()
+            guard let gridTex = nextRingTextureAndUpload(rgbaBytes: frame.rgbaBytes, cols: cols, rows: rows) else {
                 return .unavailable
             }
 
@@ -373,8 +373,8 @@ final class PixelMetalRenderer {
                 viewHeight: dSize.height,
                 cols: cols,
                 rows: rows,
-                boardBg: boardBg,
-                pose: pose,
+                boardBg: frame.boardBg,
+                pose: frame.pose,
                 time: time
             )
 

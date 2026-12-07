@@ -232,6 +232,13 @@ public final class DailyPulseSaverView: ScreenSaverView {
     private var metalLayer: CAMetalLayer?
     private var rgbaBuffer: [UInt8] = [UInt8](repeating: 0, count: VirtualPixelCanvas.cellCount * 4)
     private let srgbSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    private var metalRuntimeFailed: Bool = false
+    private var isDisplayAsleep: Bool = false
+    private var transientDropBackoffUntil: CFTimeInterval = 0
+    private var sleepObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
+    internal private(set) var livePresentedFrameCount: Int = 0
+    internal private(set) var lastLiveRenderOutcome: PixelMetalRenderer.LiveRenderOutcome?
 
     public override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
@@ -247,18 +254,58 @@ public final class DailyPulseSaverView: ScreenSaverView {
         reloadCacheIfNeeded(force: true)
     }
 
+    deinit {
+        unregisterSleepObservers()
+    }
+
     public override var wantsUpdateLayer: Bool {
-        metalRenderer.isAvailable
+        metalRenderer.isAvailable && !metalRuntimeFailed
     }
 
     public override func updateLayer() {
-        _ = renderLiveMetalFrame()
+        guard window != nil,
+              !isHiddenOrHasHiddenAncestor,
+              !isDisplayAsleep,
+              metalRenderer.isAvailable,
+              !metalRuntimeFailed,
+              let mLayer = metalLayer else { return }
+        _ = presentToMetalLayer(mLayer)
+    }
+
+    private func registerSleepObservers() {
+        let nc = NSWorkspace.shared.notificationCenter
+        if sleepObserver == nil {
+            sleepObserver = nc.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.isDisplayAsleep = true
+            }
+        }
+        if wakeObserver == nil {
+            wakeObserver = nc.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self = self else { return }
+                self.isDisplayAsleep = false
+                self.transientDropBackoffUntil = 0
+                self.lastFrameMono = CACurrentMediaTime()
+            }
+        }
+    }
+
+    private func unregisterSleepObservers() {
+        let nc = NSWorkspace.shared.notificationCenter
+        if let obs = sleepObserver {
+            nc.removeObserver(obs)
+            sleepObserver = nil
+        }
+        if let obs = wakeObserver {
+            nc.removeObserver(obs)
+            wakeObserver = nil
+        }
     }
 
     private func teardownMetalLayer() {
         metalLayer?.removeFromSuperlayer()
         metalLayer = nil
         metalRenderer.releaseTransientResources()
+        transientDropBackoffUntil = 0
     }
 
     public override func viewDidMoveToWindow() {
@@ -273,34 +320,48 @@ public final class DailyPulseSaverView: ScreenSaverView {
     public override func layout() {
         super.layout()
         if window != nil {
-            _ = ensureMetalLayerConfigured()
+            let hadLayer = (metalLayer != nil)
+            if ensureMetalLayerConfigured() != nil && !hadLayer && !isHiddenOrHasHiddenAncestor && !isDisplayAsleep {
+                _ = renderLiveMetalFrame()
+            }
         }
     }
 
     public override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         if window != nil {
-            _ = ensureMetalLayerConfigured()
+            let hadLayer = (metalLayer != nil)
+            if ensureMetalLayerConfigured() != nil && !hadLayer && !isHiddenOrHasHiddenAncestor && !isDisplayAsleep {
+                _ = renderLiveMetalFrame()
+            }
         }
     }
 
     public override func startAnimation() {
         super.startAnimation()
+        isDisplayAsleep = (CGDisplayIsAsleep(CGMainDisplayID()) != 0)
+        transientDropBackoffUntil = 0
         lastFrameMono = CACurrentMediaTime()
+        registerSleepObservers()
         reloadCacheIfNeeded(force: true)
         if window != nil {
             _ = ensureMetalLayerConfigured()
+            if !isHiddenOrHasHiddenAncestor && !isDisplayAsleep {
+                _ = renderLiveMetalFrame()
+            }
         }
     }
 
     public override func stopAnimation() {
         super.stopAnimation()
+        unregisterSleepObservers()
         lastFrameMono = 0
         teardownMetalLayer()
     }
 
     private func ensureMetalLayerConfigured() -> CAMetalLayer? {
         guard metalRenderer.isAvailable,
+              !metalRuntimeFailed,
               let dev = metalRenderer.device,
               bounds.width.isFinite,
               bounds.height.isFinite,
@@ -324,7 +385,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
             created.framebufferOnly = true
             created.isOpaque = true
             created.presentsWithTransaction = false
-            created.allowsNextDrawableTimeout = false
+            created.allowsNextDrawableTimeout = true
             created.colorspace = srgbSpace
             created.contentsGravity = .resize
             created.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
@@ -429,7 +490,10 @@ public final class DailyPulseSaverView: ScreenSaverView {
         reloadCacheIfNeeded(force: false)
 
         if let win = window {
-            if !win.occlusionState.contains(.visible) {
+            if isHiddenOrHasHiddenAncestor || isDisplayAsleep || win.isMiniaturized {
+                return
+            }
+            if transientDropBackoffUntil > 0 && nowMono < transientDropBackoffUntil {
                 return
             }
             switch renderLiveMetalFrame() {
@@ -3928,21 +3992,37 @@ public final class DailyPulseSaverView: ScreenSaverView {
         return (vCanvas, pose)
     }
 
-    private func renderLiveMetalFrame() -> PixelMetalRenderer.LiveRenderOutcome {
-        guard metalRenderer.isAvailable else { return .unavailable }
-        guard let mLayer = ensureMetalLayerConfigured() else { return .droppedTransient }
-        let (vCanvas, pose) = composeVirtualFrame(at: elapsed)
-        vCanvas.packRGBA(into: &rgbaBuffer)
-        let bg = (vCanvas.boardBg.r, vCanvas.boardBg.g, vCanvas.boardBg.b)
-        return metalRenderer.renderToMetalLayer(
+    private func presentToMetalLayer(_ mLayer: CAMetalLayer) -> PixelMetalRenderer.LiveRenderOutcome {
+        let outcome = metalRenderer.renderToMetalLayer(
             mLayer,
-            rgbaBytes: rgbaBuffer,
             cols: VirtualPixelCanvas.cols,
             rows: VirtualPixelCanvas.rows,
-            boardBg: bg,
-            pose: pose,
             time: elapsed
-        )
+        ) {
+            let (vCanvas, pose) = composeVirtualFrame(at: elapsed)
+            vCanvas.packRGBA(into: &rgbaBuffer)
+            let bg = (vCanvas.boardBg.r, vCanvas.boardBg.g, vCanvas.boardBg.b)
+            return (rgbaBuffer, bg, pose)
+        }
+        lastLiveRenderOutcome = outcome
+        switch outcome {
+        case .presented:
+            livePresentedFrameCount += 1
+            transientDropBackoffUntil = 0
+        case .droppedTransient:
+            transientDropBackoffUntil = CACurrentMediaTime() + 0.5
+        case .unavailable:
+            metalRuntimeFailed = true
+            teardownMetalLayer()
+            needsDisplay = true
+        }
+        return outcome
+    }
+
+    private func renderLiveMetalFrame() -> PixelMetalRenderer.LiveRenderOutcome {
+        guard metalRenderer.isAvailable && !metalRuntimeFailed else { return .unavailable }
+        guard let mLayer = ensureMetalLayerConfigured() else { return .droppedTransient }
+        return presentToMetalLayer(mLayer)
     }
 
     public func renderSnapshotCGImage(
