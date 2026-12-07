@@ -169,15 +169,15 @@ final class PixelGlyphRasterizer {
 
         let font: NSFont = {
             if isASCII {
-                return NSFont.monospacedSystemFont(ofSize: CGFloat(clampedSize) * 0.94, weight: bold ? .heavy : .bold)
+                return NSFont.monospacedSystemFont(ofSize: CGFloat(clampedSize) * 0.94, weight: bold ? .bold : .medium)
             }
             let names = bold
-                ? ["PingFangSC-Semibold", "PingFangSC-Medium", "STHeitiSC-Medium"]
-                : ["PingFangSC-Medium", "PingFangSC-Regular", "STHeitiSC-Light"]
+                ? ["PingFangSC-Medium", "PingFangSC-Regular", "STHeitiSC-Medium"]
+                : ["PingFangSC-Regular", "PingFangSC-Medium", "STHeitiSC-Light"]
             for n in names {
-                if let f = NSFont(name: n, size: CGFloat(clampedSize) * 0.92) { return f }
+                if let f = NSFont(name: n, size: CGFloat(clampedSize) * 0.94) { return f }
             }
-            return NSFont.systemFont(ofSize: CGFloat(clampedSize) * 0.92, weight: bold ? .semibold : .medium)
+            return NSFont.systemFont(ofSize: CGFloat(clampedSize) * 0.94, weight: bold ? .medium : .regular)
         }()
 
         raw.withUnsafeMutableBytes { ptr in
@@ -241,12 +241,12 @@ final class PixelGlyphRasterizer {
             let srcRow = min(boxH - 1, startY + r)
             for c in 0..<w {
                 let v = (Double(raw[srcRow * boxW + (minX + c)]) / 255.0) * norm
-                // Quantize gently so core strokes hit crisp 0.92..1.0 while diagonals keep clean active-matrix steps
-                cov[r * w + c] = v < 0.22 ? 0.0 : min(1.0, pow(v, 0.78))
+                // Crisp threshold prevents stroke bridging inside complex CJK characters while keeping smooth diagonals
+                cov[r * w + c] = v < 0.28 ? 0.0 : min(1.0, pow(v, 1.02))
             }
         }
 
-        let gap = isASCII ? 1 : max(1, clampedSize >= 14 ? 2 : 1)
+        let gap = isASCII ? 1 : (clampedSize >= 16 ? 2 : 1)
         let adv = w + gap
         let built = Glyph(width: w, height: clampedSize, advance: adv, coverage: cov)
         cache[key] = built
@@ -254,11 +254,15 @@ final class PixelGlyphRasterizer {
     }
 
     func measureWidth(_ text: String, size: Int, bold: Bool = false) -> Int {
+        guard !text.isEmpty else { return 0 }
         var total = 0
+        var lastGap = 1
         for ch in text {
-            total += glyph(for: ch, size: size, bold: bold).advance
+            let g = glyph(for: ch, size: size, bold: bold)
+            total += g.advance
+            lastGap = g.advance - g.width
         }
-        return max(0, total - 1)
+        return max(0, total - max(0, lastGap))
     }
 }
 
@@ -363,20 +367,17 @@ final class MacintoshDirectorRig {
         if withManuscript {
             kf = [
                 ( 0.0,  80.0, 45.0, 1.00,  0.0,  0.0,  0.0),
-                // Shot 1: Scale in to Macintosh Pixel Manuscript keeping left margin & [□] close box fully in frame
-                ( 2.4,  62.0, 34.0, 1.42,  8.5, -5.2, -0.7),
-                ( 5.8,  72.0, 44.0, 1.34,  8.0, -1.6, -0.3),
-                ( 9.8,  76.0, 50.0, 1.30,  7.5, +2.4, +0.4),
-                (14.0,  76.0, 55.0, 1.30,  7.0, +1.8, +0.3),
-                // Frame mouse cursor glide & inverse drag-selection across full Title
-                (16.0,  68.0, 39.0, 1.34,  6.5, -2.5, -0.4),
-                (18.8,  70.0, 41.0, 1.32,  6.0, -1.8, -0.3),
-                // Shot 2: Manuscript dissolves -> Dive into 2.5D Macro Scenic Glide across living world
-                (22.6,  52.0, 55.0, 2.04, 11.6, -8.5, -1.2),
-                (31.5,  82.0, 48.0, 2.12, 11.0, +0.5,  0.0),
-                (40.2, 110.0, 41.0, 1.90,  9.6, +8.5, +1.2),
-                // Shot 3: Scale out smoothly to Orthographic Full-Screen Panorama + Live Sky Clock
-                (44.2,  80.0, 45.0, 1.00,  0.0,  0.0,  0.0),
+                // Shot 1 (0..11.6s): Gentle center push-in framing full compact Macintosh Manuscript & outer living sky/waves
+                ( 1.6,  78.0, 43.0, 1.18,  6.4, -3.2, -0.4),
+                ( 4.8,  80.0, 43.0, 1.18,  6.2,  0.0,  0.0),
+                ( 8.6,  81.5, 43.0, 1.18,  6.0, +2.6, +0.3),
+                (10.2,  80.0, 43.0, 1.15,  5.5, +1.2, +0.2),
+                // Shot 2 (11.6..38.0s): Manuscript dissolves -> Pure 2.5D Macro Scenic Glide across living world
+                (14.5,  52.0, 54.0, 2.02, 11.4, -8.5, -1.1),
+                (24.5,  84.0, 46.0, 2.12, 11.0, +0.6,  0.0),
+                (35.2, 112.0, 40.0, 1.92,  9.8, +8.5, +1.1),
+                // Shot 3 (38.0..56.0s): Scale out smoothly to Orthographic Full-Screen Panorama + Live Sky Clock
+                (40.5,  80.0, 45.0, 1.00,  0.0,  0.0,  0.0),
                 (56.0,  80.0, 45.0, 1.00,  0.0,  0.0,  0.0),
             ]
         } else {
@@ -404,7 +405,8 @@ final class MacintoshDirectorRig {
         let u = easeInOutSine((cycle - a.t) / span)
 
         let z = lerp(a.z, b.z, u)
-        let clkAlpha = 1.0 - smooth((z - 1.06) / 0.24)
+        // Fade out top sky clock cleanly below Shot 1's zoom (z >= 1.14) so there is zero ghost clock or bounce-back
+        let clkAlpha = 1.0 - smooth((z - 1.02) / 0.12)
         return PixelCameraPose(
             focusCol: lerp(a.cx, b.cx, u),
             focusRow: lerp(a.cy, b.cy, u),
@@ -455,23 +457,23 @@ final class MacintoshDirectorRig {
         let fam2 = palettes[ring[(baseIdx + 5) % ring.count]] ?? p0
 
         let cycle = posMod(elapsed, Self.cycleDuration)
-        // Ramp 1 (23.5..28.5s): Diagonal Down-Right fam0 -> fam1 (proj in 0.00..1.41)
-        if cycle < 23.5 {
+        // Ramp 1 (16.5..21.5s): Diagonal Down-Right fam0 -> fam1 (proj in 0.00..1.41)
+        if cycle < 16.5 {
             return ColorRampState(specA: fam0, specB: fam0, dirX: 1, dirY: 0, waveCenter: -2, active: false)
-        } else if cycle < 28.5 {
-            let p = (cycle - 23.5) / 5.0
+        } else if cycle < 21.5 {
+            let p = (cycle - 16.5) / 5.0
             return ColorRampState(specA: fam0, specB: fam1, dirX: 0.76, dirY: 0.65, waveCenter: -0.26 + p * 1.96, active: true)
-        } else if cycle < 33.5 {
+        } else if cycle < 28.5 {
             return ColorRampState(specA: fam1, specB: fam1, dirX: 1, dirY: 0, waveCenter: -2, active: false)
-        } else if cycle < 38.5 {
-            // Ramp 2 (33.5..38.5s): Right-to-Left fam1 -> fam2 (proj in -0.96..+0.28)
-            let p = (cycle - 33.5) / 5.0
+        } else if cycle < 33.5 {
+            // Ramp 2 (28.5..33.5s): Right-to-Left fam1 -> fam2 (proj in -0.96..+0.28)
+            let p = (cycle - 28.5) / 5.0
             return ColorRampState(specA: fam1, specB: fam2, dirX: -0.96, dirY: 0.28, waveCenter: -1.24 + p * 2.04, active: true)
-        } else if cycle < 45.5 {
+        } else if cycle < 43.5 {
             return ColorRampState(specA: fam2, specB: fam2, dirX: 1, dirY: 0, waveCenter: -2, active: false)
-        } else if cycle < 50.5 {
-            // Ramp 3 (45.5..50.5s): Top-to-Bottom fam2 -> fam0 (proj in 0.00..1.13)
-            let p = (cycle - 45.5) / 5.0
+        } else if cycle < 48.5 {
+            // Ramp 3 (43.5..48.5s): Top-to-Bottom fam2 -> fam0 (proj in 0.00..1.13)
+            let p = (cycle - 43.5) / 5.0
             return ColorRampState(specA: fam2, specB: fam0, dirX: 0.14, dirY: 0.99, waveCenter: -0.26 + p * 1.68, active: true)
         } else {
             return ColorRampState(specA: fam0, specB: fam0, dirX: 1, dirY: 0, waveCenter: -2, active: false)
@@ -505,30 +507,6 @@ final class MacintoshDirectorRig {
     }
 
     // MARK: - 3. Live Pixel Manuscript Window, Typewriter, Caret & Mouse Selection
-
-    private func splitPoemClauses(_ text: String) -> (String, String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let chars = Array(trimmed)
-        guard chars.count > 9 else { return (trimmed, "") }
-        let mid = Double(chars.count) * 0.5
-        let seps: Set<Character> = ["，", "、", "；", "：", ",", ";", " "]
-        var best: Int? = nil
-        for (i, ch) in chars.enumerated() where seps.contains(ch) {
-            let pos = i + 1
-            if pos < 3 || pos > chars.count - 3 { continue }
-            if let b = best {
-                if abs(Double(pos) - mid) < abs(Double(b) - mid) {
-                    best = pos
-                }
-            } else {
-                best = pos
-            }
-        }
-        let splitIdx = best ?? min(chars.count - 2, max(4, chars.count / 2))
-        let c1 = String(chars[0..<splitIdx]).trimmingCharacters(in: .whitespaces)
-        let c2 = String(chars[splitIdx...]).trimmingCharacters(in: .whitespaces)
-        return (c1, c2)
-    }
 
     private func typedCount(for chars: [Character], localTime: Double, duration: Double) -> Int {
         if localTime <= 0 || chars.isEmpty { return 0 }
@@ -639,6 +617,28 @@ final class MacintoshDirectorRig {
         }
     }
 
+    private func fitTextWithEllipsis(_ rawLine: String, size: Int, bold: Bool, maxWidth: Int) -> String {
+        if rasterizer.measureWidth(rawLine, size: size, bold: bold) <= maxWidth {
+            return rawLine
+        }
+        var fitted = ""
+        var accW = 0
+        let ellW = rasterizer.glyph(for: "…", size: size, bold: bold).width
+        let chars = Array(rawLine)
+        for (idx, ch) in chars.enumerated() {
+            let g = rasterizer.glyph(for: ch, size: size, bold: bold)
+            let isLast = (idx == chars.count - 1)
+            let projectedEnd = accW + g.width + (isLast ? 0 : (g.advance - g.width) + ellW)
+            if projectedEnd > maxWidth && !fitted.isEmpty {
+                fitted.append("…")
+                return fitted
+            }
+            fitted.append(ch)
+            accW += g.advance
+        }
+        return fitted
+    }
+
     func overlayManuscriptIfActive(
         on cv: inout VirtualPixelCanvas,
         title: String,
@@ -651,54 +651,53 @@ final class MacintoshDirectorRig {
         elapsed: Double
     ) {
         guard showCaption, (!title.isEmpty || !poem.isEmpty) else { return }
+        let heroSource: String
+        if !title.isEmpty {
+            heroSource = title
+        } else {
+            let clauseEnders: Set<Character> = ["，", "。", "、", "；", ",", ";"]
+            if let cutIdx = poem.firstIndex(where: { clauseEnders.contains($0) }),
+               poem.distance(from: poem.startIndex, to: cutIdx) >= 3 {
+                heroSource = String(poem[..<cutIdx])
+            } else {
+                heroSource = poem
+            }
+        }
 
         if !animated {
-            // Calm single-line pixel header strip at bottom when animation is disabled
-            let rawLine = (title.isEmpty || title == poem) ? (poem.isEmpty ? title : poem) : (poem.isEmpty ? title : "\(title) · \(poem)")
-            let maxW = 142
-            var fitted = ""
-            var accW = 0
-            let ellW = rasterizer.glyph(for: "…", size: 11, bold: false).advance
-            let rawChars = Array(rawLine)
-            for (idx, ch) in rawChars.enumerated() {
-                let gw = rasterizer.glyph(for: ch, size: 11, bold: false).advance
-                let remNeedsEllipsis = idx < rawChars.count - 1
-                if accW + gw + (remNeedsEllipsis ? ellW : 0) > maxW && !fitted.isEmpty {
-                    fitted.append("…")
-                    break
-                }
-                fitted.append(ch)
-                accW += gw
-            }
-            let w = min(maxW, rasterizer.measureWidth(fitted, size: 11, bold: false))
+            // Calm single-line crisp large title strip at bottom when animation is disabled
+            let staticSize = 14
+            let maxW = 140
+            let fitted = fitTextWithEllipsis(heroSource, size: staticSize, bold: false, maxWidth: maxW)
+            let w = min(maxW, rasterizer.measureWidth(fitted, size: staticSize, bold: false))
             let sx = max(8, (VirtualPixelCanvas.cols - w) / 2)
-            let pillL = max(4, sx - 4)
-            let pillR = min(VirtualPixelCanvas.cols - 5, sx + w + 3)
+            let pillL = max(4, sx - 5)
+            let pillR = min(VirtualPixelCanvas.cols - 5, sx + w + 4)
             let veilBg = cv.boardBg.mixed(with: PixelRGB(10, 14, 22), t: 0.72)
-            for r in 73...86 {
+            for r in 69...86 {
                 for c in pillL...pillR {
                     cv.set(r, c, cv.colorAt(r, c).mixed(with: veilBg, t: 0.78), min(cv.litAt(r, c), 0.14))
                 }
             }
-            _ = drawPixelString(fitted, visibleCount: fitted.count, xStart: sx, yTop: 75, size: 11, bold: false, color: cv.fg, clipMinC: pillL, clipMaxC: pillR, in: &cv, ditherLimit: 2.0)
+            _ = drawPixelString(fitted, visibleCount: fitted.count, xStart: sx, yTop: 71, size: staticSize, bold: false, color: cv.fg, clipMinC: pillL, clipMaxC: pillR, in: &cv, ditherLimit: 2.0)
             return
         }
 
         let cycle = posMod(elapsed, Self.cycleDuration)
-        guard cycle < 20.8 else { return }
+        guard cycle < 11.6 else { return }
 
-        // Bayer ordered-dither dissolve in (0.0..1.1s) and dissolve out (19.1..20.8s)
+        // Bayer ordered-dither dissolve in (0.0..1.0s) and dissolve out (9.8..11.6s)
         let ditherLimit: Double
-        if cycle < 1.1 {
-            ditherLimit = cycle / 1.1
-        } else if cycle > 19.1 {
-            ditherLimit = max(0.0, (20.8 - cycle) / 1.7)
+        if cycle < 1.0 {
+            ditherLimit = cycle / 1.0
+        } else if cycle > 9.8 {
+            ditherLimit = max(0.0, (11.6 - cycle) / 1.8)
         } else {
             ditherLimit = 2.0
         }
         guard ditherLimit > 0.02 else { return }
 
-        let wL = 12, wR = 147, wT = 12, wB = 80
+        let wL = 12, wR = 147, wT = 22, wB = 64
         let innerL = wL + 6, innerR = wR - 6
 
         // 1. Recessed pixel drop shadow (+2, +2)
@@ -728,9 +727,6 @@ final class MacintoshDirectorRig {
                     let barFill = sheetBg.mixed(with: cv.fg, t: 0.06)
                     let isPinstripe = (r == wT + 3 || r == wT + 5) && (c >= wL + 9 && c <= wR - 4)
                     cv.set(r, c, isPinstripe ? borderCol.mixed(with: sheetBg, t: 0.42) : barFill, isPinstripe ? 0.38 : 0.18)
-                } else if r == 65 && c >= innerL && c <= innerR && (c % 2 == 0) {
-                    // Delicate dotted separator above plain-language news prompt
-                    cv.set(r, c, borderCol.mixed(with: sheetBg, t: 0.35), 0.34)
                 } else {
                     // Keep 12% of live background stars/aurora breathing faintly through the dark card
                     let tinted = sheetBg.mixed(with: cv.colorAt(r, c), t: 0.12)
@@ -763,49 +759,38 @@ final class MacintoshDirectorRig {
         }
         _ = drawPixelString(headerTag, visibleCount: headerTag.count, xStart: hx, yTop: wT + 1, size: 7, bold: true, color: cv.fg.mixed(with: cv.acc, t: 0.35), clipMinC: wL + 9, clipMaxC: wR - 3, in: &cv, ditherLimit: ditherLimit)
 
-        // 3. Stage-by-Stage Human-Cadence Pixel Typewriter
-        let heroTitle = title.isEmpty ? (poem.isEmpty ? "每日脉搏" : poem) : title
-        let distinctPoem = (poem == heroTitle) ? "" : poem
-        let (clause1, clause2) = distinctPoem.isEmpty ? ("", "") : splitPoemClauses(distinctPoem)
-        let promptEvent = event.isEmpty ? "" : "› 今日 · \(event)"
+        // 3. Single Large Centered Headline Typewriter (14-20px crisp strokes matching Apple "Hello." pacing)
+        let availLineW = innerR - innerL - 2
+        var titleSize = 14
+        for candidate in [20, 18, 16, 14] {
+            if rasterizer.measureWidth(heroSource, size: candidate, bold: false) <= availLineW {
+                titleSize = candidate
+                break
+            }
+        }
+        let heroTitle = fitTextWithEllipsis(heroSource, size: titleSize, bold: false, maxWidth: availLineW)
 
         let titleChars = Array(heroTitle)
-        let c1Chars = Array(clause1)
-        let c2Chars = Array(clause2)
-        let evChars = Array(promptEvent)
-
-        let c1Start = 3.65
-        let c2Start = clause1.isEmpty ? c1Start : 6.85
-        let evStart = clause1.isEmpty ? 3.85 : (clause2.isEmpty ? 6.95 : 9.85)
-
-        let titleCount = typedCount(for: titleChars, localTime: cycle - 1.15, duration: 2.15)
-        let c1Count = typedCount(for: c1Chars, localTime: cycle - c1Start, duration: 2.85)
-        let c2Count = typedCount(for: c2Chars, localTime: cycle - c2Start, duration: 2.65)
-        let evCount = typedCount(for: evChars, localTime: cycle - evStart, duration: 4.15)
-
-        let availLineW = innerR - innerL
-        let titleSize = rasterizer.measureWidth(heroTitle, size: 15, bold: true) <= availLineW ? 15 : 13
-        let maxClauseLen = max(c1Chars.count, c2Chars.count)
-        let poemSize: Int = maxClauseLen >= 12 ? 10 : (maxClauseLen >= 10 ? 11 : 12)
-
-        // Inverse drag-selection window on Title during 15.35s .. 19.1s
-        var highlightMaxCol: Int? = nil
-        let titleFullW = rasterizer.measureWidth(heroTitle, size: titleSize, bold: true)
-        let titleStartCol = innerL
+        let titleCount = typedCount(for: titleChars, localTime: cycle - 1.0, duration: 3.4)
+        let titleFullW = min(availLineW, rasterizer.measureWidth(heroTitle, size: titleSize, bold: false))
+        let titleStartCol = innerL + max(0, (availLineW - titleFullW) / 2)
         let titleEndCol = min(innerR, titleStartCol + titleFullW)
+        let titleTopRow = titleBarBot + 1 + max(2, ((wB - titleBarBot - 1) - titleSize) / 2)
 
-        if cycle >= 15.35 {
-            let selProg = easeInOutSine(min(1.0, (cycle - 15.35) / 1.65))
+        // Inverse drag-selection window on Title during 6.4s .. 9.8s
+        var highlightMaxCol: Int? = nil
+        if cycle >= 6.4 {
+            let selProg = easeInOutSine(min(1.0, (cycle - 6.4) / 1.8))
             highlightMaxCol = titleStartCol + Int((Double(max(1, titleEndCol - titleStartCol)) * selProg).rounded())
             // Pad 1 pixel row above, below, and 1px left margin of title for a flush Macintosh selection bar
             if let hMax = highlightMaxCol, hMax > titleStartCol {
-                for padR in [22, 23 + titleSize] {
+                for padR in [titleTopRow - 1, titleTopRow + titleSize] {
                     for cc in (titleStartCol - 1)...min(innerR, hMax) where Self.bayer4x4[padR & 3][cc & 3] < ditherLimit {
                         cv.set(padR, cc, cv.acc, 0.94)
                     }
                 }
                 let leftPadC = titleStartCol - 1
-                for rr in 23..<(23 + titleSize) where Self.bayer4x4[rr & 3][leftPadC & 3] < ditherLimit {
+                for rr in titleTopRow..<(titleTopRow + titleSize) where Self.bayer4x4[rr & 3][leftPadC & 3] < ditherLimit {
                     cv.set(rr, leftPadC, cv.acc, 0.94)
                 }
             }
@@ -816,9 +801,9 @@ final class MacintoshDirectorRig {
             heroTitle,
             visibleCount: titleCount,
             xStart: titleStartCol,
-            yTop: 23,
+            yTop: titleTopRow,
             size: titleSize,
-            bold: true,
+            bold: false,
             color: cv.fg,
             clipMinC: innerL - 1,
             clipMaxC: innerR,
@@ -829,103 +814,14 @@ final class MacintoshDirectorRig {
             ditherLimit: ditherLimit
         )
 
-        let c1PartialW = rasterizer.measureWidth(String(c1Chars.prefix(c1Count)), size: poemSize, bold: false)
-        let c1Shift = max(0, c1PartialW - (availLineW - 2))
-        let c1Res = drawPixelString(
-            clause1,
-            visibleCount: c1Count,
-            xStart: innerL - c1Shift,
-            yTop: 40,
-            size: poemSize,
-            bold: false,
-            color: cv.fg.mixed(with: cv.acc, t: 0.14),
-            clipMinC: innerL,
-            clipMaxC: innerR,
-            in: &cv,
-            ditherLimit: ditherLimit
-        )
-
-        var c2EndCol = innerL
-        if !clause2.isEmpty {
-            let c2PartialW = rasterizer.measureWidth(String(c2Chars.prefix(c2Count)), size: poemSize, bold: false)
-            let c2Shift = max(0, c2PartialW - (availLineW - 2))
-            let c2Res = drawPixelString(
-                clause2,
-                visibleCount: c2Count,
-                xStart: innerL - c2Shift,
-                yTop: 53,
-                size: poemSize,
-                bold: false,
-                color: cv.fg.mixed(with: cv.acc, t: 0.14),
-                clipMinC: innerL,
-                clipMaxC: innerR,
-                in: &cv,
-                ditherLimit: ditherLimit
-            )
-            c2EndCol = c2Res.endCol
-        }
-
-        // Typewriter carriage scroll for plain-language event line so 11px characters never squish or truncate!
-        var evCaretCol = innerL
-        if !promptEvent.isEmpty && evCount > 0 {
-            let partialStr = String(evChars.prefix(evCount))
-            let partialW = rasterizer.measureWidth(partialStr, size: 11, bold: false)
-            let availW = innerR - innerL - 3
-            let scrollShift: Int
-            if cycle < 14.2 {
-                scrollShift = max(0, partialW - availW)
-            } else {
-                // Smoothly scroll back toward beginning after typing completes
-                let maxShift = max(0, partialW - availW)
-                let backP = easeInOutSine(min(1.0, (cycle - 14.2) / 2.2))
-                scrollShift = Int((Double(maxShift) * (1.0 - backP)).rounded())
-            }
-            let evRes = drawPixelString(
-                promptEvent,
-                visibleCount: evCount,
-                xStart: innerL - scrollShift,
-                yTop: 67,
-                size: 11,
-                bold: false,
-                color: cv.fg.mixed(with: cv.boardBg, t: 0.22),
-                clipMinC: innerL,
-                clipMaxC: innerR,
-                in: &cv,
-                ditherLimit: ditherLimit
-            )
-            evCaretCol = min(innerR, max(innerL, evRes.endCol))
-        }
-
-        // 4. Blinking Active Pixel Caret following current active typing line
-        let evEnd = evStart + 4.35
-        if cycle >= 1.0 && cycle < 14.5 {
-            let caretC: Int
-            let caretY: Int
-            let caretH: Int
-            if cycle < c1Start || (clause1.isEmpty && promptEvent.isEmpty) {
-                caretC = min(innerR, tRes.endCol + 1)
-                caretY = 23; caretH = titleSize
-            } else if !clause1.isEmpty && cycle < (clause2.isEmpty ? evStart : c2Start) {
-                caretC = min(innerR, c1Res.endCol + 1)
-                caretY = 40; caretH = poemSize
-            } else if !clause2.isEmpty && cycle < evStart {
-                caretC = min(innerR, c2EndCol + 1)
-                caretY = 53; caretH = poemSize
-            } else if !promptEvent.isEmpty {
-                caretC = min(innerR, evCaretCol + 1)
-                caretY = 67; caretH = 11
-            } else {
-                caretC = min(innerR, (clause2.isEmpty ? c1Res.endCol : c2EndCol) + 1)
-                caretY = clause2.isEmpty ? 40 : 53; caretH = poemSize
-            }
-            let activelyTyping = (cycle < 3.35)
-                || (!clause1.isEmpty && cycle >= c1Start && cycle < c1Start + 2.9)
-                || (!clause2.isEmpty && cycle >= c2Start && cycle < c2Start + 2.7)
-                || (!promptEvent.isEmpty && cycle >= evStart && cycle < evEnd - 0.2)
+        // 4. Blinking Active Pixel Caret during typing + pause (1.0s .. 5.5s)
+        if cycle >= 1.0 && cycle < 5.5 {
+            let caretC = min(innerR, tRes.endCol + 1)
+            let activelyTyping = (cycle < 4.4)
             drawCaret(
                 col: caretC,
-                yTop: caretY,
-                height: caretH,
+                yTop: titleTopRow,
+                height: titleSize,
                 color: cv.acc,
                 elapsed: activelyTyping ? 0.1 : elapsed,
                 ditherLimit: ditherLimit,
@@ -933,24 +829,25 @@ final class MacintoshDirectorRig {
             )
         }
 
-        // 5. Classic Macintosh Arrow -> I-Beam Cursor Glide & Drag Selection (14.4s .. 19.0s)
-        if cycle >= 14.4 && cycle <= 19.0 {
-            if cycle < 15.35 {
+        // 5. Classic Macintosh Arrow -> I-Beam Cursor Glide & Drag Selection (5.4s .. 9.8s)
+        if cycle >= 5.4 && cycle <= 9.8 {
+            let midRow = titleTopRow + titleSize / 2
+            if cycle < 6.4 {
                 // Arrow glides from lower-right corner up to Title start
-                let p = easeInOutSine((cycle - 14.4) / 0.95)
-                let cr = Int(lerp(74.0, 29.0, p).rounded())
-                let cc = Int(lerp(132.0, Double(titleStartCol), p).rounded())
+                let p = easeInOutSine((cycle - 5.4) / 1.0)
+                let cr = Int(lerp(Double(wB - 4), Double(midRow), p).rounded())
+                let cc = Int(lerp(Double(innerR - 4), Double(titleStartCol), p).rounded())
                 drawCursorSprite(Self.macArrowSprite, tipRow: cr, tipCol: cc, accent: cv.acc, isIBeam: false, in: &cv)
-            } else if cycle < 17.3 {
+            } else if cycle < 8.2 {
                 // I-Beam drags across Title
-                let p = easeInOutSine(min(1.0, (cycle - 15.35) / 1.65))
+                let p = easeInOutSine(min(1.0, (cycle - 6.4) / 1.8))
                 let cc = titleStartCol + Int((Double(max(1, titleEndCol - titleStartCol)) * p).rounded())
-                drawCursorSprite(Self.macIBeamSprite, tipRow: 23 + titleSize / 2, tipCol: cc, accent: cv.acc, isIBeam: true, in: &cv)
+                drawCursorSprite(Self.macIBeamSprite, tipRow: midRow, tipCol: cc, accent: cv.acc, isIBeam: true, in: &cv)
             } else {
                 // Arrow rests gently to the right of the highlighted Title
-                let p = easeInOutSine(min(1.0, (cycle - 17.3) / 0.85))
-                let cr = Int(lerp(30.0, 35.0, p).rounded())
-                let cc = Int(lerp(Double(titleEndCol + 2), Double(min(innerR - 6, titleEndCol + 9)), p).rounded())
+                let p = easeInOutSine(min(1.0, (cycle - 8.2) / 0.8))
+                let cr = Int(lerp(Double(midRow), Double(min(wB - 17, midRow + 3)), p).rounded())
+                let cc = Int(lerp(Double(titleEndCol + 2), Double(min(innerR - 9, titleEndCol + 6)), p).rounded())
                 drawCursorSprite(Self.macArrowSprite, tipRow: cr, tipCol: cc, accent: cv.acc, isIBeam: false, in: &cv)
             }
         }

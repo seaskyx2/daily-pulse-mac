@@ -72,7 +72,7 @@ struct SaverEngineRegressionTests {
         let composedTheme = try JSONDecoder().decode(DailyTheme.self, from: composedJSON)
         let composedPayload = SaverPayload(theme: composedTheme, wallpaper: nil, prefs: SaverPrefs(), signature: "sig-composed")
 
-        for boundary in [1.92, 23.50, 28.50, 33.50, 38.50, 43.10, 45.50, 50.50] {
+        for boundary in [0.95, 1.05, 9.80, 11.60, 16.50, 21.50, 28.50, 33.50, 39.80, 43.50, 48.50, 56.00] {
             guard let before = view.renderSnapshotCGImage(width: 640, height: 360, elapsedOverride: boundary - 0.0005, payloadOverride: composedPayload),
                   let after = view.renderSnapshotCGImage(width: 640, height: 360, elapsedOverride: boundary + 0.0005, payloadOverride: composedPayload) else {
                 fatalError("Render nil at boundary \(boundary)")
@@ -81,7 +81,7 @@ struct SaverEngineRegressionTests {
             assertCond(delta < 2.2, "Composed stage pop detected across t=\(boundary)s (mean delta = \(delta))")
         }
 
-        // 3. Fallback mosaic_board continuity at 23.5s & 50.5s + anti-double-mirror check
+        // 3. Fallback mosaic_board continuity at 16.5s & 48.5s + anti-double-mirror check
         let boardCells = (0..<45).map { r in (0..<80).map { c in c < 20 ? 1 : ((r + c) % 2) } }
         let litRows = (0..<45).map { _ in String(repeating: "7", count: 20) + String(repeating: "1", count: 60) }
         let board = MosaicBoardData(cols: 80, rows: 45, board_bg: "#0A1412", palette_hexes: ["#0A1412", "#6FD3B8"], cells: boardCells, lit_rows: litRows)
@@ -112,7 +112,7 @@ struct SaverEngineRegressionTests {
             mosaic_board: board
         )
         let fbPayload = SaverPayload(theme: fallbackTheme, wallpaper: nil, prefs: SaverPrefs(), signature: "sig-fb")
-        for boundary in [23.50, 50.50] {
+        for boundary in [16.50, 48.50] {
             guard let before = view.renderSnapshotCGImage(width: 640, height: 360, elapsedOverride: boundary - 0.0005, payloadOverride: fbPayload),
                   let after = view.renderSnapshotCGImage(width: 640, height: 360, elapsedOverride: boundary + 0.0005, payloadOverride: fbPayload) else {
                 fatalError("Fallback render nil at \(boundary)")
@@ -218,6 +218,26 @@ struct SaverEngineRegressionTests {
         remoteWin.close()
         remoteWin.contentView = nil
 
-        print("[ok] All 8 DailyPulse v1.2.1 Saver Engine regression checks passed!")
+        // 9. Director clockAlpha zero during Shot 1 manuscript + extreme title edge cases (1-char, 24-char, empty-title poem fallback, ASCII)
+        let dirRig = MacintoshDirectorRig()
+        for shot1T in [1.6, 4.0, 7.4, 10.2] {
+            let p = dirRig.cameraPose(at: shot1T, showCaption: true, hasText: true, animated: true)
+            assertCond(p.clockAlpha == 0.0, "Shot 1 clockAlpha must be 0.0 at t=\(shot1T)s to avoid ghost clock, got \(p.clockAlpha)")
+        }
+        assertCond(dirRig.cameraPose(at: 48.0, showCaption: true, hasText: true, animated: true).clockAlpha == 1.0, "Shot 3 panorama clockAlpha must be 1.0")
+
+        for (caseTitle, casePoem) in [
+            ("星", ""),
+            ("一二三四五六七八九十一二三四五六七八九十甲乙丙丁", ""),
+            ("", "星环在铜雾里被逐一刻平，纸上留下一道裂隙"),
+            ("Quantum Synchronicity Bridge", "Subsea link"),
+            ("", ""),
+        ] {
+            var canvas = VirtualPixelCanvas(bg: .hex("#0A1412"))
+            dirRig.overlayManuscriptIfActive(on: &canvas, title: caseTitle, poem: casePoem, event: "", dateStr: "2026-12-07", timeStr: "20:20", showCaption: true, animated: true, elapsed: 8.8)
+            dirRig.overlayManuscriptIfActive(on: &canvas, title: caseTitle, poem: casePoem, event: "", dateStr: "2026-12-07", timeStr: "20:20", showCaption: true, animated: false, elapsed: 0.0)
+        }
+
+        print("[ok] All 9 DailyPulse v1.2.2 Saver Engine regression checks passed!")
     }
 }
