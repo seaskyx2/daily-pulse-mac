@@ -19,8 +19,9 @@ public final class DailyPulseSaverView: ScreenSaverView {
         }
 
         static func hex(_ raw: String, fallback: RGB = RGB(11, 15, 23)) -> RGB {
+            guard raw.utf8.count <= 32 else { return fallback }
             let s = raw.trimmingCharacters(in: CharacterSet(charactersIn: "# \t\n\r"))
-            guard s.count == 6, let v = UInt32(s, radix: 16) else { return fallback }
+            guard s.utf8.count == 6, let v = UInt32(s, radix: 16) else { return fallback }
             return RGB(Int((v >> 16) & 0xFF), Int((v >> 8) & 0xFF), Int(v & 0xFF))
         }
 
@@ -48,13 +49,48 @@ public final class DailyPulseSaverView: ScreenSaverView {
         }
     }
 
-    private struct PaletteFamilySpec {
-        let bg: RGB
-        let tint: RGB
-        let accent: RGB
-        let fg: RGB
-        let strength: Double
-    }
+    private static let galleryPalettes: [String: GalleryPaletteSpec] = [
+        "ink_jade": GalleryPaletteSpec(bg: .hex("#0A1412"), tint: PixelRGB(110, 196, 170), accent: .hex("#6FD3B8"), fg: .hex("#EAF5F1"), strength: 0.56),
+        "nocturne_indigo": GalleryPaletteSpec(bg: .hex("#0A0F1E"), tint: PixelRGB(124, 152, 228), accent: .hex("#8FB4FF"), fg: .hex("#EEF2FF"), strength: 0.54),
+        "dusk_amber": GalleryPaletteSpec(bg: .hex("#15100C"), tint: PixelRGB(230, 170, 104), accent: .hex("#F0A854"), fg: .hex("#F7EFE4"), strength: 0.56),
+        "porcelain_celadon": GalleryPaletteSpec(bg: .hex("#0E1617"), tint: PixelRGB(160, 205, 200), accent: .hex("#9ED9CF"), fg: .hex("#F1F7F6"), strength: 0.58),
+        "vermilion_lacquer": GalleryPaletteSpec(bg: .hex("#160C0C"), tint: PixelRGB(214, 112, 92), accent: .hex("#E8644A"), fg: .hex("#F8EEEA"), strength: 0.52),
+        "bronze_patina": GalleryPaletteSpec(bg: .hex("#12110D"), tint: PixelRGB(196, 170, 112), accent: .hex("#D9B36A"), fg: .hex("#F4EFE3"), strength: 0.56),
+        "glacier_mist": GalleryPaletteSpec(bg: .hex("#0D1216"), tint: PixelRGB(184, 204, 220), accent: .hex("#BFD8EA"), fg: .hex("#F3F7FA"), strength: 0.54),
+        "plum_twilight": GalleryPaletteSpec(bg: .hex("#120D17"), tint: PixelRGB(176, 142, 210), accent: .hex("#C79BF0"), fg: .hex("#F4EFF8"), strength: 0.52),
+        "gallery_original": GalleryPaletteSpec(bg: .hex("#0B0F17"), tint: PixelRGB(0, 0, 0), accent: .hex("#E65F5C"), fg: .hex("#EEF4FF"), strength: 0.0),
+    ]
+
+    private static let digits160: [Character: [String]] = [
+        "0": [".11111.", "11...11", "11...11", "11...11", "11...11", "11...11", "11...11", "11...11", "11...11", "11...11", ".11111."],
+        "1": ["...11..", ".1111..", "...11..", "...11..", "...11..", "...11..", "...11..", "...11..", "...11..", "...11..", ".111111"],
+        "2": [".11111.", "11...11", ".....11", ".....11", "....11.", "..111..", ".11....", "11.....", "11.....", "11...11", "1111111"],
+        "3": [".11111.", "11...11", ".....11", ".....11", "..1111.", ".....11", ".....11", ".....11", ".....11", "11...11", ".11111."],
+        "4": ["11...11", "11...11", "11...11", "11...11", "11...11", "1111111", ".....11", ".....11", ".....11", ".....11", ".....11"],
+        "5": ["1111111", "11.....", "11.....", "11.....", "111111.", ".....11", ".....11", ".....11", ".....11", "11...11", ".11111."],
+        "6": [".11111.", "11...11", "11.....", "11.....", "111111.", "11...11", "11...11", "11...11", "11...11", "11...11", ".11111."],
+        "7": ["1111111", "11...11", ".....11", "....11.", "....11.", "...11..", "...11..", "..11...", "..11...", "..11...", "..11..."],
+        "8": [".11111.", "11...11", "11...11", "11...11", ".11111.", "11...11", "11...11", "11...11", "11...11", "11...11", ".11111."],
+        "9": [".11111.", "11...11", "11...11", "11...11", "11...11", ".111111", ".....11", ".....11", ".....11", "11...11", ".11111."],
+        ":": ["...", "...", ".1.", "111", ".1.", "...", ".1.", "111", ".1.", "...", "..."],
+    ]
+
+    private static let floatingScenes: Set<String> = [
+        "prism_cipher", "quantum_vault", "neural_lattice", "silicon_wafer", "golden_astrolabe",
+    ]
+
+    private static let skyScenes: Set<String> = [
+        "orbital_horizon", "aurora_magnetosphere", "tidal_cycle", "golden_astrolabe", "fuji_dawn", "monolith_vigil",
+    ]
+
+    private static let tintCap: [String: Double] = [
+        "prism_cipher": 0.45,
+        "fuji_dawn": 0.70,
+        "aurora_magnetosphere": 0.75,
+        "neural_lattice": 1.50,
+        "quantum_vault": 1.35,
+        "silicon_wafer": 1.35,
+    ]
 
     private struct ResolvedArtDirection {
         let paletteFamily: String
@@ -91,49 +127,6 @@ public final class DailyPulseSaverView: ScreenSaverView {
             lit[r][c] = max(lit[r][c], max(0.0, min(1.0, l)))
         }
     }
-
-    private static let paletteFamilies: [String: PaletteFamilySpec] = [
-        "ink_jade": PaletteFamilySpec(bg: .hex("#0A1412"), tint: RGB(110, 196, 170), accent: .hex("#6FD3B8"), fg: .hex("#EAF5F1"), strength: 0.56),
-        "nocturne_indigo": PaletteFamilySpec(bg: .hex("#0A0F1E"), tint: RGB(124, 152, 228), accent: .hex("#8FB4FF"), fg: .hex("#EEF2FF"), strength: 0.54),
-        "dusk_amber": PaletteFamilySpec(bg: .hex("#15100C"), tint: RGB(230, 170, 104), accent: .hex("#F0A854"), fg: .hex("#F7EFE4"), strength: 0.56),
-        "porcelain_celadon": PaletteFamilySpec(bg: .hex("#0E1617"), tint: RGB(160, 205, 200), accent: .hex("#9ED9CF"), fg: .hex("#F1F7F6"), strength: 0.58),
-        "vermilion_lacquer": PaletteFamilySpec(bg: .hex("#160C0C"), tint: RGB(214, 112, 92), accent: .hex("#E8644A"), fg: .hex("#F8EEEA"), strength: 0.52),
-        "bronze_patina": PaletteFamilySpec(bg: .hex("#12110D"), tint: RGB(196, 170, 112), accent: .hex("#D9B36A"), fg: .hex("#F4EFE3"), strength: 0.56),
-        "glacier_mist": PaletteFamilySpec(bg: .hex("#0D1216"), tint: RGB(184, 204, 220), accent: .hex("#BFD8EA"), fg: .hex("#F3F7FA"), strength: 0.54),
-        "plum_twilight": PaletteFamilySpec(bg: .hex("#120D17"), tint: RGB(176, 142, 210), accent: .hex("#C79BF0"), fg: .hex("#F4EFF8"), strength: 0.52),
-        "gallery_original": PaletteFamilySpec(bg: .hex("#0B0F17"), tint: RGB(0, 0, 0), accent: .hex("#E65F5C"), fg: .hex("#EEF4FF"), strength: 0.0),
-    ]
-
-    private static let floatingScenes: Set<String> = [
-        "prism_cipher", "quantum_vault", "neural_lattice", "silicon_wafer", "golden_astrolabe",
-    ]
-
-    private static let skyScenes: Set<String> = [
-        "orbital_horizon", "aurora_magnetosphere", "tidal_cycle", "golden_astrolabe", "fuji_dawn", "monolith_vigil",
-    ]
-
-    private static let tintCap: [String: Double] = [
-        "prism_cipher": 0.45,
-        "fuji_dawn": 0.70,
-        "aurora_magnetosphere": 0.75,
-        "neural_lattice": 1.50,
-        "quantum_vault": 1.35,
-        "silicon_wafer": 1.35,
-    ]
-
-    private static let digits: [Character: [String]] = [
-        "0": ["1111", "1001", "1001", "1001", "1001", "1001", "1111"],
-        "1": ["0010", "0110", "0010", "0010", "0010", "0010", "0111"],
-        "2": ["1111", "0001", "0001", "1111", "1000", "1000", "1111"],
-        "3": ["1111", "0001", "0001", "0111", "0001", "0001", "1111"],
-        "4": ["1001", "1001", "1001", "1111", "0001", "0001", "0001"],
-        "5": ["1111", "1000", "1000", "1111", "0001", "0001", "1111"],
-        "6": ["1111", "1000", "1000", "1111", "1001", "1001", "1111"],
-        "7": ["1111", "0001", "0001", "0010", "0010", "0010", "0010"],
-        "8": ["1111", "1001", "1001", "1111", "1001", "1001", "1111"],
-        "9": ["1111", "1001", "1001", "1111", "0001", "0001", "1111"],
-        ":": ["0", "0", "1", "0", "1", "0", "0"],
-    ]
 
     private static let fallbackTotem: [String] = [
         "....###....",
@@ -218,71 +211,194 @@ public final class DailyPulseSaverView: ScreenSaverView {
         }
     }
 
-    // Pre-sanitized caption strings & validated composed stage cached on payload reload
+    // Pre-sanitized caption strings, pre-parsed palette/art-direction & validated composed stage cached on payload reload
+    private var cachedTitleLine: String = ""
     private var cachedPoemLine: String = ""
-    private var cachedMetaLine: String = ""
+    private var cachedEventLine: String = ""
+    private var cachedDateStr: String = ""
     private var cachedComposedLayers: [ComposedPrimitive] = []
     private var cachedComposedSeed: Int = 5381
+    private var cachedArtDirection = ResolvedArtDirection(paletteFamily: "ink_jade", light: "moonlit", composition: "center", density: "balanced", mirror: false)
+    private var cachedDateSeed: Int = 5381
+    private var cachedBaseBg = PixelRGB.hex("#0A1412")
+    private var cachedBaseFg = PixelRGB.hex("#EAF5F1")
+    private var cachedBaseAcc = PixelRGB.hex("#6FD3B8")
+    private var cachedAccentHex: String? = nil
+    private var cachedBoardPalette: [RGB] = []
 
-    // Two-generation active-matrix rounded-pixel sprite caches (eliminates full-flush frame spikes)
-    private var spriteTilePx: Int = 0
-    private var spriteGapPx: Int = 0
-    private var tileSprites: [UInt32: CGImage] = [:]
-    private var warmTileSprites: [UInt32: CGImage] = [:]
-    private var glowSprites: [UInt32: CGImage] = [:]
-    private var warmGlowSprites: [UInt32: CGImage] = [:]
+    // 60 FPS Metal 2.5D Rounded-Pixel SDF Engine + Macintosh Director Rig
+    private let metalRenderer = PixelMetalRenderer()
+    private let director = MacintoshDirectorRig()
+    private var metalLayer: CAMetalLayer?
+    private var rgbaBuffer: [UInt8] = [UInt8](repeating: 0, count: VirtualPixelCanvas.cellCount * 4)
     private let srgbSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
 
     public override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
-        self.animationTimeInterval = 1.0 / 30.0
+        self.wantsLayer = true
+        self.animationTimeInterval = 1.0 / 60.0
         reloadCacheIfNeeded(force: true)
     }
 
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        self.animationTimeInterval = 1.0 / 30.0
+        self.wantsLayer = true
+        self.animationTimeInterval = 1.0 / 60.0
         reloadCacheIfNeeded(force: true)
+    }
+
+    public override var wantsUpdateLayer: Bool {
+        metalRenderer.isAvailable
+    }
+
+    public override func updateLayer() {
+        _ = renderLiveMetalFrame()
+    }
+
+    private func teardownMetalLayer() {
+        metalLayer?.removeFromSuperlayer()
+        metalLayer = nil
+        metalRenderer.releaseTransientResources()
+    }
+
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil {
+            _ = ensureMetalLayerConfigured()
+        } else {
+            teardownMetalLayer()
+        }
+    }
+
+    public override func layout() {
+        super.layout()
+        if window != nil {
+            _ = ensureMetalLayerConfigured()
+        }
+    }
+
+    public override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        if window != nil {
+            _ = ensureMetalLayerConfigured()
+        }
     }
 
     public override func startAnimation() {
         super.startAnimation()
         lastFrameMono = CACurrentMediaTime()
         reloadCacheIfNeeded(force: true)
+        if window != nil {
+            _ = ensureMetalLayerConfigured()
+        }
     }
 
     public override func stopAnimation() {
         super.stopAnimation()
         lastFrameMono = 0
-        tileSprites.removeAll(keepingCapacity: false)
-        warmTileSprites.removeAll(keepingCapacity: false)
-        glowSprites.removeAll(keepingCapacity: false)
-        warmGlowSprites.removeAll(keepingCapacity: false)
-        spriteTilePx = 0
-        spriteGapPx = 0
+        teardownMetalLayer()
     }
 
-    private func rebuildCachedCaptionLines() {
-        guard let theme = payload.theme else {
+    private func ensureMetalLayerConfigured() -> CAMetalLayer? {
+        guard metalRenderer.isAvailable,
+              let dev = metalRenderer.device,
+              bounds.width.isFinite,
+              bounds.height.isFinite,
+              bounds.width > 1.0,
+              bounds.height > 1.0 else {
+            metalLayer?.isHidden = true
+            return nil
+        }
+        if !wantsLayer {
+            wantsLayer = true
+        }
+        guard let hostLayer = self.layer else { return nil }
+
+        let mLayer: CAMetalLayer
+        if let existing = metalLayer {
+            mLayer = existing
+        } else {
+            let created = CAMetalLayer()
+            created.device = dev
+            created.pixelFormat = .bgra8Unorm
+            created.framebufferOnly = true
+            created.isOpaque = true
+            created.presentsWithTransaction = false
+            created.allowsNextDrawableTimeout = false
+            created.colorspace = srgbSpace
+            created.contentsGravity = .resize
+            created.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+            self.metalLayer = created
+            mLayer = created
+        }
+
+        if mLayer.superlayer !== hostLayer {
+            hostLayer.addSublayer(mLayer)
+        }
+        mLayer.isHidden = false
+
+        let scaleFactor = min(3.0, max(1.0, window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0))
+        let clampedBoundsW = min(16384.0, max(16.0, bounds.width * scaleFactor))
+        let clampedBoundsH = min(16384.0, max(9.0, bounds.height * scaleFactor))
+        let downscale = min(1.0, min(3840.0 / clampedBoundsW, 2160.0 / clampedBoundsH))
+        let rawW = max(16.0, (clampedBoundsW * downscale).rounded())
+        let rawH = max(9.0, (clampedBoundsH * downscale).rounded())
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if mLayer.frame != bounds {
+            mLayer.frame = bounds
+        }
+        if abs(mLayer.contentsScale - scaleFactor) > 0.01 {
+            mLayer.contentsScale = scaleFactor
+        }
+        let targetDrawable = CGSize(width: rawW, height: rawH)
+        if abs(mLayer.drawableSize.width - targetDrawable.width) > 0.5 ||
+           abs(mLayer.drawableSize.height - targetDrawable.height) > 0.5 {
+            mLayer.drawableSize = targetDrawable
+        }
+        CATransaction.commit()
+        return mLayer
+    }
+
+    private func rebuildCachedPayloadMetadata() {
+        let theme = payload.theme
+        cachedArtDirection = resolveArtDirection(for: theme)
+        let boundedDate = String((theme?.date ?? "2026-12-06").unicodeScalars.prefix(32))
+        cachedDateSeed = djb2Seed(boundedDate)
+        cachedBaseBg = PixelRGB.hex(theme?.palette.bg_hex ?? "#0A1412")
+        cachedBaseFg = PixelRGB.hex(theme?.palette.fg_hex ?? "#EAF5F1")
+        cachedBaseAcc = PixelRGB.hex(theme?.palette.accent_hex ?? "#6FD3B8")
+        if let rawAcc = theme?.palette.accent_hex, rawAcc.utf8.count <= 32 {
+            cachedAccentHex = rawAcc
+        } else {
+            cachedAccentHex = nil
+        }
+
+        if let board = theme?.mosaic_board, isValidBoard(board) {
+            let fallbackBg = RGB(cachedBaseBg.r, cachedBaseBg.g, cachedBaseBg.b)
+            cachedBoardPalette = board.palette_hexes.prefix(4096).map { RGB.hex($0, fallback: fallbackBg) }
+        } else {
+            cachedBoardPalette = []
+        }
+
+        guard let theme = theme else {
+            cachedTitleLine = ""
             cachedPoemLine = ""
-            cachedMetaLine = ""
+            cachedEventLine = ""
+            cachedDateStr = ""
             return
         }
         let poem = cleanDisplayText(theme.summary_zh, fallback: "", maxChars: 64)
-        let title = cleanDisplayText(theme.topic_title_zh, fallback: "", maxChars: 28)
-        let evDirect = cleanDisplayText(theme.event_zh, fallback: "", maxChars: 44)
-        let evFallback = cleanDisplayText(theme.headline_raw, fallback: "", maxChars: 44)
+        let title = cleanDisplayText(theme.topic_title_zh, fallback: "", maxChars: 24)
+        let evDirect = cleanDisplayText(theme.event_zh, fallback: "", maxChars: 48)
+        let evFallback = cleanDisplayText(theme.headline_raw, fallback: "", maxChars: 48)
         let eventRaw = evDirect.isEmpty ? evFallback : evDirect
 
-        cachedPoemLine = poem.isEmpty ? title : poem
-        var metaParts: [String] = []
-        if !title.isEmpty && title != cachedPoemLine {
-            metaParts.append(title)
-        }
-        if !eventRaw.isEmpty && eventRaw != cachedPoemLine && eventRaw != title {
-            metaParts.append("今日 · \(eventRaw)")
-        }
-        cachedMetaLine = metaParts.joined(separator: "   ·   ")
+        cachedTitleLine = title
+        cachedPoemLine = (poem == title) ? "" : poem
+        cachedEventLine = (eventRaw != poem && eventRaw != title) ? eventRaw : ""
+        cachedDateStr = cleanDisplayText(theme.date, fallback: "", maxChars: 16)
     }
 
     private func reloadCacheIfNeeded(force: Bool) {
@@ -292,10 +408,10 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let next = DailyPulseStore.loadActiveForSaver()
         if next.signature != payload.signature || force {
             payload = next
-            rebuildCachedCaptionLines()
+            rebuildCachedPayloadMetadata()
             rebuildCachedComposedStage()
-            let desiredInterval = payload.prefs.enableShimmer ? (1.0 / 30.0) : 1.0
-            if abs(self.animationTimeInterval - desiredInterval) > 0.01 {
+            let desiredInterval = payload.prefs.enableShimmer ? (1.0 / 60.0) : 1.0
+            if abs(self.animationTimeInterval - desiredInterval) > 0.004 {
                 self.animationTimeInterval = desiredInterval
             }
         }
@@ -305,25 +421,28 @@ public final class DailyPulseSaverView: ScreenSaverView {
         let nowMono = CACurrentMediaTime()
         let dt = lastFrameMono > 0 ? (nowMono - lastFrameMono) : animationTimeInterval
         lastFrameMono = nowMono
-        if dt >= 0.005 && dt <= 0.5 {
+        if dt >= 0.004 && dt <= 0.5 {
             elapsed += dt
         } else {
             elapsed += animationTimeInterval
         }
         reloadCacheIfNeeded(force: false)
+
+        if let win = window {
+            if !win.occlusionState.contains(.visible) {
+                return
+            }
+            switch renderLiveMetalFrame() {
+            case .presented, .droppedTransient:
+                return
+            case .unavailable:
+                break
+            }
+        }
         needsDisplay = true
     }
 
     // MARK: - Math & Sanitization Helpers
-
-    private func clamp(_ value: CGFloat, min minVal: CGFloat, max maxVal: CGFloat) -> CGFloat {
-        Swift.max(minVal, Swift.min(maxVal, value))
-    }
-
-    private func easeInOutSine(_ x: Double) -> Double {
-        let t = max(0.0, min(1.0, x))
-        return -(cos(.pi * t) - 1.0) * 0.5
-    }
 
     private func posMod(_ a: Double, _ m: Double) -> Double {
         guard m > 0 else { return 0 }
@@ -359,9 +478,11 @@ public final class DailyPulseSaverView: ScreenSaverView {
     private func isValidBoard(_ board: MosaicBoardData) -> Bool {
         board.cols >= 1 && board.cols <= 256
             && board.rows >= 1 && board.rows <= 256
+            && board.board_bg.utf8.count <= 32
             && board.palette_hexes.count <= 4096
             && board.cells.count <= 256
             && board.lit_rows.count <= 256
+            && board.palette_hexes.allSatisfy { $0.utf8.count <= 32 }
             && board.cells.allSatisfy { $0.count <= 256 }
             && board.lit_rows.allSatisfy { $0.utf8.count <= 256 }
     }
@@ -370,12 +491,12 @@ public final class DailyPulseSaverView: ScreenSaverView {
         !rows.isEmpty && rows.count <= 64 && rows.contains(where: { !$0.isEmpty }) && rows.allSatisfy { $0.count <= 64 }
     }
 
-    // MARK: - Art Direction Resolution & Application
+    // MARK: - Art Direction Resolution
 
     private func inferPaletteFamily(from palette: DailyPalette?) -> String {
         guard let p = palette else { return "gallery_original" }
-        let accUpper = p.accent_hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let bgUpper = p.bg_hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let accUpper = p.accent_hex.utf8.count <= 32 ? p.accent_hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() : ""
+        let bgUpper = p.bg_hex.utf8.count <= 32 ? p.bg_hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() : ""
         let accentMap: [String: String] = [
             "#6FD3B8": "ink_jade",
             "#8FB4FF": "nocturne_indigo",
@@ -403,53 +524,15 @@ public final class DailyPulseSaverView: ScreenSaverView {
     private func resolveArtDirection(for theme: DailyTheme?) -> ResolvedArtDirection {
         let raw = theme?.art_direction
         let inferredFamily = inferPaletteFamily(from: theme?.palette)
-        let pf = (raw?.palette_family).flatMap { Self.paletteFamilies[$0] != nil ? $0 : nil } ?? inferredFamily
+        let pf = (raw?.palette_family).flatMap { $0.utf8.count <= 32 && Self.galleryPalettes[$0] != nil ? $0 : nil } ?? inferredFamily
         let validLights: Set<String> = ["dawn", "dusk", "moonlit", "mist", "clear"]
-        let lt = (raw?.light).flatMap { validLights.contains($0) ? $0 : nil } ?? (pf == "gallery_original" ? "clear" : "moonlit")
+        let lt = (raw?.light).flatMap { $0.utf8.count <= 16 && validLights.contains($0) ? $0 : nil } ?? (pf == "gallery_original" ? "clear" : "moonlit")
         let validComps: Set<String> = ["center", "left_third", "right_third"]
-        let cp = (raw?.composition).flatMap { validComps.contains($0) ? $0 : nil } ?? "center"
+        let cp = (raw?.composition).flatMap { $0.utf8.count <= 16 && validComps.contains($0) ? $0 : nil } ?? "center"
         let validDensities: Set<String> = ["sparse", "balanced", "rich"]
-        let dn = (raw?.density).flatMap { validDensities.contains($0) ? $0 : nil } ?? "balanced"
-        let mr = raw?.mirror ?? (theme?.variation_id?.hasSuffix("_m1") ?? false)
+        let dn = (raw?.density).flatMap { $0.utf8.count <= 16 && validDensities.contains($0) ? $0 : nil } ?? "balanced"
+        let mr = raw?.mirror ?? ((theme?.variation_id?.utf8.count ?? 0) <= 64 && (theme?.variation_id?.hasSuffix("_m1") ?? false))
         return ResolvedArtDirection(paletteFamily: pf, light: lt, composition: cp, density: dn, mirror: mr)
-    }
-
-    private func matchLuminance(tint: RGB, targetLum: Double, fg: RGB) -> RGB {
-        let lt = tint.luminance
-        if lt < 1e-3 { return tint }
-        let k = targetLum / lt
-        var scaled = RGB(
-            min(255, Int((Double(tint.r) * k).rounded())),
-            min(255, Int((Double(tint.g) * k).rounded())),
-            min(255, Int((Double(tint.b) * k).rounded()))
-        )
-        let deficit = targetLum - scaled.luminance
-        if deficit > 0.01 {
-            scaled = scaled.mixed(with: fg, t: min(1.0, deficit * 2.5))
-        }
-        return scaled
-    }
-
-    private func lightBackground(bg: RGB, light: String, r: Int, c: Int, t: Double) -> RGB {
-        let rowNorm = Double(r) / Double(Self.rows - 1)
-        let breath = 1.0 + 0.06 * sin(t * 0.45)
-        let radial = min(1.0, hypot((Double(c) - 39.5) / 46.0, (Double(r) - 22.0) / 28.0))
-        let base = bg.mixed(with: RGB(0, 0, 0), t: 0.30 * radial)
-        switch light {
-        case "dawn":
-            return base.mixed(with: RGB(0, 0, 0), t: 0.18 * (1.0 - rowNorm))
-                .mixed(with: RGB(236, 170, 122), t: min(0.22, 0.13 * pow(rowNorm, 1.8) * breath))
-        case "dusk":
-            let u = (Double(r) - 31.0) / 7.5
-            let band = exp(-(u * u))
-            return base.mixed(with: RGB(226, 138, 98), t: min(0.20, 0.12 * band * breath))
-        case "moonlit":
-            return base.mixed(with: RGB(150, 176, 222), t: min(0.14, 0.08 * pow(1.0 - rowNorm, 1.4) * breath))
-        case "mist":
-            return base.mixed(with: RGB(150, 160, 172), t: 0.07 + 0.05 * rowNorm)
-        default:
-            return base
-        }
     }
 
     private func shiftCanvas(_ canvas: inout PixelCanvas, dr: Int, dc: Int, fill: RGB) {
@@ -467,106 +550,6 @@ public final class DailyPulseSaverView: ScreenSaverView {
                     canvas.grid[r][c] = fill
                     canvas.lit[r][c] = 0.0
                 }
-            }
-        }
-    }
-
-    private func applyArtDirection(
-        to canvas: inout PixelCanvas,
-        sceneId: String,
-        ad: ResolvedArtDirection,
-        dateSeed: Int,
-        t: Double,
-        showClock: Bool,
-        tintCapOverride: Double? = nil
-    ) {
-        let origBg = canvas.boardBg
-        let family = Self.paletteFamilies[ad.paletteFamily] ?? Self.paletteFamilies["gallery_original"]!
-
-        // 1. Mirror before composition shift (matches cloud/art_direction.py)
-        if ad.mirror {
-            for r in 0..<Self.rows {
-                canvas.grid[r].reverse()
-                canvas.lit[r].reverse()
-            }
-        }
-
-        // 2. Vertical centering only when top pixel clock is hidden (when showClock is true,
-        //    all scenes already preserve rows 2..10 clearance for the live rounded-pixel clock)
-        if !showClock && Self.floatingScenes.contains(sceneId) {
-            let rCenters: [String: Double] = [
-                "golden_astrolabe": 25.5,
-                "neural_lattice": 25.0,
-                "quantum_vault": 25.5,
-                "silicon_wafer": 25.0,
-                "prism_cipher": 23.0,
-            ]
-            if let rc = rCenters[sceneId] {
-                let dr = max(-6, min(6, Int((21.5 - rc).rounded())))
-                shiftCanvas(&canvas, dr: dr, dc: 0, fill: origBg)
-            }
-        }
-
-        // 3. Luminance-preserving house palette retint + atmospheric light field
-        if family.strength > 0 {
-            let cap = tintCapOverride ?? (Self.tintCap[sceneId] ?? 1.0)
-            let strength = min(0.88, family.strength * cap)
-            let isMist = (ad.light == "mist")
-            for r in 0..<Self.rows {
-                for c in 0..<Self.cols {
-                    let lv = canvas.lit[r][c]
-                    let bgLight = lightBackground(bg: family.bg, light: ad.light, r: r, c: c, t: t)
-                    if lv < 0.12 {
-                        canvas.grid[r][c] = bgLight
-                        continue
-                    }
-                    let rgb = canvas.grid[r][c]
-                    let target = matchLuminance(tint: family.tint, targetLum: rgb.luminance, fg: family.fg)
-                    var out = rgb.mixed(with: target, t: strength * (0.60 + 0.40 * min(1.0, lv)))
-                    if lv < 0.22 {
-                        out = out.mixed(with: bgLight.mixed(with: out, t: 0.35), t: 0.50)
-                    }
-                    if isMist {
-                        out = out.mixed(with: lightBackground(bg: family.bg, light: "mist", r: r, c: c, t: t), t: 0.10)
-                    }
-                    canvas.grid[r][c] = out
-                }
-            }
-            canvas.boardBg = family.bg.mixed(with: RGB(0, 0, 0), t: 0.35)
-            canvas.acc = family.accent
-            canvas.fg = family.fg
-        } else {
-            for r in 0..<Self.rows {
-                for c in 0..<Self.cols where canvas.lit[r][c] < 0.12 {
-                    canvas.grid[r][c] = lightBackground(bg: origBg.mixed(with: canvas.grid[r][c], t: 0.60), light: ad.light, r: r, c: c, t: t)
-                }
-            }
-        }
-
-        // 4. Twinkling seeded starlight for sky scenes
-        if Self.skyScenes.contains(sceneId) {
-            let count = ad.density == "sparse" ? 6 : (ad.density == "rich" ? 20 : 12)
-            let skyLimit = sceneId == "golden_astrolabe" ? 42 : 23
-            var added = 0
-            var step = 0
-            while added < count && step < count * 8 {
-                let h1 = hashUnit(dateSeed &+ step &* 131 &+ 17)
-                let h2 = hashUnit(dateSeed &+ step &* 257 &+ 53)
-                let h3 = hashUnit(dateSeed &+ step &* 389 &+ 97)
-                step += 1
-                let r = 2 + Int(h1 * Double(max(1, skyLimit - 2)))
-                let c = 2 + Int(h2 * Double(Self.cols - 4))
-                if r >= 2 && r <= 10 && c >= 24 && c <= 55 { continue }
-                if r >= 41 && c >= 12 && c <= 67 { continue }
-                if canvas.lit[r][c] > 0.16 { continue }
-
-                let twinkle = 0.5 + 0.5 * sin(t * (1.1 + h3 * 1.9) + Double(step) * 2.1)
-                let warm = (step % 5 == 0)
-                let baseStar = warm ? canvas.acc.mixed(with: canvas.fg, t: 0.45) : canvas.fg
-                let starMix = (0.34 + 0.56 * twinkle) * (0.65 + 0.35 * h3)
-                canvas.grid[r][c] = canvas.grid[r][c].mixed(with: baseStar, t: starMix)
-                canvas.lit[r][c] = max(canvas.lit[r][c], 0.35 + 0.60 * twinkle * h3)
-                added += 1
             }
         }
     }
@@ -1506,14 +1489,15 @@ public final class DailyPulseSaverView: ScreenSaverView {
     }
 
     // Fallback: static mosaic_board + live starlight & wave, or full-screen living 80x45 totem field
-    private func buildFallbackCanvas(theme: DailyTheme?, t: Double) -> PixelCanvas {
-        let bg = RGB.hex(theme?.palette.bg_hex ?? theme?.mosaic_board?.board_bg ?? "#080D16")
-        let fg = RGB.hex(theme?.palette.fg_hex ?? "#EEF4FF")
-        let acc = RGB.hex(theme?.palette.accent_hex ?? "#6FD3B8")
+    private func buildFallbackCanvas(theme: DailyTheme?, t: Double) -> (canvas: PixelCanvas, hasBakedBoard: Bool) {
+        let boardBg = (theme?.mosaic_board?.board_bg).flatMap { $0.utf8.count <= 32 ? RGB.hex($0) : nil }
+        let bg = theme?.palette != nil ? RGB(cachedBaseBg.r, cachedBaseBg.g, cachedBaseBg.b) : (boardBg ?? RGB(8, 13, 22))
+        let fg = RGB(cachedBaseFg.r, cachedBaseFg.g, cachedBaseFg.b)
+        let acc = RGB(cachedBaseAcc.r, cachedBaseAcc.g, cachedBaseAcc.b)
         var cv = PixelCanvas(bg: bg, fg: fg, acc: acc)
 
-        if let board = theme?.mosaic_board, isValidBoard(board) {
-            let pal = board.palette_hexes.prefix(4096).map { RGB.hex($0, fallback: bg) }
+        if let board = theme?.mosaic_board, !cachedBoardPalette.isEmpty {
+            let pal = cachedBoardPalette
             let maxR = min(Self.rows, board.cells.count)
             for r in 0..<maxR {
                 let row = board.cells[r]
@@ -1530,7 +1514,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
                 }
             }
             drawShootingStar(in: &cv, t: t, period: 8.0, seedOffset: 5, maxRow: 20)
-            return cv
+            return (cv, true)
         }
 
         // Full-screen 80x45 living starfield + centered 2x-scaled 11x11 totem
@@ -1561,7 +1545,7 @@ public final class DailyPulseSaverView: ScreenSaverView {
             }
         }
         drawShootingStar(in: &cv, t: t, period: 7.0, seedOffset: 3, maxRow: 20)
-        return cv
+        return (cv, false)
     }
 
     // MARK: - Composable 20-Primitive Kinetic Stage Engine (v1.1+ Zero-Preset-Template DSL)
@@ -2659,21 +2643,1075 @@ public final class DailyPulseSaverView: ScreenSaverView {
         }
     }
 
-    private func buildLivingScene(theme: DailyTheme?, t: Double, showClock: Bool) -> PixelCanvas {
+    // MARK: - v1.2 160x90 Virtual Pixel World, Color Ramps, Clock & Metal Presentation
+
+    private func quantizeMixPx(_ hexes: [String], _ t: Double) -> PixelRGB {
+        guard !hexes.isEmpty else { return PixelRGB(11, 15, 23) }
+        let clamped = max(0.0, min(0.9999, t))
+        let idx = min(hexes.count - 1, Int(clamped * Double(hexes.count)))
+        return PixelRGB.hex(hexes[idx])
+    }
+
+    private func matchLuminancePx(tint: PixelRGB, targetLum: Double, fg: PixelRGB) -> PixelRGB {
+        let lt = tint.luminance
+        if lt < 1e-3 { return tint }
+        let k = targetLum / lt
+        var scaled = PixelRGB(
+            min(255, Int((Double(tint.r) * k).rounded())),
+            min(255, Int((Double(tint.g) * k).rounded())),
+            min(255, Int((Double(tint.b) * k).rounded()))
+        )
+        let deficit = targetLum - scaled.luminance
+        if deficit > 0.01 {
+            scaled = scaled.mixed(with: fg, t: min(1.0, deficit * 2.5))
+        }
+        return scaled
+    }
+
+    private func lightBackground160(bg: PixelRGB, light: String, r: Int, c: Int, t: Double) -> PixelRGB {
+        let rowNorm = Double(r) / Double(VirtualPixelCanvas.rows - 1)
+        let breath = 1.0 + 0.06 * sin(t * 0.45)
+        let radial = min(1.0, hypot((Double(c) - 79.5) / 92.0, (Double(r) - 44.5) / 56.0))
+        let base = bg.mixed(with: PixelRGB(0, 0, 0), t: 0.30 * radial)
+        switch light {
+        case "dawn":
+            return base.mixed(with: PixelRGB(0, 0, 0), t: 0.18 * (1.0 - rowNorm))
+                .mixed(with: PixelRGB(236, 170, 122), t: min(0.22, 0.13 * pow(rowNorm, 1.8) * breath))
+        case "dusk":
+            let u = (Double(r) - 62.0) / 15.0
+            let band = exp(-(u * u))
+            return base.mixed(with: PixelRGB(226, 138, 98), t: min(0.20, 0.12 * band * breath))
+        case "moonlit":
+            return base.mixed(with: PixelRGB(150, 176, 222), t: min(0.14, 0.08 * pow(1.0 - rowNorm, 1.4) * breath))
+        case "mist":
+            return base.mixed(with: PixelRGB(150, 160, 172), t: 0.07 + 0.05 * rowNorm)
+        default:
+            return base
+        }
+    }
+
+    private func upscaleCanvasToVirtual(_ src: PixelCanvas) -> VirtualPixelCanvas {
+        let toPx: (RGB) -> PixelRGB = { PixelRGB($0.r, $0.g, $0.b) }
+        var dst = VirtualPixelCanvas(bg: toPx(src.boardBg), fg: toPx(src.fg), acc: toPx(src.acc))
+
+        let approxEqual: (RGB, Double, RGB, Double) -> Bool = { c1, l1, c2, l2 in
+            (abs(c1.r - c2.r) + abs(c1.g - c2.g) + abs(c1.b - c2.b)) <= 42 && abs(l1 - l2) <= 0.20
+        }
+
+        for r in 0..<Self.rows {
+            let rUp = max(0, r - 1)
+            let rDn = min(Self.rows - 1, r + 1)
+            for c in 0..<Self.cols {
+                let cLt = max(0, c - 1)
+                let cRt = min(Self.cols - 1, c + 1)
+
+                let pC = src.grid[r][c], pL = src.lit[r][c]
+                let aC = src.grid[rUp][c], aL = src.lit[rUp][c]
+                let bC = src.grid[r][cRt], bL = src.lit[r][cRt]
+                let cC = src.grid[r][cLt], cL = src.lit[r][cLt]
+                let dC = src.grid[rDn][c], dL = src.lit[rDn][c]
+
+                let pPx = toPx(pC)
+                let adDiff = !approxEqual(aC, aL, dC, dL)
+                let cbDiff = !approxEqual(cC, cL, bC, bL)
+
+                var e0C = pPx, e0L = pL
+                var e1C = pPx, e1L = pL
+                var e2C = pPx, e2L = pL
+                var e3C = pPx, e3L = pL
+
+                if adDiff && cbDiff {
+                    if approxEqual(cC, cL, aC, aL) {
+                        e0C = pPx.mixed(with: toPx(aC), t: 0.45)
+                        e0L = max(pL, aL * 0.92)
+                    }
+                    if approxEqual(aC, aL, bC, bL) {
+                        e1C = pPx.mixed(with: toPx(bC), t: 0.45)
+                        e1L = max(pL, bL * 0.92)
+                    }
+                    if approxEqual(dC, dL, cC, cL) {
+                        e2C = pPx.mixed(with: toPx(cC), t: 0.45)
+                        e2L = max(pL, cL * 0.92)
+                    }
+                    if approxEqual(bC, bL, dC, dL) {
+                        e3C = pPx.mixed(with: toPx(bC), t: 0.45)
+                        e3L = max(pL, bL * 0.92)
+                    }
+                }
+
+                dst.set(r * 2, c * 2, e0C, e0L)
+                dst.set(r * 2, c * 2 + 1, e1C, e1L)
+                dst.set(r * 2 + 1, c * 2, e2C, e2L)
+                dst.set(r * 2 + 1, c * 2 + 1, e3C, e3L)
+            }
+        }
+        return dst
+    }
+
+    private func applyArtDirectionAndColorRamp160(
+        to cv: inout VirtualPixelCanvas,
+        sceneId: String,
+        ad: ResolvedArtDirection,
+        dateSeed: Int,
+        t: Double,
+        elapsed: Double,
+        animated: Bool,
+        showClock: Bool,
+        tintCapOverride: Double? = nil,
+        alreadyBaseTinted: Bool = false
+    ) {
+        if ad.mirror {
+            cv.mirrorHorizontally()
+        }
+
+        let ramp = director.colorRampState(
+            primaryFamily: ad.paletteFamily,
+            palettes: Self.galleryPalettes,
+            elapsed: elapsed,
+            animated: animated
+        )
+        let centerPal = director.blendedPaletteAtCell(r: 45, c: 80, ramp: ramp)
+        let cap = tintCapOverride ?? (Self.tintCap[sceneId] ?? 1.0)
+        let isMist = (ad.light == "mist")
+        let fallbackFamily = GalleryPaletteSpec(bg: .hex("#0A1412"), tint: PixelRGB(110, 196, 170), accent: .hex("#6FD3B8"), fg: .hex("#EAF5F1"), strength: 0.56)
+        let baseFamily = Self.galleryPalettes[ad.paletteFamily] ?? fallbackFamily
+
+        for r in 0..<VirtualPixelCanvas.rows {
+            let rowBase = r * VirtualPixelCanvas.cols
+            for c in 0..<VirtualPixelCanvas.cols {
+                let idx = rowBase + c
+                let lv = cv.lit[idx]
+                let pal = director.blendedPaletteAtCell(r: r, c: c, ramp: ramp)
+
+                if alreadyBaseTinted {
+                    // Smooth chromatic distance from today's baked baseFamily: 0.0 when on fam0, 1.0 on shifted ramp palettes
+                    let accDiff = Double(abs(pal.accent.r - baseFamily.accent.r) + abs(pal.accent.g - baseFamily.accent.g) + abs(pal.accent.b - baseFamily.accent.b))
+                    let shiftT = min(1.0, accDiff / 95.0)
+                    if shiftT < 0.005 && pal.crestGlow < 0.005 {
+                        continue
+                    }
+                    let effShift = min(0.82, pal.strength * cap * shiftT)
+                    var bgLight = lightBackground160(bg: pal.bg, light: ad.light, r: r, c: c, t: t)
+                    if pal.crestGlow > 0.01 {
+                        bgLight = bgLight.mixed(with: pal.accent, t: 0.09 * pal.crestGlow)
+                    }
+                    if lv < 0.12 {
+                        cv.grid[idx] = cv.grid[idx].mixed(with: bgLight, t: shiftT)
+                        if pal.crestGlow > 0.05 {
+                            cv.lit[idx] = max(cv.lit[idx], 0.14 * pal.crestGlow)
+                        }
+                    } else if effShift > 0 || pal.crestGlow > 0.01 {
+                        let rgb = cv.grid[idx]
+                        let target = matchLuminancePx(tint: pal.tint, targetLum: rgb.luminance, fg: pal.fg)
+                        var out = rgb.mixed(with: target, t: effShift * (0.60 + 0.40 * min(1.0, lv)))
+                        if pal.crestGlow > 0.01 {
+                            out = out.mixed(with: pal.accent.mixed(with: pal.fg, t: 0.35), t: 0.22 * pal.crestGlow)
+                            cv.lit[idx] = min(1.0, lv + 0.12 * pal.crestGlow)
+                        }
+                        cv.grid[idx] = out
+                    }
+                    continue
+                }
+
+                let effStrength = min(0.88, pal.strength * cap)
+                var bgLight = lightBackground160(bg: pal.bg, light: ad.light, r: r, c: c, t: t)
+                if pal.crestGlow > 0.01 {
+                    bgLight = bgLight.mixed(with: pal.accent, t: 0.09 * pal.crestGlow)
+                }
+
+                if lv < 0.12 {
+                    cv.grid[idx] = effStrength > 0 ? bgLight : lightBackground160(bg: cv.boardBg.mixed(with: cv.grid[idx], t: 0.60), light: ad.light, r: r, c: c, t: t)
+                    if pal.crestGlow > 0.05 {
+                        cv.lit[idx] = max(cv.lit[idx], 0.14 * pal.crestGlow)
+                    }
+                    continue
+                }
+
+                if effStrength > 0 {
+                    let rgb = cv.grid[idx]
+                    let target = matchLuminancePx(tint: pal.tint, targetLum: rgb.luminance, fg: pal.fg)
+                    var out = rgb.mixed(with: target, t: effStrength * (0.60 + 0.40 * min(1.0, lv)))
+                    if lv < 0.22 {
+                        out = out.mixed(with: bgLight.mixed(with: out, t: 0.35), t: 0.50)
+                    }
+                    if isMist {
+                        out = out.mixed(with: lightBackground160(bg: pal.bg, light: "mist", r: r, c: c, t: t), t: 0.10)
+                    }
+                    if pal.crestGlow > 0.01 {
+                        out = out.mixed(with: pal.accent.mixed(with: pal.fg, t: 0.35), t: 0.24 * pal.crestGlow)
+                        cv.lit[idx] = min(1.0, lv + 0.12 * pal.crestGlow)
+                    }
+                    cv.grid[idx] = out
+                }
+            }
+        }
+
+        if centerPal.strength > 0 {
+            cv.boardBg = centerPal.bg.mixed(with: PixelRGB(0, 0, 0), t: 0.35)
+            cv.acc = centerPal.accent
+            cv.fg = centerPal.fg
+        }
+
+        if Self.skyScenes.contains(sceneId) {
+            let count = ad.density == "sparse" ? 10 : (ad.density == "rich" ? 32 : 20)
+            let skyLimit = (sceneId == "golden_astrolabe" ? 42 : 23) * 2
+            var added = 0
+            var step = 0
+            while added < count && step < count * 8 {
+                let h1 = hashUnit(dateSeed &+ step &* 131 &+ 17)
+                let h2 = hashUnit(dateSeed &+ step &* 257 &+ 53)
+                let h3 = hashUnit(dateSeed &+ step &* 389 &+ 97)
+                step += 1
+                let r = 4 + Int(h1 * Double(max(1, skyLimit - 4)))
+                let c = 3 + Int(h2 * Double(VirtualPixelCanvas.cols - 6))
+                if showClock && r >= 4 && r <= 19 && c >= 52 && c <= 107 { continue }
+                if cv.litAt(r, c) > 0.16 { continue }
+
+                let twinkle = 0.5 + 0.5 * sin(t * (1.1 + h3 * 1.9) + Double(step) * 2.1)
+                let warm = (step % 5 == 0)
+                let baseStar = warm ? cv.acc.mixed(with: cv.fg, t: 0.45) : cv.fg
+                let starMix = (0.34 + 0.56 * twinkle) * (0.65 + 0.35 * h3)
+                cv.blend(r, c, baseStar, t: starMix, lit: 0.35 + 0.60 * twinkle * h3)
+                added += 1
+            }
+        }
+    }
+
+    // Native 160x90 (2x precision) Composed Primitive Renderer
+    private func drawComposedPrimitive160(_ prim: ComposedPrimitive, in cv: inout VirtualPixelCanvas, seed: Int, t: Double, showClock: Bool) {
+        let VC = VirtualPixelCanvas.cols
+        let VR = VirtualPixelCanvas.rows
+
+        switch prim {
+        case .skyGradient(let style, let horizon80):
+            let horizon = horizon80 * 2
+            let pair: (String, String)
+            switch style {
+            case "dawn": pair = ("#0B1220", "#5C3D4E")
+            case "dusk": pair = ("#0D1021", "#543449")
+            case "abyss": pair = ("#04070D", "#0A1422")
+            case "zenith": pair = ("#081119", "#132836")
+            default: pair = ("#060A13", "#0E1A2F")
+            }
+            let topC = PixelRGB.hex(pair.0), botC = PixelRGB.hex(pair.1)
+            cv.boardBg = topC.mixed(with: PixelRGB(0, 0, 0), t: 0.35)
+            for r in 0..<VR {
+                let u = min(1.0, Double(r) / Double(max(1, horizon)))
+                let rowCol = topC.mixed(with: botC, t: pow(u, 1.35))
+                let lv = r <= horizon ? (0.08 + 0.09 * u) : 0.06
+                for c in 0..<VC { cv.set(r, c, rowCol, lv) }
+            }
+
+        case .radialField(let cx80, let cy80, let rad80):
+            let cx = cx80 * 2.0, cy = cy80 * 2.0, rad = rad80 * 2.0
+            let inner = PixelRGB.hex("#131E2E"), outer = PixelRGB.hex("#080C14")
+            cv.boardBg = PixelRGB.hex("#05080E")
+            for r in 0..<VR {
+                for c in 0..<VC {
+                    let d = min(1.0, hypot((Double(c) - cx) / rad, (Double(r) - cy) / (rad * 0.58)))
+                    cv.set(r, c, inner.mixed(with: outer, t: d), 0.10 * (1.0 - d))
+                }
+            }
+
+        case .starfield(let density, let maxRow80):
+            let maxRow = maxRow80 * 2
+            let target = density == "sparse" ? 20 : (density == "rich" ? 60 : 38)
+            var added = 0, step = 0
+            while added < target && step < target * 6 {
+                let h1 = hashUnit(seed &+ step &* 137 &+ 19)
+                let h2 = hashUnit(seed &+ step &* 269 &+ 57)
+                let h3 = hashUnit(seed &+ step &* 401 &+ 91)
+                step += 1
+                let r = 3 + Int(h1 * Double(max(1, maxRow - 3)))
+                let c = 2 + Int(h2 * Double(VC - 4))
+                if showClock && r >= 4 && r <= 19 && c >= 52 && c <= 107 { continue }
+                if cv.litAt(r, c) > 0.22 { continue }
+                let tw = 0.5 + 0.5 * sin(t * (1.2 + h3 * 2.0) + Double(step) * 1.9)
+                let col = PixelRGB.hex(step % 6 == 0 ? "#FDE68A" : "#E2E8F0")
+                let starLit = 0.38 + 0.58 * tw * h3
+                cv.blend(r, c, col, t: 0.38 + 0.56 * tw * h3, lit: starLit)
+                // Occasional 4-point cross glint on brightest beacon stars
+                if step % 13 == 0 && tw > 0.72 {
+                    for (dr, dc) in [(-1, 0), (1, 0), (0, -1), (0, 1)] where cv.litAt(r + dr, c + dc) < 0.20 {
+                        cv.blend(r + dr, c + dc, col, t: 0.28 * tw, lit: 0.32 * tw)
+                    }
+                }
+                added += 1
+            }
+
+        case .celestialBody(let kind, let cx80, let cy80, let rad80):
+            let cx = cx80 * 2.0, cy = cy80 * 2.0, rad = rad80 * 2.0
+            let pulse = 0.5 + 0.5 * sin(t * 1.6)
+            let r0 = max(2, Int(floor(cy - rad - 5.0)))
+            let r1 = min(VR - 1, Int(ceil(cy + rad + 5.0)))
+            let c0 = max(2, Int(floor(cx - rad * 2.25 - 4.0)))
+            let c1 = min(VC - 1, Int(ceil(cx + rad * 2.25 + 4.0)))
+            guard r0 <= r1, c0 <= c1 else { break }
+            for r in r0...r1 {
+                for c in c0...c1 {
+                    let dx = Double(c) - cx, dy = Double(r) - cy
+                    let d = hypot(dx, dy)
+                    switch kind {
+                    case "sun":
+                        if d <= rad {
+                            cv.set(r, c, quantizeMixPx(["#FFF3C4", "#F7B96D", "#EC7D4E", "#D4523A"], d / max(1.0, rad)), 0.96)
+                        } else if d <= rad + 2.8 && (r + c + Int(floor(t * 2.5))) % 2 == 0 {
+                            cv.blend(r, c, .hex("#E07A56"), t: 0.38 * (0.6 + 0.4 * pulse), lit: 0.45)
+                        }
+                    case "full_moon":
+                        if d <= rad {
+                            let crater = sin(Double(c) * 0.45 + Double(r) * 0.35) > 0.55
+                            cv.set(r, c, .hex(crater ? "#D8D2C5" : "#F5EFE0"), 0.94)
+                        } else if d <= rad + 2.6 {
+                            let halo = max(0.0, 1.0 - (d - rad) / 2.6)
+                            cv.blend(r, c, .hex("#64748B"), t: 0.28 * pulse * halo, lit: 0.30 * halo)
+                        }
+                    case "eclipse":
+                        if d >= rad - 1.45 && d <= rad + 1.15 {
+                            let flare = 0.75 + 0.25 * sin(atan2(dy, dx) * 3.0 - t * 1.8)
+                            cv.set(r, c, PixelRGB.hex("#F59E0B").mixed(with: .hex("#FFF8DC"), t: flare), 0.98)
+                        } else if d < rad - 1.45 {
+                            cv.set(r, c, .hex("#07090E"), 0.14)
+                        } else if d <= rad + 3.0 {
+                            let halo = max(0.0, 1.0 - (d - rad - 1.15) / 1.85)
+                            cv.blend(r, c, .hex("#D97706"), t: 0.32 * halo, lit: 0.42 * halo)
+                        }
+                    case "ringed_planet":
+                        let rx = dx * 0.92 + dy * 0.38
+                        let ry = (-dx * 0.38 + dy * 0.92) * 2.6
+                        let ringD = hypot(rx, ry)
+                        let inRing = ringD >= rad * 1.32 && ringD <= rad * 2.05
+                        if d <= rad {
+                            let band = 0.5 + 0.5 * sin(dy * 0.8 - t * 0.8)
+                            cv.set(r, c, PixelRGB.hex("#3B6E8C").mixed(with: .hex("#93D5EE"), t: band * 0.7), 0.86)
+                        }
+                        if inRing && (dy >= 0 || d > rad) {
+                            let glint = 0.7 + 0.3 * sin(rx * 0.28 - t * 2.0)
+                            cv.set(r, c, PixelRGB.hex("#94A3B8").mixed(with: .hex("#FDE68A"), t: glint), 0.88)
+                        }
+                    default: // crescent_moon
+                        let dCut = hypot(dx - rad * 0.48, dy + rad * 0.24)
+                        if d <= rad && dCut > rad * 0.88 {
+                            cv.set(r, c, .hex(d < rad - 1.1 ? "#F5E9CC" : "#CDBE9C"), 0.95)
+                        }
+                    }
+                }
+            }
+
+        case .auroraCurtain(let baseRow80, let hBase80, let waves, let spd):
+            let baseRow = baseRow80 * 2
+            let hBase = hBase80 * 2
+            let ramp = ["#D4FBE8", "#7EE6BD", "#36B992", "#24806F", "#2A5A78", "#33456E"]
+            for c in 4..<(VC - 4) {
+                let cd = Double(c) * 0.5
+                let hem = Double(baseRow) + 7.2 * sin(cd * 0.09 * Double(waves) - t * 0.85 * spd + 0.6) + 3.2 * sin(cd * 0.25 + t * 1.3 * spd)
+                let substorm = 0.5 + 0.5 * sin(cd * 0.14 - t * 1.5 * spd + 1.1)
+                let strength = 0.48 + 0.52 * substorm
+                let hCol = Int((Double(hBase) * (0.55 + 0.55 * strength)).rounded())
+                let bottom = Int(hem.rounded())
+                let edgeFade = min(1.0, Double(min(c - 4, VC - 5 - c)) / 16.0)
+                let rayShift = sin(Double(c) * 0.46 - t * 2.3 * spd)
+                let clockCeil = showClock ? ((c >= 50 && c <= 109) ? 21 : ((c >= 44 && c <= 115) ? 17 : 4)) : 4
+                for k in 0..<max(1, hCol) {
+                    let rr = bottom - k
+                    if rr < clockCeil { break }
+                    let u = Double(k) / Double(max(1, hCol - 1))
+                    if u > 0.44 && rayShift < -0.15 { continue }
+                    if u > 0.76 && sin(Double(c) * 0.88 + t * 3.0 * spd) < 0.1 { continue }
+                    let lv = max(0.22, (0.95 - 0.58 * u) * (0.62 + 0.38 * strength) * (0.52 + 0.48 * edgeFade))
+                    cv.set(rr, c, quantizeMixPx(ramp, u), lv)
+                }
+            }
+
+        case .cloudBands(let cnt, let minR80, let maxR80, let spd):
+            let minR = minR80 * 2, maxR = maxR80 * 2
+            for i in 0..<cnt {
+                let u = Double(i) / Double(max(1, cnt - 1))
+                let row = Int((Double(minR) + u * Double(maxR - minR)).rounded())
+                let clen = (14 + (i * 5) % 11) * 2
+                let vel = spd * 2.0 * (0.75 + 0.35 * Double(i))
+                let baseX = posMod(hashUnit(seed &+ i &* 71) * 140.0 + t * vel, Double(VC + clen)) - Double(clen)
+                for k in 0..<clen {
+                    let cc = Int((baseX + Double(k)).rounded())
+                    if cc >= 0 && cc < VC {
+                        let arch = sin(Double(k) / Double(max(1, clen - 1)) * .pi)
+                        cv.blend(row, cc, .hex("#7A8299"), t: 0.38 * arch, lit: 0.32 * arch)
+                        if arch > 0.45 {
+                            cv.blend(row - 1, cc, .hex("#949FB6"), t: 0.32 * arch, lit: 0.28 * arch)
+                        }
+                        if arch > 0.72 {
+                            cv.blend(row - 2, cc, .hex("#B2BCD1"), t: 0.24 * arch, lit: 0.24 * arch)
+                        }
+                    }
+                }
+            }
+
+        case .planetaryLimb(let pcx80, let apexRow80, let pr80, let sunOff80):
+            let pcx = pcx80 * 2.0, apexRow = apexRow80 * 2, pr = pr80 * 2.0
+            let pcy = Double(apexRow) + pr
+            let sunC = pcx + sunOff80 * 2.0 + 19.0 * sin(t * 0.32)
+            for r in max(26, apexRow - 4)..<VR {
+                for c in 0..<VC {
+                    let d = hypot(Double(c) - pcx, Double(r) - pcy)
+                    if abs(d - pr) <= 2.1 {
+                        let angFade = max(0.0, 1.0 - abs(Double(c) - sunC) / 76.0)
+                        if d < pr {
+                            cv.set(r, c, PixelRGB.hex("#224C7A").mixed(with: .hex("#9EE0FF"), t: angFade), angFade > 0.42 ? 0.92 : 0.58)
+                        } else {
+                            let rim = max(0.0, 1.0 - (d - pr) / 2.1)
+                            cv.blend(r, c, PixelRGB.hex("#14263D").mixed(with: .hex("#3B82C4"), t: angFade), t: 0.85 * rim, lit: 0.52 * rim)
+                        }
+                    } else if d < pr - 2.1 {
+                        let depth = min(1.0, (pr - d) / 28.0)
+                        var body = PixelRGB.hex("#142742").mixed(with: .hex("#080D16"), t: depth)
+                        let band = sin(Double(c) * 0.11 - t * 0.65 + Double(r) * 0.07) * cos(Double(r) * 0.155 - t * 0.22)
+                        var lv = 0.20
+                        if band > 0.66 && depth < 0.80 {
+                            let gt = (band - 0.66) / 0.34
+                            body = body.mixed(with: .hex("#3882A8"), t: 0.48 * gt)
+                            lv = 0.28 + 0.28 * gt
+                        }
+                        cv.set(r, c, body, lv)
+                    }
+                }
+            }
+
+        case .mountainRange(let style, let peaks, let mainCol80, let peakRow80, let baseRow80, let snowRatio):
+            let mainCol = mainCol80 * 2, peakRow = peakRow80 * 2, baseRow = baseRow80 * 2
+            let spanH = max(12, baseRow - peakRow)
+            if style == "fuji" && peaks == 1 {
+                for r in peakRow..<baseRow {
+                    let dy = Double(r - peakRow)
+                    let halfW = 3.0 + 0.78 * dy + 0.006 * dy * dy
+                    let c0 = max(0, Int(floor(Double(mainCol) - halfW)))
+                    let c1 = min(VC - 1, Int(ceil(Double(mainCol) + halfW)))
+                    if c0 <= c1 {
+                        for c in c0...c1 {
+                            let rel = Double(c - mainCol) / max(1.0, halfW)
+                            let snowD = Double(spanH) * snowRatio + 2.2 * sin(Double(c) * 0.45)
+                            if dy <= snowD && snowRatio > 0.05 {
+                                cv.set(r, c, .hex(rel > 0.15 ? "#FFF6E8" : "#CBD5E1"), 0.90)
+                            } else {
+                                cv.set(r, c, .hex(rel > 0 ? "#263452" : "#182238"), 0.48)
+                            }
+                        }
+                    }
+                }
+            } else {
+                for c in 0..<VC {
+                    var elev = 0.0
+                    for p in 0..<peaks {
+                        let jitter = Int(hashUnit(seed &+ p &* 31) * 18.0 - 8.0)
+                        let rawPc = mainCol + (p - peaks / 2) * 38 + jitter
+                        let pc = ((rawPc % VC) + VC) % VC
+                        let ph = Double(spanH) * (p == 0 ? 1.0 : (0.62 + 0.28 * hashUnit(seed &+ p &* 59)))
+                        let dist = Double(abs(c - pc))
+                        let slope = style == "jagged_ice" ? 0.55 : (style == "rolling" ? 0.36 : 0.44)
+                        let hHere = max(0.0, ph - dist * slope * (1.0 + 0.16 * sin(Double(c) * 0.35 + Double(p))))
+                        elev = max(elev, hHere)
+                    }
+                    if style == "rolling" {
+                        elev = max(elev, Double(spanH) * (0.32 + 0.16 * sin(Double(c) * 0.045 + 0.8)))
+                    }
+                    let topR = Int((Double(baseRow) - elev).rounded())
+                    if max(22, topR) < baseRow {
+                        for r in max(22, topR)..<baseRow {
+                            let dy = Double(r - topR)
+                            let snowLim = elev * snowRatio + 1.5 * sin(Double(c) * 0.55)
+                            if dy <= snowLim && elev >= Double(spanH) * 0.45 && snowRatio > 0.05 {
+                                cv.set(r, c, .hex(style == "jagged_ice" ? "#E2F1F8" : "#F1F5F9"), 0.88)
+                            } else if r <= topR + 1 {
+                                cv.set(r, c, .hex("#4B6478"), 0.54)
+                            } else {
+                                let shade = PixelRGB.hex("#1E2D3D").mixed(with: .hex("#101924"), t: min(1.0, dy / Double(max(8, spanH))))
+                                cv.set(r, c, shade, 0.36)
+                            }
+                        }
+                    }
+                }
+            }
+
+        case .citySkyline(let c0_80, let c1_80, let baseR80, let maxH80, let winD):
+            let c0 = c0_80 * 2, c1 = c1_80 * 2, baseR = baseR80 * 2, maxH = maxH80 * 2
+            var c = c0, bIdx = 0
+            while c < c1 {
+                let bw = 5 + Int(hashUnit(seed &+ bIdx &* 43) * 6.5)
+                let actualBw = min(c1, c + bw) - c
+                if actualBw < 4 { break }
+                let bh = 6 + Int(hashUnit(seed &+ bIdx &* 89 &+ 7) * Double(maxH))
+                let topR = max(24, baseR - bh)
+                for rr in topR..<baseR {
+                    for cc in c..<(c + actualBw) {
+                        let isEdge = (cc == c || rr == topR)
+                        cv.set(rr, cc, .hex(isEdge ? "#243044" : "#141C2B"), isEdge ? 0.38 : 0.26)
+                        if rr > topR + 1 && cc > c && cc < c + actualBw - 1 && (rr - topR) % 3 == 1 && (cc - c) % 2 == 1 {
+                            let wh = hashUnit(seed &+ rr &* 97 &+ cc &* 31)
+                            if wh < winD {
+                                let flick = 0.5 + 0.5 * sin(t * (0.6 + wh * 1.8) + Double(rr + cc))
+                                if flick > 0.25 {
+                                    cv.set(rr, cc, .hex(wh < winD * 0.6 ? "#FDE68A" : "#7DD3FC"), 0.65 + 0.30 * flick)
+                                }
+                            }
+                        }
+                    }
+                }
+                if bh >= maxH - 4 && bIdx % 2 == 0 {
+                    let blink = 0.5 + 0.5 * sin(t * 3.4 + Double(bIdx))
+                    cv.set(topR - 1, c + actualBw / 2, .hex("#FB7185"), 0.55 + 0.42 * blink)
+                }
+                c += bw + 2
+                bIdx += 1
+            }
+
+        case .monolithStructure(let kind, let col80, let topR80, let baseR80, let beacon):
+            let col = col80 * 2, topR = topR80 * 2, baseR = baseR80 * 2
+            switch kind {
+            case "obelisk":
+                for r in topR..<baseR {
+                    let hw = r < topR + 6 ? 2 : 3
+                    for cc in (col - hw)...(col + hw) {
+                        let sh = cc == col - hw ? "#94A3B8" : (cc == col + hw ? "#2A2E39" : "#525866")
+                        cv.set(r, cc, .hex(sh), cc == col - hw ? 0.56 : 0.40)
+                    }
+                }
+                if beacon {
+                    let fl = 0.75 + 0.25 * sin(t * 4.5)
+                    for dr in 7...9 {
+                        cv.set(topR + dr, col, .hex(dr == 8 ? "#FFF7D6" : "#F59E0B"), 0.96 * fl)
+                    }
+                }
+            case "launch_tower":
+                for r in topR..<baseR {
+                    cv.set(r, col - 4, .hex("#64748B"), 0.58)
+                    cv.set(r, col - 3, .hex("#475569"), 0.48)
+                    if (r - topR) % 3 == 0 {
+                        cv.set(r, col - 2, .hex("#475569"), 0.45)
+                        cv.set(r, col - 1, .hex("#475569"), 0.45)
+                    }
+                    if r >= topR + 6 {
+                        cv.set(r, col + 1, .hex("#F8FAFC"), 0.92)
+                        cv.set(r, col + 2, .hex("#CBD5E1"), 0.84)
+                    }
+                }
+                for dr in 4...5 { cv.set(topR + dr, col + 1, .hex("#EF4444"), 0.90) }
+                if beacon {
+                    let glow = 0.65 + 0.35 * sin(t * 5.0)
+                    for dc in -4...5 {
+                        cv.blend(baseR - 1, col + dc, .hex("#FDE68A"), t: 0.75 * glow, lit: 0.94 * glow)
+                    }
+                }
+            case "torii_gate":
+                let span = 12
+                for cc in (col - span)...(col + span) {
+                    cv.set(topR, cc, .hex("#D9534F"), 0.88)
+                    cv.set(topR + 1, cc, .hex("#C94A46"), 0.82)
+                    if abs(cc - col) <= span - 2 {
+                        cv.set(topR + 4, cc, .hex("#B53F3B"), 0.78)
+                    }
+                }
+                for r in (topR + 2)..<baseR {
+                    for dc in 0...1 {
+                        cv.set(r, col - span + 4 + dc, .hex("#C94A46"), 0.80)
+                        cv.set(r, col + span - 5 + dc, .hex("#9E3532"), 0.72)
+                    }
+                }
+            default: // lighthouse with sweeping searchlight cone
+                for r in (topR + 4)..<baseR {
+                    let u = Double(r - topR) / Double(max(1, baseR - topR))
+                    let hw = u < 0.45 ? 2 : (u < 0.78 ? 3 : 4)
+                    let stripe = ((r - topR) / 6) % 2 == 0
+                    for cc in (col - hw)...(col + hw) {
+                        cv.set(r, cc, .hex(stripe ? "#E2E8F0" : "#C85A48"), stripe ? 0.78 : 0.64)
+                    }
+                }
+                for dr in 2...3 {
+                    for cc in (col - 2)...(col + 2) { cv.set(topR + dr, cc, .hex("#FFF7D6"), 0.98) }
+                }
+                for cc in (col - 1)...(col + 1) { cv.set(topR + 1, cc, .hex("#475569"), 0.58) }
+                if beacon {
+                    let sweep = sin(t * 1.25)
+                    let dirSign = sweep >= 0 ? 1 : -1
+                    let reach = Int((12.0 + 44.0 * abs(sweep)).rounded())
+                    if reach > 4 {
+                        for step in 3..<reach {
+                            let bc = col + dirSign * step
+                            let br = topR + 2 - step / 14
+                            let fade = (1.0 - Double(step) / Double(max(5, reach))) * abs(sweep)
+                            let halfCone = 1 + step / 16
+                            for dr in 0...halfCone {
+                                let w = fade * (1.0 - Double(dr) / Double(halfCone + 2))
+                                cv.blend(br + dr, bc, .hex(dr == 0 ? "#FEF3C7" : "#FDE68A"), t: 0.48 * w, lit: 0.76 * w)
+                            }
+                        }
+                    }
+                }
+            }
+
+        case .bridgeSpan(let row80, let c0_80, let c1_80, let towers, let train):
+            let row = row80 * 2, c0 = c0_80 * 2, c1 = c1_80 * 2
+            for c in c0...c1 {
+                cv.set(row, c, .hex("#64748B"), 0.64)
+                if c % 3 == 0 { cv.set(row + 1, c, .hex("#334155"), 0.40) }
+            }
+            let tCols = towers == 1 ? [c0 + (c1 - c0) / 2] : [c0 + (c1 - c0) / 3, c0 + 2 * (c1 - c0) / 3]
+            for tc in tCols {
+                for r in max(24, row - 16)..<min(VR - 4, row + 12) {
+                    cv.set(r, tc, .hex("#94A3B8"), 0.74)
+                    cv.set(r, tc + 1, .hex("#64748B"), 0.62)
+                }
+                cv.set(max(24, row - 16), tc, .hex("#F59E0B"), 0.92)
+            }
+            var c = c0
+            while c <= c1 {
+                let nearest = tCols.map { abs(c - $0) }.min() ?? 20
+                let sag = min(12, Int((Double(nearest) * 0.32).rounded()))
+                let cr = max(26, row - 14 + sag)
+                if cr < row { cv.set(cr, c, .hex("#475569"), 0.44) }
+                c += 2
+            }
+            if train {
+                let spanLen = max(24, c1 - c0)
+                let head = c0 + Int(posMod(t * 19.0, Double(spanLen + 24))) - 12
+                for k in 0..<14 {
+                    let tc = head - k
+                    if tc >= c0 && tc <= c1 {
+                        cv.set(row - 1, tc, .hex(k <= 1 ? "#FFF7D6" : "#7DD3FC"), k <= 1 ? 0.98 : 0.86)
+                    }
+                }
+            }
+
+        case .perspectiveGrid(let hz80, let spd):
+            let hz = hz80 * 2
+            for c in 0..<VC { cv.set(hz, c, .hex("#386682"), 0.62) }
+            for r in (hz + 1)..<VR {
+                let depth = Double(r - hz) / Double(max(1, VR - 1 - hz))
+                let rowBg = PixelRGB.hex("#0A1320").mixed(with: .hex("#060A12"), t: depth)
+                for c in 0..<VC { cv.set(r, c, rowBg, 0.12) }
+                let scan = posMod(sqrt(depth) * 6.0 - t * spd * 0.65, 1.0)
+                if scan < 0.14 {
+                    for c in 0..<VC { cv.blend(r, c, .hex("#2C5875"), t: 0.55, lit: 0.42) }
+                }
+            }
+            for beam in -8...8 {
+                for r in (hz + 1)..<VR {
+                    let depth = Double(r - hz) / Double(max(1, VR - 1 - hz))
+                    let cc = Int((79.5 + Double(beam) * (5.2 + depth * 16.0)).rounded())
+                    if cc >= 0 && cc < VC {
+                        let isPulse = abs(posMod(depth * 3.0 - t * spd + Double(abs(beam)) * 0.2, 1.0) - 0.5) < 0.14
+                        cv.set(r, cc, .hex(isPulse ? "#7DD3FC" : "#1E3F58"), isPulse ? 0.88 : 0.40)
+                    }
+                }
+            }
+
+        case .waterPlane(let hz80, let style, let wspd):
+            let hz = hz80 * 2
+            let snapG = cv.grid
+            let snapL = cv.lit
+            for c in 0..<VC { cv.set(hz, c, .hex("#2E4A66"), 0.50) }
+            for r in (hz + 1)..<VR {
+                let dy = r - hz
+                let depth = Double(dy) / Double(max(1, VR - 1 - hz))
+                let mirrorR = max(2, hz - dy)
+                let ripShift = Int((2.2 * sin(t * 2.2 * wspd + Double(dy) * 0.45)).rounded())
+                for c in 0..<VC {
+                    let baseSea = PixelRGB.hex("#0E1C2E").mixed(with: .hex("#07101C"), t: depth)
+                    let sc = max(0, min(VC - 1, c + ripShift))
+                    let sIdx = mirrorR * VC + sc
+                    let aboveC = snapG[sIdx]
+                    let aboveL = snapL[sIdx]
+                    var col = baseSea.mixed(with: aboveC, t: 0.36 * (1.0 - 0.45 * depth))
+                    var lv = 0.15 + 0.35 * aboveL * (1.0 - 0.5 * depth)
+                    if aboveL >= 0.82 && sin(Double(c) * 0.9 + Double(r) * 0.7 - t * 4.0 * wspd) > -0.15 {
+                        col = col.mixed(with: aboveC, t: 0.72)
+                        lv = max(lv, 0.82 * (1.0 - 0.3 * depth))
+                    }
+                    cv.set(r, c, col, lv)
+                }
+            }
+            if style == "ocean_waves" {
+                let flow = posMod(t * 0.46 * wspd, 1.0)
+                for k in 0..<8 {
+                    let kf = Double(k) + flow
+                    let baseY = Double(hz) + 2.4 + kf * 1.8 + kf * kf * 0.38
+                    if baseY >= Double(VR) { continue }
+                    let near = min(1.0, kf / 7.5)
+                    let fade = kf < 0.7 ? (kf / 0.7) : (kf > 7.2 ? max(0.0, (8.0 - kf) / 0.8) : 1.0)
+                    let crest = PixelRGB.hex("#5D87A8").mixed(with: .hex("#D6EEF8"), t: near)
+                    for c in 0..<VC {
+                        let segMask = sin(Double(c) * 0.09 + Double(k) * 2.3 - t * 0.6 * wspd)
+                        if segMask < (kf >= 2.5 ? -0.10 : 0.12) { continue }
+                        let wy = Int((baseY + (0.5 + kf * 0.28) * sin(Double(c) * (0.20 - kf * 0.012) + Double(k) * 1.7 - t * 1.6 * wspd)).rounded())
+                        if wy > hz && wy < VR {
+                            cv.blend(wy, c, crest, t: 0.72 * fade, lit: (0.48 + 0.36 * near) * fade)
+                        }
+                    }
+                }
+            } else if style == "ice_floes" {
+                for idx in 0..<10 {
+                    let floeW = 7 + (idx % 4) * 4
+                    let fy = hz + 3 + Int(hashUnit(seed &+ idx &* 61) * Double(max(3, VR - hz - 6)))
+                    let dir = idx % 2 == 0 ? 1.0 : -1.0
+                    let fx = Int(posMod(hashUnit(seed &+ idx &* 103) * Double(VC) + t * 1.1 * wspd * dir, Double(VC)))
+                    for k in 0..<floeW {
+                        cv.set(fy, (fx + k) % VC, .hex(k < floeW - 2 ? "#D8ECF4" : "#8FB4C9"), 0.80)
+                    }
+                }
+            }
+
+        case .orbitArc(let c0_80, let c1_80, let baseR80, let archH80, let actor):
+            let c0 = c0_80 * 2, c1 = c1_80 * 2, baseR = baseR80 * 2, archH = archH80 * 2
+            let span = max(24.0, Double(c1 - c0))
+            let prog = posMod(t * 0.065, 1.0)
+            let headC = Double(c0) + prog * span
+            for c in c0...c1 {
+                let u = Double(c - c0) / span
+                let ay = Int((Double(baseR) - Double(archH) * sin(u * .pi)).rounded())
+                if ay >= 20 && ay < VR {
+                    let trail = headC - Double(c)
+                    if trail >= 0 && trail <= 20.0 {
+                        let k = 1.0 - trail / 20.0
+                        cv.set(ay, c, PixelRGB.hex("#64748B").mixed(with: .hex("#FBBF24"), t: k), 0.45 + 0.50 * k)
+                    } else if c % 3 == 0 {
+                        cv.set(ay, c, .hex("#475569"), 0.34)
+                    }
+                }
+            }
+            let pc = Int(headC.rounded())
+            let pu = max(0.0, min(1.0, Double(pc - c0) / span))
+            let prRow = Int((Double(baseR) - Double(archH) * sin(pu * .pi)).rounded())
+            switch actor {
+            case "comet":
+                for dr in -2...2 {
+                    for dc in -2...2 where abs(dr) + abs(dc) <= 2 {
+                        let core = (dr == 0 && dc == 0)
+                        cv.set(prRow + dr, pc + dc, .hex(core ? "#FFF9E6" : "#7DD3FC"), core ? 1.0 : 0.88)
+                    }
+                }
+            case "landing_booster":
+                for dr in -2...0 { cv.set(prRow + dr, pc, .hex("#F8FAFC"), 0.92) }
+                cv.set(prRow + 1, pc, .hex("#FFF3B0"), 0.98)
+                cv.blend(prRow + 2, pc, .hex("#F97316"), t: 0.88, lit: 0.92)
+                cv.blend(prRow + 3, pc, .hex("#EA580C"), t: 0.65, lit: 0.78)
+            default:
+                let craft: [(Int, Int, Bool)] = [
+                    (0, 0, true), (-1, 0, false), (1, 0, false),
+                    (0, -1, false), (0, -2, false), (0, -3, false),
+                    (0, 1, false), (0, 2, false), (0, 3, false),
+                    (-1, -2, false), (-1, 2, false),
+                ]
+                for (dr, dc, core) in craft {
+                    cv.set(prRow + dr, pc + dc, .hex(core ? "#FFF6CC" : "#E2E8F0"), core ? 1.0 : 0.85)
+                }
+            }
+
+        case .concentricRings(let cx80, let cy80, let rings, let outerR80, let spd, let coreGlow):
+            let cx = cx80 * 2.0, cy = cy80 * 2.0, outerR = outerR80 * 2.0
+            let topBound = showClock ? 21 : 6
+            for idx in 0..<rings {
+                let rad = outerR * (1.0 - Double(idx) * 0.27)
+                let rot = t * spd * (idx % 2 == 0 ? 1.0 : -1.4)
+                let r0 = max(topBound, Int(cy - rad - 2.0)), r1 = min(VR - 1, Int(cy + rad + 2.0))
+                let c0 = max(2, Int(cx - rad - 2.0)), c1 = min(VC - 1, Int(cx + rad + 2.0))
+                if r0 <= r1 && c0 <= c1 {
+                    for r in r0...r1 {
+                        for c in c0...c1 {
+                            let d = hypot(Double(c) - cx, Double(r) - cy)
+                            if abs(d - rad) <= 0.65 {
+                                let ang = atan2(Double(r) - cy, Double(c) - cx) - rot
+                                if idx == 0 || Int(floor(posMod(ang, .pi * 2.0) * 6.0)) % 2 == 0 {
+                                    cv.set(r, c, .hex(idx == 0 ? "#8B6E42" : "#4A7C94"), 0.60)
+                                }
+                            }
+                        }
+                    }
+                }
+                let beads = idx == 0 ? 16 : 8
+                for b in 0..<beads {
+                    let ang = Double(b) * (2.0 * .pi / Double(beads)) + rot
+                    let bx = Int((cx + cos(ang) * rad).rounded())
+                    let by = Int((cy + sin(ang) * rad).rounded())
+                    if by >= topBound {
+                        cv.set(by, bx, .hex(b == 0 ? "#FFF5CC" : "#EBBF6E"), b == 0 ? 0.98 : 0.88)
+                        if b == 0 {
+                            for (dr, dc) in [(-1, 0), (1, 0), (0, -1), (0, 1)] where by + dr >= topBound {
+                                cv.blend(by + dr, bx + dc, .hex("#FDE68A"), t: 0.45, lit: 0.62)
+                            }
+                        }
+                    }
+                }
+            }
+            if coreGlow {
+                let pulse = 0.82 + 0.18 * sin(t * 3.6)
+                let icx = Int(cx.rounded()), icy = Int(cy.rounded())
+                for dr in -2...2 {
+                    for dc in -2...2 {
+                        let dist = hypot(Double(dc), Double(dr))
+                        if dist <= 2.1 {
+                            let core = dist < 0.8
+                            cv.set(icy + dr, icx + dc, .hex(core ? "#FFF8DE" : "#F4B95A"), core ? pulse : 0.78 * pulse)
+                        }
+                    }
+                }
+            }
+
+        case .networkGraph(let lcnt, let span80, let crow80, let spd):
+            let span = span80 * 2, crow = crow80 * 2
+            let startC = (VC - span) / 2
+            let lcols = (0..<lcnt).map { startC + Int((Double($0 * span) / Double(max(1, lcnt - 1))).rounded()) }
+            let lrows: [[Int]] = (0..<lcnt).map { i in
+                let nNodes = (i % 2 == 1) ? 4 : 3
+                return (0..<nNodes).map { k in crow + Int(((Double(k) - Double(nNodes - 1) / 2.0) * 10.0).rounded()) }
+            }
+            let wave = posMod(t * spd, Double(lcnt) + 0.6)
+            for li in 0..<(lcnt - 1) {
+                let x1 = lcols[li], x2 = lcols[li + 1]
+                let seg = wave - Double(li)
+                let steps = max(1, x2 - x1)
+                for y1 in lrows[li] {
+                    for y2 in lrows[li + 1] where abs(y1 - y2) <= 16 {
+                        for st in 1..<steps {
+                            let u = Double(st) / Double(steps)
+                            let gx = x1 + st, gy = Int((Double(y1) * (1.0 - u) + Double(y2) * u).rounded())
+                            var col = PixelRGB.hex("#2C6485")
+                            var lv = 0.44
+                            if abs(u - seg) < 0.22 {
+                                let boost = 1.0 - abs(u - seg) / 0.22
+                                col = col.mixed(with: .hex("#FDE68A"), t: 0.85 * boost)
+                                lv = 0.55 + 0.42 * boost
+                            }
+                            cv.set(gy, gx, col, lv)
+                        }
+                    }
+                }
+            }
+            for (li, lx) in lcols.enumerated() {
+                let fire = max(0.0, 1.0 - abs(wave - Double(li)) * 1.3)
+                for ly in lrows[li] {
+                    for dr in -2...2 {
+                        for dc in -2...2 where hypot(Double(dc), Double(dr)) <= 2.1 {
+                            let core = (abs(dr) + abs(dc) <= 1)
+                            let base = PixelRGB.hex(core ? "#FFF6D6" : "#5BA8C9")
+                            cv.set(ly + dr, lx + dc, base.mixed(with: .hex("#FFE89E"), t: 0.5 * fire), (core ? 0.94 : 0.68) + 0.06 * fire)
+                        }
+                    }
+                }
+            }
+
+        case .dataStreams(let mode, let crow80, let lanes, let spd):
+            let crow = crow80 * 2
+            let spectrum = ["#E65F5C", "#F28F3B", "#F5CB5C", "#52B788", "#38BDF8", "#5E60CE", "#9D4EDD"]
+            switch mode {
+            case "inward_beams":
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) * 4 + i * 8
+                    guard rr >= 24 && rr <= VR - 10 else { continue }
+                    let pktL = 12 + Int(posMod(t * spd * 2.0 + Double(i) * 8.0, 44.0))
+                    let pktR = 146 - Int(posMod(t * spd * 2.0 + Double(i) * 8.0 + 4.0, 44.0))
+                    for c in 12..<56 where (c + i) % 3 != 0 {
+                        let hot = abs(c - pktL) <= 2
+                        cv.set(rr, c, .hex(hot ? "#FFF3B0" : "#3885A3"), hot ? 0.96 : 0.62)
+                    }
+                    for c in 104..<148 where (c + i) % 3 != 0 {
+                        let hot = abs(c - pktR) <= 2
+                        cv.set(rr, c, .hex(hot ? "#FFF3B0" : "#3885A3"), hot ? 0.96 : 0.62)
+                    }
+                }
+            case "horizontal_lanes":
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) * 4 + i * 8
+                    guard rr >= 24 && rr <= VR - 10 else { continue }
+                    let sCol = PixelRGB.hex(spectrum[(i * 2) % spectrum.count])
+                    let head = 12 + Int(posMod(t * (spd + Double(i) * 0.9) * 2.0 + Double(i) * 18.0, 136.0))
+                    for c in 12..<148 {
+                        let dist = posMod(Double(head - c), 136.0)
+                        if dist < 36.0 {
+                            let fade = 1.0 - dist / 36.0
+                            cv.blend(rr, c, sCol.mixed(with: PixelRGB(255, 255, 255), t: dist < 3.5 ? 0.55 : 0.0), t: 0.85 * fade, lit: 0.94 * fade)
+                        }
+                    }
+                }
+            case "vertical_matrix":
+                let stepC = max(12, 112 / max(1, lanes))
+                for i in 0..<lanes {
+                    let cc = 24 + i * stepC
+                    if cc >= VC - 16 { break }
+                    let headR = 24 + Int(posMod(t * (spd * 0.7 + Double(i) * 0.4) * 2.0 + Double(i) * 10.0, 56.0))
+                    for r in 24..<80 {
+                        let dist = posMod(Double(headR - r), 56.0)
+                        if dist < 18.0 {
+                            let fade = 1.0 - dist / 18.0
+                            cv.blend(r, cc, .hex(dist < 3.0 ? "#CCFBF1" : "#34D399"), t: 0.82 * fade, lit: 0.92 * fade)
+                        }
+                    }
+                }
+            default: // prism_dispersion
+                let sc0 = 56, sc1 = 68
+                for r in (crow - 18)...(crow + 18) {
+                    for c in sc0...sc1 {
+                        let edge = (c == sc0 || c == sc1 || r == crow - 18 || r == crow + 18)
+                        cv.set(r, c, .hex(c == sc0 ? "#CFE2F8" : (edge ? "#6D8EB8" : "#162236")), c == sc0 ? 0.86 : (edge ? 0.68 : 0.38))
+                    }
+                }
+                let pulseC = 6.0 + posMod(t * spd * 4.4, Double(sc0 - 6))
+                for c in 6..<sc0 {
+                    let rr = Int((Double(crow + 10) - Double(c - 6) * 10.0 / Double(sc0 - 6)).rounded())
+                    let hot = abs(Double(c) - pulseC) < 3.5
+                    cv.set(rr, c, .hex(hot ? "#FFFFFF" : "#E2E8F0"), hot ? 1.0 : 0.78)
+                }
+                for i in 0..<lanes {
+                    let rr = crow - (lanes - 1) * 2 + i * 4
+                    let sCol = PixelRGB.hex(spectrum[i % spectrum.count])
+                    let dynLen = (28 + (i * 5) % 13) * 2
+                    let off = t * (spd + Double(i) * 0.6) * 2.0 + Double(i) * 6.2
+                    let head = Int(posMod(off, Double(dynLen)))
+                    for k in 0..<dynLen {
+                        let cc = sc1 + 4 + k
+                        if cc >= VC - 4 { break }
+                        let slot = Int(floor(Double(k) - off))
+                        if ((slot &* 7 &+ i &* 3) % 5 == 0) && k > dynLen / 2 { continue }
+                        let isH = abs(k - head) <= 2
+                        cv.set(rr, cc, sCol.mixed(with: PixelRGB(255, 255, 255), t: isH ? 0.6 : 0.0), isH ? 0.98 : 0.82)
+                    }
+                }
+            }
+
+        case .driftingVessel(let kind, let row80, let dSign, let searchlight):
+            let row = row80 * 2
+            let cx = Int((posMod(40.0 + t * 2.3 * Double(dSign), Double(VC + 32)) - 16.0).rounded())
+            let hullW = kind == "sailboat" ? 6 : 10
+            for dr in 0...1 {
+                let w = hullW - dr
+                for dc in (-w)...w {
+                    cv.set(row + dr, cx + dc, .hex(kind == "icebreaker" ? "#D97706" : "#CBD5E1"), 0.82)
+                }
+            }
+            if kind == "sailboat" {
+                for dr in 1...8 {
+                    let span = max(1, (9 - dr) / 2)
+                    for dc in 0..<span {
+                        cv.set(row - dr, cx - dc * dSign, .hex("#F8FAFC"), 0.92)
+                    }
+                }
+            } else {
+                for dr in 1...2 { cv.set(row - dr, cx - dSign * 2, .hex("#E2E8F0"), 0.84) }
+                cv.set(row - 3, cx - dSign * 2, .hex("#FBBF24"), 0.94)
+            }
+            if searchlight {
+                for step in 2...20 {
+                    let bc = cx + dSign * (hullW + step)
+                    let br = row - 1 - step / 9
+                    let fade = 1.0 - Double(step) / 21.0
+                    cv.blend(br, bc, .hex("#FEF3C7"), t: 0.48 * fade, lit: 0.72 * fade)
+                }
+            }
+
+        case .weatherParticles(let kind, let intensity, let wind):
+            if kind == "shooting_stars" {
+                let nMeteors = intensity == "light" ? 1 : 2
+                for m in 0..<nMeteors {
+                    let period = 6.5 + Double(m) * 3.2
+                    let cyc = floor((t + Double(m) * 2.7) / period)
+                    let loc = (t + Double(m) * 2.7) - cyc * period
+                    if loc >= 0 && loc <= 1.35 {
+                        let u1 = hashUnit(seed &+ Int(cyc) &* 977 &+ m &* 31)
+                        let u2 = hashUnit(seed &+ Int(cyc) &* 613 &+ m &* 73)
+                        let dDir = u2 >= 0.5 ? 1.0 : -1.0
+                        let sc = dDir > 0 ? (20.0 + u1 * 72.0) : (68.0 + u1 * 72.0)
+                        let sr = 6.0 + u2 * 22.0
+                        let prog = loc / 1.35
+                        let hc = sc + dDir * prog * 34.0, hr = sr + prog * 12.0
+                        for tail in 0..<9 {
+                            let tc = Int((hc - dDir * Double(tail)).rounded())
+                            let tr = Int((hr - Double(tail) * 0.36).rounded())
+                            if tr >= 2 && tr <= 44 && tc >= 2 && tc < VC - 2 && cv.litAt(tr, tc) < 0.45 {
+                                let fade = (1.0 - Double(tail) / 9.0) * sin(prog * .pi)
+                                if fade > 0.1 {
+                                    cv.blend(tr, tc, .hex(tail <= 1 ? "#FFF9E6" : "#93C5FD"), t: 0.90 * fade, lit: 0.95 * fade)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                let cnt = intensity == "light" ? 14 : (intensity == "rich" ? 44 : 28)
+                for i in 0..<cnt {
+                    let h1 = hashUnit(seed &+ i &* 173 &+ 11)
+                    let h2 = hashUnit(seed &+ i &* 311 &+ 47)
+                    switch kind {
+                    case "rain":
+                        let spd = 32.0 + h2 * 16.0
+                        let ry = posMod(h1 * Double(VR) + t * spd, Double(VR))
+                        let rx = posMod(h2 * Double(VC) + t * wind * 16.0, Double(VC))
+                        let ir = Int(ry), ic = Int(rx)
+                        if !(showClock && ir >= 4 && ir <= 19 && ic >= 52 && ic <= 107) {
+                            cv.blend(ir, ic, .hex("#93C5FD"), t: 0.55, lit: 0.62)
+                            cv.blend(ir - 1, Int(rx - wind * 0.6), .hex("#60A5FA"), t: 0.36, lit: 0.44)
+                        }
+                    case "snow":
+                        let spd = 6.4 + h2 * 4.4
+                        let ry = posMod(h1 * Double(VR) + t * spd, Double(VR))
+                        let sway = 3.2 * sin(t * 1.4 + Double(i))
+                        let rx = posMod(h2 * Double(VC) + sway + t * wind * 6.0, Double(VC))
+                        let ir = Int(ry), ic = Int(rx)
+                        if !(showClock && ir >= 4 && ir <= 19 && ic >= 52 && ic <= 107) {
+                            cv.blend(ir, ic, .hex("#F1F5F9"), t: 0.72, lit: 0.80)
+                        }
+                    case "rising_embers":
+                        let period = 6.5 + h2 * 3.5
+                        let u = posMod(t * 0.85 + h1 * period, period) / period
+                        let ir = Int((78.0 - u * 52.0).rounded())
+                        let ic = Int(posMod(28.0 + h2 * 104.0 + 4.8 * sin(u * 5.0 + Double(i)) + u * wind * 16.0, Double(VC)).rounded())
+                        let fade = sin(u * .pi)
+                        if ir >= 20 && ir < VR && fade > 0.15 {
+                            cv.blend(ir, ic, .hex("#FCD34D"), t: 0.78 * fade, lit: 0.88 * fade)
+                        }
+                    default: // fireflies
+                        let ir = 26 + Int(h1 * 48.0 + 3.6 * sin(t * 0.9 + Double(i)))
+                        let ic = Int(posMod(h2 * Double(VC) + 5.0 * cos(t * 0.7 + Double(i) * 1.7), Double(VC)))
+                        let glow = max(0.0, sin(t * (1.8 + h2 * 1.5) + Double(i) * 2.3))
+                        if glow > 0.25 {
+                            cv.blend(ir, ic, .hex("#FDE68A"), t: 0.80 * glow, lit: 0.90 * glow)
+                        }
+                    }
+                }
+            }
+
+        case .flockingBirds(let baseR80, let cnt, let dSign):
+            let baseR = baseR80 * 2
+            let leadX = Int((posMod(30.0 + t * 4.6 * Double(dSign), Double(VC + 40)) - 20.0).rounded())
+            let leadY = baseR + Int((2.2 * sin(t * 0.85)).rounded())
+            for idx in 0..<cnt {
+                let bx = leadX - idx * 8 * dSign
+                let by = leadY + (idx % 2) * 3
+                let wingUp = Int(floor(t * 4.6 + Double(idx))) % 2 == 0
+                if by >= 20 && by < VR - 12 {
+                    cv.blend(by, bx, .hex("#CBD5E1"), t: 0.70, lit: 0.64)
+                    let wy = wingUp ? by - 1 : by + 1
+                    for dx in [-2, -1, 1, 2] {
+                        cv.blend(abs(dx) == 2 ? wy : by, bx + dx, .hex("#94A3B8"), t: 0.55, lit: 0.50)
+                    }
+                }
+            }
+        }
+    }
+
+    private func buildLivingVirtualScene(
+        theme: DailyTheme?,
+        t: Double,
+        elapsed: Double,
+        animated: Bool,
+        showClock: Bool
+    ) -> VirtualPixelCanvas {
         if !cachedComposedLayers.isEmpty {
-            var canvas = PixelCanvas(
-                bg: RGB.hex(theme?.palette.bg_hex ?? "#0A1412"),
-                fg: RGB.hex(theme?.palette.fg_hex ?? "#EAF5F1"),
-                acc: RGB.hex(theme?.palette.accent_hex ?? "#6FD3B8")
-            )
+            var vCanvas = VirtualPixelCanvas(bg: cachedBaseBg, fg: cachedBaseFg, acc: cachedBaseAcc)
             var hasPrism = false
             for prim in cachedComposedLayers {
                 if case .dataStreams(let mode, _, _, _) = prim, mode == "prism_dispersion" {
                     hasPrism = true
                 }
-                drawComposedPrimitive(prim, in: &canvas, seed: cachedComposedSeed, t: t)
+                drawComposedPrimitive160(prim, in: &vCanvas, seed: cachedComposedSeed, t: t, showClock: showClock)
             }
-            let rawAd = resolveArtDirection(for: theme)
+            let rawAd = cachedArtDirection
             let stageAd = ResolvedArtDirection(
                 paletteFamily: rawAd.paletteFamily,
                 light: rawAd.light,
@@ -2681,98 +3719,138 @@ public final class DailyPulseSaverView: ScreenSaverView {
                 density: rawAd.density,
                 mirror: false
             )
-            applyArtDirection(
-                to: &canvas,
+            applyArtDirectionAndColorRamp160(
+                to: &vCanvas,
                 sceneId: "composed_stage",
                 ad: stageAd,
                 dateSeed: cachedComposedSeed,
                 t: t,
+                elapsed: elapsed,
+                animated: animated,
                 showClock: showClock,
-                tintCapOverride: hasPrism ? 0.50 : 1.05
+                tintCapOverride: hasPrism ? 0.50 : 1.05,
+                alreadyBaseTinted: false
             )
-            return canvas
+            return vCanvas
         }
 
         let sid = theme?.scene_id ?? ""
-        let accHex = theme?.palette.accent_hex
-        var canvas: PixelCanvas
+        let accHex = cachedAccentHex
+        var raw80: PixelCanvas
+        var isAlreadyTinted = false
+        var hasBakedBoard = false
         switch sid {
-        case "orbital_horizon":
-            canvas = buildOrbitalHorizon(t: t, accentHex: accHex)
-        case "fuji_dawn":
-            canvas = buildFujiDawn(t: t, accentHex: accHex)
-        case "aurora_magnetosphere":
-            canvas = buildAurora(t: t, accentHex: accHex)
-        case "tidal_cycle":
-            canvas = buildTidalCycle(t: t, accentHex: accHex)
-        case "prism_cipher":
-            canvas = buildPrismCipher(t: t, accentHex: accHex)
-        case "neural_lattice":
-            canvas = buildNeuralLattice(t: t, accentHex: accHex)
-        case "silicon_wafer":
-            canvas = buildSiliconWafer(t: t, accentHex: accHex)
-        case "quantum_vault":
-            canvas = buildQuantumVault(t: t, accentHex: accHex)
-        case "golden_astrolabe":
-            canvas = buildGoldenAstrolabe(t: t, accentHex: accHex)
-        case "monolith_vigil":
-            canvas = buildMonolithVigil(t: t, accentHex: accHex)
+        case "orbital_horizon": raw80 = buildOrbitalHorizon(t: t, accentHex: accHex)
+        case "fuji_dawn": raw80 = buildFujiDawn(t: t, accentHex: accHex)
+        case "aurora_magnetosphere": raw80 = buildAurora(t: t, accentHex: accHex)
+        case "tidal_cycle": raw80 = buildTidalCycle(t: t, accentHex: accHex)
+        case "prism_cipher": raw80 = buildPrismCipher(t: t, accentHex: accHex)
+        case "neural_lattice": raw80 = buildNeuralLattice(t: t, accentHex: accHex)
+        case "silicon_wafer": raw80 = buildSiliconWafer(t: t, accentHex: accHex)
+        case "quantum_vault": raw80 = buildQuantumVault(t: t, accentHex: accHex)
+        case "golden_astrolabe": raw80 = buildGoldenAstrolabe(t: t, accentHex: accHex)
+        case "monolith_vigil": raw80 = buildMonolithVigil(t: t, accentHex: accHex)
         default:
-            return buildFallbackCanvas(theme: theme, t: t)
+            let fb = buildFallbackCanvas(theme: theme, t: t)
+            raw80 = fb.canvas
+            hasBakedBoard = fb.hasBakedBoard
+            isAlreadyTinted = true
         }
 
-        let dateStr = theme?.date ?? "2026-12-06"
-        let seed = dateStr.unicodeScalars.reduce(5381) { (($0 << 5) &+ $0) &+ Int($1.value) }
-        let ad = resolveArtDirection(for: theme)
-        applyArtDirection(to: &canvas, sceneId: sid, ad: ad, dateSeed: seed, t: t, showClock: showClock)
-        return canvas
+        if !showClock && Self.floatingScenes.contains(sid) {
+            let rCenters: [String: Double] = [
+                "golden_astrolabe": 25.5,
+                "neural_lattice": 25.0,
+                "quantum_vault": 25.5,
+                "silicon_wafer": 25.0,
+                "prism_cipher": 23.0,
+            ]
+            if let rc = rCenters[sid] {
+                let dr = max(-6, min(6, Int((21.5 - rc).rounded())))
+                shiftCanvas(&raw80, dr: dr, dc: 0, fill: raw80.boardBg)
+            }
+        }
+
+        var vCanvas = upscaleCanvasToVirtual(raw80)
+        let rawAd = cachedArtDirection
+        let effectiveAd = ResolvedArtDirection(
+            paletteFamily: rawAd.paletteFamily,
+            light: rawAd.light,
+            composition: rawAd.composition,
+            density: rawAd.density,
+            mirror: hasBakedBoard ? false : rawAd.mirror
+        )
+        applyArtDirectionAndColorRamp160(
+            to: &vCanvas,
+            sceneId: sid,
+            ad: effectiveAd,
+            dateSeed: cachedDateSeed,
+            t: t,
+            elapsed: elapsed,
+            animated: animated,
+            showClock: showClock,
+            alreadyBaseTinted: isAlreadyTinted
+        )
+        return vCanvas
     }
 
-    // MARK: - Live Rounded-Pixel Clock on the 80x45 Grid
+    // MARK: - Live Chamfered 7x11 Sky Clock on 160x90 Grid
 
-    private func stampLiveClock(on canvas: inout PixelCanvas, t: Double, animated: Bool) {
-        let now = Date()
+    private func currentFormattedTime(from now: Date, use24Hour: Bool) -> (timeStr: String, secFrac: Double) {
         let comps = Calendar.current.dateComponents([.hour, .minute, .second, .nanosecond], from: now)
         var hour = comps.hour ?? 0
-        if !payload.prefs.use24Hour {
+        if !use24Hour {
             hour = hour % 12
             if hour == 0 { hour = 12 }
         }
         let minute = comps.minute ?? 0
         let secFrac = Double(comps.nanosecond ?? 0) / 1_000_000_000.0 + Double((comps.second ?? 0) % 2)
-        let currentChars = Array(String(format: "%02d:%02d", hour, minute))
+        return (String(format: "%02d:%02d", hour, minute), secFrac)
+    }
+
+    private func stampLiveClock160(
+        on canvas: inout VirtualPixelCanvas,
+        timeChars: [Character],
+        secFrac: Double,
+        alpha: Double,
+        t: Double,
+        animated: Bool
+    ) {
+        let fade = max(0.0, min(1.0, alpha))
+        guard fade > 0.02 else { return }
 
         if activeTimeChars.isEmpty {
-            activeTimeChars = currentChars
-            prevTimeChars = currentChars
-        } else if currentChars != activeTimeChars {
+            activeTimeChars = timeChars
+            prevTimeChars = timeChars
+        } else if timeChars != activeTimeChars {
             prevTimeChars = activeTimeChars
-            activeTimeChars = currentChars
+            activeTimeChars = timeChars
             minuteTransitionStart = t
         }
 
         let wipeProgress = animated ? min(1.0, max(0.0, (t - minuteTransitionStart) / 0.45)) : 1.0
-        let startRow = 3
+        let startRow = 6
 
-        // Gently calm any bright background pixels directly under the clock zone so digits stay effortless to read
-        for r in 2...10 {
-            for c in 25...54 where canvas.lit[r][c] > 0.30 {
-                let bgSample = canvas.grid[1][c]
-                canvas.grid[r][c] = canvas.grid[r][c].mixed(with: bgSample, t: 0.72)
-                canvas.lit[r][c] = 0.16
+        for r in 4...18 {
+            for c in 53...106 where canvas.litAt(r, c) > 0.28 {
+                let bgSample = canvas.colorAt(2, c)
+                let cur = canvas.colorAt(r, c)
+                let curL = canvas.litAt(r, c)
+                canvas.set(r, c, cur.mixed(with: bgSample, t: 0.72 * fade), curL * (1.0 - 0.80 * fade) + 0.14 * fade)
             }
         }
 
-        let widths = currentChars.compactMap { Self.digits[$0]?.first?.count }
-        guard widths.count == currentChars.count else { return }
-        let totalW = widths.reduce(0, +) + (currentChars.count - 1) * 2
-        var cx = (Self.cols - totalW) / 2
+        let widths = timeChars.compactMap { Self.digits160[$0]?.first?.count }
+        guard widths.count == timeChars.count else { return }
+        let gap = 3
+        let totalW = widths.reduce(0, +) + (timeChars.count - 1) * gap
+        var cx = (VirtualPixelCanvas.cols - totalW) / 2
         let colonPulse = animated ? (0.42 + 0.58 * (0.5 + 0.5 * cos(secFrac * .pi))) : 0.92
 
-        for (idx, ch) in currentChars.enumerated() {
-            guard let mat = Self.digits[ch], let w = mat.first?.count else { continue }
+        for (idx, ch) in timeChars.enumerated() {
+            guard let mat = Self.digits160[ch], let w = mat.first?.count else { continue }
             let prevCh = idx < prevTimeChars.count ? prevTimeChars[idx] : ch
-            let prevMat = Self.digits[prevCh] ?? mat
+            let prevMat = Self.digits160[prevCh] ?? mat
             let changed = (prevCh != ch && wipeProgress < 1.0)
 
             for r in 0..<mat.count {
@@ -2782,352 +3860,197 @@ public final class DailyPulseSaverView: ScreenSaverView {
                     let gx = cx + c
                     let gy = startRow + r
                     if ch == ":" {
-                        let col = canvas.grid[gy][gx].mixed(with: canvas.acc, t: colonPulse)
-                        canvas.set(gy, gx, col, 0.35 + 0.63 * colonPulse)
+                        let pulse = colonPulse * fade
+                        canvas.blend(gy, gx, canvas.acc, t: pulse, lit: 0.22 + 0.74 * pulse)
                     } else {
                         let isWipeEdge = changed && abs(Double(r) / Double(mat.count) - wipeProgress) < 0.18
                         let col = isWipeEdge ? canvas.acc.mixed(with: canvas.fg, t: 0.5) : canvas.fg
-                        canvas.set(gy, gx, col, 0.94)
+                        canvas.blend(gy, gx, col, t: fade, lit: 0.18 + 0.78 * fade)
                     }
                 }
             }
-            cx += w + 2
+            cx += w + gap
         }
     }
 
-    // MARK: - Crisp Active-Matrix Rounded-Pixel Sprite Renderer
+    // MARK: - Unified 160x90 Frame Composition + Metal / Offscreen / CPU Presentation
 
-    private func ensureSpriteResolution(tilePx: Int, gapPx: Int) {
-        if tilePx != spriteTilePx || gapPx != spriteGapPx {
-            spriteTilePx = tilePx
-            spriteGapPx = gapPx
-            tileSprites.removeAll(keepingCapacity: true)
-            warmTileSprites.removeAll(keepingCapacity: true)
-            glowSprites.removeAll(keepingCapacity: true)
-            warmGlowSprites.removeAll(keepingCapacity: true)
-        } else {
-            if tileSprites.count > 4096 {
-                warmTileSprites = tileSprites
-                tileSprites.removeAll(keepingCapacity: true)
-            }
-            if glowSprites.count > 512 {
-                warmGlowSprites = glowSprites
-                glowSprites.removeAll(keepingCapacity: true)
-            }
-        }
-    }
+    private func composeVirtualFrame(
+        at simElapsed: Double,
+        now: Date = Date()
+    ) -> (canvas: VirtualPixelCanvas, pose: PixelCameraPose) {
+        let anim = payload.prefs.enableShimmer
+        let showClock = payload.prefs.showClock
+        let showCaption = payload.prefs.showCaption
+        let hasText = (!cachedTitleLine.isEmpty || !cachedPoemLine.isEmpty)
 
-    private func tileSprite(for rgb: RGB, tier: Int) -> CGImage? {
-        let rq = UInt32(rgb.r >> 3)
-        let gq = UInt32(rgb.g >> 3)
-        let bq = UInt32(rgb.b >> 3)
-        let key = (rq << 12) | (gq << 7) | (bq << 2) | UInt32(tier & 0x3)
-        if let cached = tileSprites[key] { return cached }
-        if let warm = warmTileSprites[key] {
-            tileSprites[key] = warm
-            return warm
-        }
+        let pose = director.cameraPose(
+            at: simElapsed,
+            showCaption: showCaption,
+            hasText: hasText,
+            animated: anim
+        )
+        let sceneTime = anim ? simElapsed : 0.0
+        var vCanvas = buildLivingVirtualScene(
+            theme: payload.theme,
+            t: sceneTime,
+            elapsed: simElapsed,
+            animated: anim,
+            showClock: showClock
+        )
 
-        let tPx = max(3, spriteTilePx)
-        let shadowDrop = max(1, min(4, spriteGapPx / 2))
-        let hPx = tPx + shadowDrop
-        guard let ctx = CGContext(
-            data: nil,
-            width: tPx,
-            height: hPx,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: srgbSpace,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
-
-        let qRGB = RGB(Int(rq << 3) | 4, Int(gq << 3) | 4, Int(bq << 3) | 4)
-        let topLift = tier == 2 ? 0.17 : (tier == 1 ? 0.13 : 0.05)
-        let botShade = tier == 2 ? 0.11 : (tier == 1 ? 0.14 : 0.08)
-        let topCol = qRGB.mixed(with: RGB(255, 255, 255), t: topLift).nsColor().cgColor
-        let botCol = qRGB.mixed(with: RGB(0, 0, 0), t: botShade).nsColor().cgColor
-
-        let tileRect = CGRect(x: 0, y: CGFloat(shadowDrop), width: CGFloat(tPx), height: CGFloat(tPx))
-        let radius = max(0.8, CGFloat(tPx) * 0.24)
-
-        // Active-matrix recessed groove shadow
-        let shadowRect = CGRect(x: 0, y: 0, width: CGFloat(tPx), height: CGFloat(tPx))
-        ctx.setFillColor(NSColor.black.withAlphaComponent(tier >= 1 ? 0.42 : 0.26).cgColor)
-        ctx.addPath(CGPath(roundedRect: shadowRect, cornerWidth: radius, cornerHeight: radius, transform: nil))
-        ctx.fillPath()
-
-        // Anodized vertical tile face gradient
-        let tilePath = CGPath(roundedRect: tileRect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        ctx.saveGState()
-        ctx.addPath(tilePath)
-        ctx.clip()
-        if let grad = CGGradient(colorsSpace: srgbSpace, colors: [botCol, topCol] as CFArray, locations: [0.0, 1.0]) {
-            ctx.drawLinearGradient(
-                grad,
-                start: CGPoint(x: 0, y: tileRect.minY),
-                end: CGPoint(x: 0, y: tileRect.maxY),
-                options: []
+        let (timeStr, secFrac) = currentFormattedTime(from: now, use24Hour: payload.prefs.use24Hour)
+        if showClock && pose.clockAlpha > 0.03 {
+            stampLiveClock160(
+                on: &vCanvas,
+                timeChars: Array(timeStr),
+                secFrac: secFrac,
+                alpha: pose.clockAlpha,
+                t: simElapsed,
+                animated: anim
             )
         }
-        ctx.restoreGState()
 
-        // Crisp inner bevel specular rim
-        if tPx >= 6 {
-            let lw = max(0.75, CGFloat(tPx) * 0.035)
-            let rimRect = tileRect.insetBy(dx: lw * 0.6, dy: lw * 0.6)
-            let rimAlpha: CGFloat = tier == 2 ? 0.26 : (tier == 1 ? 0.18 : 0.06)
-            ctx.addPath(CGPath(roundedRect: rimRect, cornerWidth: max(0.5, radius - lw * 0.6), cornerHeight: max(0.5, radius - lw * 0.6), transform: nil))
-            ctx.setStrokeColor(NSColor.white.withAlphaComponent(rimAlpha).cgColor)
-            ctx.setLineWidth(lw)
-            ctx.strokePath()
+        if showCaption {
+            director.overlayManuscriptIfActive(
+                on: &vCanvas,
+                title: cachedTitleLine,
+                poem: cachedPoemLine,
+                event: cachedEventLine,
+                dateStr: cachedDateStr,
+                timeStr: timeStr,
+                showCaption: showCaption,
+                animated: anim,
+                elapsed: simElapsed
+            )
         }
 
-        let img = ctx.makeImage()
-        if let img = img { tileSprites[key] = img }
-        return img
+        return (vCanvas, pose)
     }
 
-    private func glowSprite(for rgb: RGB) -> CGImage? {
-        let rq = UInt32(rgb.r >> 4)
-        let gq = UInt32(rgb.g >> 4)
-        let bq = UInt32(rgb.b >> 4)
-        let key = (rq << 8) | (gq << 4) | bq
-        if let cached = glowSprites[key] { return cached }
-        if let warm = warmGlowSprites[key] {
-            glowSprites[key] = warm
-            return warm
-        }
-
-        let dim = 32
-        guard let ctx = CGContext(
-            data: nil,
-            width: dim,
-            height: dim,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: srgbSpace,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
-
-        let c = RGB(Int(rq << 4) | 8, Int(gq << 4) | 8, Int(bq << 4) | 8)
-        let center = CGPoint(x: CGFloat(dim) * 0.5, y: CGFloat(dim) * 0.5)
-        if let grad = CGGradient(
-            colorsSpace: srgbSpace,
-            colors: [
-                c.nsColor(alpha: 0.26).cgColor,
-                c.nsColor(alpha: 0.0).cgColor,
-            ] as CFArray,
-            locations: [0.0, 1.0]
-        ) {
-            ctx.drawRadialGradient(grad, startCenter: center, startRadius: 0, endCenter: center, endRadius: CGFloat(dim) * 0.5, options: [])
-        }
-        let img = ctx.makeImage()
-        if let img = img { glowSprites[key] = img }
-        return img
+    private func renderLiveMetalFrame() -> PixelMetalRenderer.LiveRenderOutcome {
+        guard metalRenderer.isAvailable else { return .unavailable }
+        guard let mLayer = ensureMetalLayerConfigured() else { return .droppedTransient }
+        let (vCanvas, pose) = composeVirtualFrame(at: elapsed)
+        vCanvas.packRGBA(into: &rgbaBuffer)
+        let bg = (vCanvas.boardBg.r, vCanvas.boardBg.g, vCanvas.boardBg.b)
+        return metalRenderer.renderToMetalLayer(
+            mLayer,
+            rgbaBytes: rgbaBuffer,
+            cols: VirtualPixelCanvas.cols,
+            rows: VirtualPixelCanvas.rows,
+            boardBg: bg,
+            pose: pose,
+            time: elapsed
+        )
     }
 
-    private func drawFullScreenPixelCanvas(in ctx: CGContext, canvas: PixelCanvas) {
-        ctx.setFillColor(canvas.boardBg.nsColor().cgColor)
+    public func renderSnapshotCGImage(
+        width: Int,
+        height: Int,
+        elapsedOverride: Double? = nil,
+        payloadOverride: SaverPayload? = nil
+    ) -> CGImage? {
+        let savedPayload = self.payload
+        let savedPrevTime = self.prevTimeChars
+        let savedActiveTime = self.activeTimeChars
+        let savedMinuteStart = self.minuteTransitionStart
+        let hasPayloadOverride = (payloadOverride != nil)
+        let hasTimeOverride = (elapsedOverride != nil)
+
+        defer {
+            if hasPayloadOverride {
+                self.payload = savedPayload
+                rebuildCachedPayloadMetadata()
+                rebuildCachedComposedStage()
+            }
+            if hasTimeOverride || hasPayloadOverride {
+                self.prevTimeChars = savedPrevTime
+                self.activeTimeChars = savedActiveTime
+                self.minuteTransitionStart = savedMinuteStart
+            }
+        }
+
+        if let customPayload = payloadOverride {
+            self.payload = customPayload
+            rebuildCachedPayloadMetadata()
+            rebuildCachedComposedStage()
+        }
+        let rawT = elapsedOverride ?? elapsed
+        let simT = rawT.isFinite ? max(0.0, rawT) : 0.0
+        let (vCanvas, pose) = composeVirtualFrame(at: simT)
+        vCanvas.packRGBA(into: &rgbaBuffer)
+        let bg = (vCanvas.boardBg.r, vCanvas.boardBg.g, vCanvas.boardBg.b)
+        return metalRenderer.renderOffscreenCGImage(
+            width: width,
+            height: height,
+            rgbaBytes: rgbaBuffer,
+            cols: VirtualPixelCanvas.cols,
+            rows: VirtualPixelCanvas.rows,
+            boardBg: bg,
+            pose: pose,
+            time: simT
+        )
+    }
+
+    private func drawCPUFallbackVirtualCanvas(in ctx: CGContext, canvas: VirtualPixelCanvas) {
+        let bgCol = NSColor(
+            srgbRed: CGFloat(canvas.boardBg.r) / 255.0,
+            green: CGFloat(canvas.boardBg.g) / 255.0,
+            blue: CGFloat(canvas.boardBg.b) / 255.0,
+            alpha: 1.0
+        )
+        ctx.setFillColor(bgCol.cgColor)
         ctx.fill(bounds)
 
-        // Full-bleed square rounded pixels across 16:9, 16:10, ultrawide, and preview thumbnails
-        let fitPitch = min(bounds.width / CGFloat(Self.cols), bounds.height / CGFloat(Self.rows))
-        let fillPitch = max(bounds.width / CGFloat(Self.cols), bounds.height / CGFloat(Self.rows))
-        let pitch = max(1.5, min(fillPitch, fitPitch * 1.18))
-        let gap = max(0.35, pitch * (16.0 / 96.0))
-        let tile = max(1.0, pitch - gap)
-
-        let backing = min(3.0, max(1.0, window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0))
-        let tilePx = max(3, min(64, Int((tile * backing).rounded())))
-        let gapPx = max(1, min(14, Int((gap * backing).rounded())))
-        let shadowDropPt = CGFloat(max(1, min(4, gapPx / 2))) / CGFloat(tilePx) * tile
-        ensureSpriteResolution(tilePx: tilePx, gapPx: gapPx)
-
-        let gridW = CGFloat(Self.cols) * pitch
-        let gridH = CGFloat(Self.rows) * pitch
+        let VC = CGFloat(VirtualPixelCanvas.cols)
+        let VR = CGFloat(VirtualPixelCanvas.rows)
+        let pitch = max(1.0, max(bounds.width / VC, bounds.height / VR))
+        let gap = pitch * 0.165
+        let tile = max(0.75, pitch - gap)
+        let radius = tile * 0.245
+        let gridW = VC * pitch
+        let gridH = VR * pitch
         let originX = bounds.midX - gridW * 0.5
         let topY = bounds.midY + gridH * 0.5
 
-        // Cover ultrawide/portrait margins seamlessly with matching physical dark rounded tiles
-        let extraC = max(0, Int(ceil((bounds.width - gridW) * 0.5 / pitch)))
-        let extraR = max(0, Int(ceil((bounds.height - gridH) * 0.5 / pitch)))
-
-        var radiantCells: [(x: CGFloat, y: CGFloat, rgb: RGB)] = []
-        radiantCells.reserveCapacity(160)
-
-        for r in (-extraR)..<(Self.rows + extraR) {
-            let yTile = topY - CGFloat(r + 1) * pitch + gap * 0.5
-            if yTile + tile < bounds.minY || yTile - shadowDropPt > bounds.maxY { continue }
-
-            let clampedR = max(0, min(Self.rows - 1, r))
-            for c in (-extraC)..<(Self.cols + extraC) {
-                let xTile = originX + CGFloat(c) * pitch + gap * 0.5
-                if xTile + tile < bounds.minX || xTile > bounds.maxX { continue }
-
-                let rgb: RGB
-                let tier: Int
-                if r >= 0 && r < Self.rows && c >= 0 && c < Self.cols {
-                    rgb = canvas.grid[r][c]
-                    let lv = canvas.lit[r][c]
-                    tier = lv >= 0.84 ? 2 : (lv >= 0.28 ? 1 : 0)
-                } else {
-                    let edgeCol = c < 0 ? 0 : (c >= Self.cols ? Self.cols - 1 : c)
-                    rgb = canvas.grid[clampedR][edgeCol].mixed(with: canvas.boardBg, t: 0.45)
-                    tier = 0
-                }
-
-                if let spr = tileSprite(for: rgb, tier: tier) {
-                    ctx.draw(spr, in: CGRect(x: xTile, y: yTile - shadowDropPt, width: tile, height: tile + shadowDropPt))
-                }
-                if tier == 2 {
-                    radiantCells.append((xTile, yTile, rgb))
-                }
-            }
-        }
-
-        // Optical bloom pass for radiant pixels (capped at 240 to bound 4K/5K GPU fill rate)
-        if tile >= 3.0 && !radiantCells.isEmpty {
-            let haloRadius = tile * 1.15
-            let strideStep = max(1, (radiantCells.count + 239) / 240)
-            var i = 0
-            while i < radiantCells.count {
-                let item = radiantCells[i]
-                if let gSpr = glowSprite(for: item.rgb) {
-                    let cx = item.x + tile * 0.5
-                    let cy = item.y + tile * 0.5
-                    ctx.draw(gSpr, in: CGRect(x: cx - haloRadius, y: cy - haloRadius, width: haloRadius * 2.0, height: haloRadius * 2.0))
-                }
-                i += strideStep
+        for r in 0..<VirtualPixelCanvas.rows {
+            let y = topY - CGFloat(r + 1) * pitch + gap * 0.5
+            if y + tile < bounds.minY || y > bounds.maxY { continue }
+            for c in 0..<VirtualPixelCanvas.cols {
+                let x = originX + CGFloat(c) * pitch + gap * 0.5
+                if x + tile < bounds.minX || x > bounds.maxX { continue }
+                let px = canvas.colorAt(r, c)
+                ctx.setFillColor(
+                    CGColor(
+                        srgbRed: CGFloat(px.r) / 255.0,
+                        green: CGFloat(px.g) / 255.0,
+                        blue: CGFloat(px.b) / 255.0,
+                        alpha: 1.0
+                    )
+                )
+                let rect = CGRect(x: x, y: y, width: tile, height: tile)
+                ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                ctx.fillPath()
             }
         }
     }
-
-    // MARK: - Whisper-Quiet Breathing Editorial Inscription
-
-    private func poeticSerifFont(size: CGFloat) -> NSFont {
-        for name in ["STSongti-SC-Regular", "STSongti-SC-Light", "PingFangSC-Regular"] {
-            if let f = NSFont(name: name, size: size) { return f }
-        }
-        return NSFont.systemFont(ofSize: size, weight: .light)
-    }
-
-    private func drawBreathingCaption(in ctx: CGContext, accent: RGB, t: Double, animated: Bool) {
-        guard payload.prefs.showCaption, bounds.height >= 240, !cachedPoemLine.isEmpty else { return }
-
-        // Breathing presence: visible on initial 9s, then softly surfaces for 10s every 26s cycle
-        let alpha: CGFloat
-        if !animated {
-            alpha = 0.88
-        } else if t < 9.5 {
-            let fadeIn = easeInOutSine(min(1.0, t / 1.4))
-            let fadeOut = easeInOutSine(min(1.0, max(0.0, (9.5 - t) / 1.8)))
-            alpha = CGFloat(min(fadeIn, fadeOut))
-        } else {
-            let cycle = posMod(t - 9.5, 26.0)
-            if cycle < 14.0 {
-                alpha = 0.0
-            } else {
-                let u = cycle - 14.0 // 0..12s window
-                let fadeIn = easeInOutSine(min(1.0, u / 2.0))
-                let fadeOut = easeInOutSine(min(1.0, max(0.0, (12.0 - u) / 2.0)))
-                alpha = CGFloat(min(fadeIn, fadeOut))
-            }
-        }
-        guard alpha > 0.015 else { return }
-
-        ctx.saveGState()
-        ctx.setAlpha(alpha)
-
-        // Whisper-soft bottom gradient veil (no boxed pill border, preserving full-bleed pixel aesthetic)
-        let veilH = min(bounds.height * 0.16, 130.0)
-        if let veil = CGGradient(
-            colorsSpace: srgbSpace,
-            colors: [
-                NSColor.black.withAlphaComponent(0.46).cgColor,
-                NSColor.black.withAlphaComponent(0.0).cgColor,
-            ] as CFArray,
-            locations: [0.0, 1.0]
-        ) {
-            ctx.drawLinearGradient(
-                veil,
-                start: CGPoint(x: bounds.midX, y: bounds.minY),
-                end: CGPoint(x: bounds.midX, y: bounds.minY + veilH),
-                options: []
-            )
-        }
-
-        let poemSize = clamp(bounds.height * 0.019, min: 13.5, max: 22.0)
-        let metaSize = clamp(bounds.height * 0.0125, min: 10.5, max: 14.5)
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.75)
-        shadow.shadowBlurRadius = 6.0
-        shadow.shadowOffset = NSSize(width: 0, height: -1)
-
-        let pStyle = NSMutableParagraphStyle()
-        pStyle.alignment = .center
-        pStyle.lineBreakMode = .byTruncatingTail
-
-        let boxW = min(bounds.width * 0.86, 980.0)
-        let bottomPad = clamp(bounds.height * 0.026, min: 14.0, max: 28.0)
-
-        let metaLine = cachedMetaLine
-        let metaH = metaLine.isEmpty ? 0.0 : ceil(metaSize * 1.45)
-        let poemH = ceil(poemSize * 1.48)
-
-        if !metaLine.isEmpty {
-            let metaAttr = NSAttributedString(
-                string: metaLine,
-                attributes: [
-                    .font: NSFont.systemFont(ofSize: metaSize, weight: .regular),
-                    .foregroundColor: NSColor.white.withAlphaComponent(0.66),
-                    .kern: 1.0,
-                    .paragraphStyle: pStyle,
-                    .shadow: shadow,
-                ]
-            )
-            metaAttr.draw(
-                with: CGRect(x: bounds.midX - boxW * 0.5, y: bounds.minY + bottomPad, width: boxW, height: metaH),
-                options: [.usesLineFragmentOrigin, .usesFontLeading],
-                context: nil
-            )
-        }
-
-        let poemY = bounds.minY + bottomPad + (metaH > 0 ? metaH + max(4.0, bounds.height * 0.005) : 0)
-        let poemCol = RGB(255, 255, 255).mixed(with: accent, t: 0.10).nsColor(alpha: 0.92)
-        let poemAttr = NSAttributedString(
-            string: cachedPoemLine,
-            attributes: [
-                .font: poeticSerifFont(size: poemSize),
-                .foregroundColor: poemCol,
-                .kern: 2.2,
-                .paragraphStyle: pStyle,
-                .shadow: shadow,
-            ]
-        )
-        poemAttr.draw(
-            with: CGRect(x: bounds.midX - boxW * 0.5, y: poemY, width: boxW, height: poemH),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            context: nil
-        )
-
-        ctx.restoreGState()
-    }
-
-    // MARK: - Main Draw Entry
 
     public override func draw(_ rect: NSRect) {
-        guard let ctx = NSGraphicsContext.current?.cgContext, bounds.width > 0, bounds.height > 0 else { return }
+        guard bounds.width.isFinite, bounds.height.isFinite, bounds.width > 0, bounds.height > 0 else { return }
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
 
-        let anim = payload.prefs.enableShimmer
-        let showClock = payload.prefs.showClock
-        let sceneTime = anim ? elapsed : 0.0
+        let backing = min(3.0, max(1.0, window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0))
+        let pxW = Int(min(16384.0, max(16.0, (bounds.width * backing).rounded())))
+        let pxH = Int(min(16384.0, max(9.0, (bounds.height * backing).rounded())))
 
-        var canvas = buildLivingScene(theme: payload.theme, t: sceneTime, showClock: showClock)
-        if showClock {
-            stampLiveClock(on: &canvas, t: elapsed, animated: anim)
+        if let cgImg = renderSnapshotCGImage(width: pxW, height: pxH) {
+            ctx.interpolationQuality = .high
+            ctx.draw(cgImg, in: bounds)
+            return
         }
 
-        drawFullScreenPixelCanvas(in: ctx, canvas: canvas)
-        drawBreathingCaption(in: ctx, accent: canvas.acc, t: elapsed, animated: anim)
+        let (vCanvas, _) = composeVirtualFrame(at: elapsed)
+        drawCPUFallbackVirtualCanvas(in: ctx, canvas: vCanvas)
     }
 }

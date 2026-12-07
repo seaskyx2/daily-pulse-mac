@@ -3,13 +3,15 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-if [[ ! -d build/DailyPulse.app ]]; then
+if [[ "${1:-}" != "--skip-build" ]]; then
+  ./build_client.sh
+elif [[ ! -d build/DailyPulse.app ]]; then
   ./build_client.sh
 fi
 
-echo "==> Stopping running DailyPulse instances..."
+echo "==> Stopping running DailyPulse & screensaver host instances..."
 killall DailyPulse 2>/dev/null || true
-killall legacyScreenSaver 2>/dev/null || true
+killall legacyScreenSaver legacyScreenSaver-x86_64 WallpaperLegacyExtension 2>/dev/null || true
 
 echo "==> Installing single-bundle DailyPulse.app -> /Applications/"
 rm -rf /Applications/DailyPulse.app
@@ -23,6 +25,7 @@ if [[ -d /Applications/DailyPulse.app/Contents/Resources/DailyPulse.saver ]]; th
   rm -rf "$DEST/DailyPulse.saver"
   cp -R /Applications/DailyPulse.app/Contents/Resources/DailyPulse.saver "$DEST/DailyPulse.saver"
   xattr -dr com.apple.quarantine "$DEST/DailyPulse.saver" 2>/dev/null || true
+  killall legacyScreenSaver legacyScreenSaver-x86_64 WallpaperLegacyExtension 2>/dev/null || true
 fi
 
 open /Applications/DailyPulse.app

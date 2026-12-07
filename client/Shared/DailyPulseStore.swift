@@ -537,8 +537,9 @@ public struct SaverPayload {
 
 public extension NSColor {
     static func fromHex(_ hex: String, fallback: NSColor = .white) -> NSColor {
-        let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        guard clean.count == 6, let val = UInt32(clean, radix: 16) else { return fallback }
+        guard hex.utf8.count <= 32 else { return fallback }
+        let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# \t\n\r"))
+        guard clean.utf8.count == 6, let val = UInt32(clean, radix: 16) else { return fallback }
         return NSColor(
             srgbRed: CGFloat((val >> 16) & 0xFF) / 255.0,
             green: CGFloat((val >> 8) & 0xFF) / 255.0,

@@ -39,13 +39,19 @@ for THUMB in thumbnail.png thumbnail@2x.png; do
   cp "client/ScreenSaver/${THUMB}" "$SAVER/Contents/Resources/${THUMB}"
 done
 
-SAVER_COMMON=(-sdk "$SDK" -swift-version 5 -framework ScreenSaver -framework Cocoa -emit-library -Xlinker -bundle -module-name DailyPulseSaver -O)
+SAVER_COMMON=(-sdk "$SDK" -swift-version 5 -framework ScreenSaver -framework Cocoa -framework Metal -framework QuartzCore -emit-library -Xlinker -bundle -module-name DailyPulseSaver -O)
+SAVER_SOURCES=(
+  client/Shared/DailyPulseStore.swift
+  client/ScreenSaver/PixelMetalRenderer.swift
+  client/ScreenSaver/PixelTypographyAndDirector.swift
+  client/ScreenSaver/DailyPulseSaverView.swift
+)
 swiftc -target "arm64-apple-macos${DEPLOY}" "${SAVER_COMMON[@]}" \
   -o "$SAVER/Contents/MacOS/arm64.bin" \
-  client/Shared/DailyPulseStore.swift client/ScreenSaver/DailyPulseSaverView.swift
+  "${SAVER_SOURCES[@]}"
 swiftc -target "x86_64-apple-macos${DEPLOY}" "${SAVER_COMMON[@]}" \
   -o "$SAVER/Contents/MacOS/x86_64.bin" \
-  client/Shared/DailyPulseStore.swift client/ScreenSaver/DailyPulseSaverView.swift
+  "${SAVER_SOURCES[@]}"
 lipo -create "$SAVER/Contents/MacOS/arm64.bin" "$SAVER/Contents/MacOS/x86_64.bin" \
   -output "$SAVER/Contents/MacOS/DailyPulseSaver"
 rm -f "$SAVER/Contents/MacOS/arm64.bin" "$SAVER/Contents/MacOS/x86_64.bin"

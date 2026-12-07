@@ -1318,7 +1318,7 @@ struct DailyPulsePopoverView: View {
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
                         title: "屏保显示时钟与今日题签",
-                        subtitle: "全屏圆角像素时钟 + 呼吸隐现诗句与事件说明",
+                        subtitle: "像素时钟 + Macintosh 风格逐字打印手稿与光标反选",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.showClock && vm.state.saverPrefs.showCaption },
                             set: { v in
@@ -1332,7 +1332,7 @@ struct DailyPulsePopoverView: View {
                     Divider().background(Color.white.opacity(0.06))
                     toggleRow(
                         title: "全屏圆角像素场景灵动演绎",
-                        subtitle: "80×45 满屏圆角像素实时流光、潮汐、星轨与脉冲",
+                        subtitle: "60fps Metal 2.5D 镜头推拉漫游、方向色波流转与动态像素舞台",
                         isOn: Binding(
                             get: { vm.state.saverPrefs.enableShimmer },
                             set: { v in vm.updateSaverPrefs { $0.enableShimmer = v } }
