@@ -1,8 +1,101 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-07T04:20:21.091907+00:00",
-  "total_days": 4,
+  "updated_at": "2026-12-08T08:16:24.672354+00:00",
+  "total_days": 5,
   "entries": [
+    {
+      "date": "2026-12-08",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "潮印寒礁",
+      "topic_title_en": "Tide Marked Cold Spires",
+      "kicker": "2026.12.08  ·  TECH OUTAGE",
+      "summary_zh": "岸石潮声静，寒光映孤帆。",
+      "event_zh": "Allstate CEO声称大规模技术中断是必要的且有意进行的",
+      "headline_raw": "Allstate CEO: widespread tech outage was 'necessary' and done 'intentionally'",
+      "source_name": "Hacker News",
+      "source_url": "https://techcrunch.com/2026/12/07/allstate-ceo-says-widespread-tech-outage-was-necessary-and-done-intentionally/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0D1216",
+        "fg_hex": "#F3F7FA",
+        "accent_hex": "#BFD8EA"
+      },
+      "art_direction": {
+        "palette_family": "glacier_mist",
+        "light": "clear",
+        "composition": "center",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+starfield+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 17.25,
+            "cy": 12.0,
+            "radius": 4.2
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 15,
+            "max_row": 25,
+            "speed": 1.0
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 18
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 18,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "ocean_waves",
+            "wave_speed": 1.2
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-theme.json",
+      "wallpaper_sha256": "762480a6d54c6779da16a3aca945f3e85281b9d567b969a25813d3b1352ca1fb",
+      "theme_sha256": "c3ff1b1e0d78b955509236db66be1f57238504fd838403ebf6aeb58456fb97e2"
+    },
     {
       "date": "2026-12-07",
       "render_mode": "mosaic_80x45",
