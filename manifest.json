@@ -1,91 +1,184 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-09T07:45:45.256488+00:00",
-  "date": "2026-12-09",
+  "updated_at": "2026-12-10T11:21:53.379471+00:00",
+  "date": "2026-12-10",
   "latest": {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "cipher_unlatched",
-    "topic_title_zh": "灰羽覆雪",
-    "topic_title_en": "Ash Feather Beneath Snow",
-    "kicker": "2026.12.09  ·  ASH BECOMES IMAGE",
-    "summary_zh": "灰烬里浮起旧羽，轻轻落进雪里",
-    "event_zh": "谷歌图像生成器Nano Banana 3正式上线",
-    "headline_raw": "Nano Banana 3",
+    "totem_id": "firewall_bastion",
+    "topic_title_zh": "云砚鸣钟",
+    "topic_title_en": "Cloud Ink Bell",
+    "kicker": "2026.12.10  ·  CLOUD INK",
+    "summary_zh": "砚池云气聚，钟声暮寂响",
+    "event_zh": "Cloudflare被迫撤回1.1.1.1服务，离开比利时",
+    "headline_raw": "Cloudflare's forced withdrawal of 1.1.1.1 from Belgium",
     "source_name": "Hacker News",
-    "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+    "source_url": "https://blog.cloudflare.com/1111-withdrawal-from-belgium/",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#120D17",
-      "fg_hex": "#F4EFF8",
-      "accent_hex": "#C79BF0"
+      "bg_hex": "#0E1617",
+      "fg_hex": "#F1F7F6",
+      "accent_hex": "#9ED9CF"
     },
     "art_direction": {
-      "palette_family": "plum_twilight",
-      "light": "moonlit",
-      "composition": "right_third",
-      "density": "sparse",
+      "palette_family": "porcelain_celadon",
+      "light": "mist",
+      "composition": "left_third",
+      "density": "rich",
       "mirror": false,
       "material_note": "阳极氧化铝"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+perspective_grid+weather_particles+flocking_birds",
+      "signature": "cloud_bands+celestial_body+mountain_range+water_plane",
       "layers": [
         {
           "type": "sky_gradient",
-          "style": "zenith",
-          "horizon_row": 29
+          "style": "night",
+          "horizon_row": 34
+        },
+        {
+          "type": "cloud_bands",
+          "count": 3,
+          "min_row": 14,
+          "max_row": 24,
+          "speed": 1.2
         },
         {
           "type": "celestial_body",
           "kind": "crescent_moon",
-          "cx": 62.25,
-          "cy": 12.0,
-          "radius": 4.6
+          "cx": 20.0,
+          "cy": 16.0,
+          "radius": 4.2
         },
         {
-          "type": "perspective_grid",
-          "horizon_row": 29,
-          "pulse_speed": 1.0
+          "type": "mountain_range",
+          "style": "alpine",
+          "peaks": 3,
+          "main_col": 45,
+          "peak_row": 18,
+          "base_row": 34,
+          "snow_line": 0.15
         },
         {
-          "type": "weather_particles",
-          "kind": "snow",
-          "intensity": "medium",
-          "wind": 0.35
-        },
-        {
-          "type": "flocking_birds",
-          "row": 17,
-          "count": 3,
-          "direction": 1
+          "type": "water_plane",
+          "horizon_row": 34,
+          "style": "still_lake",
+          "wave_speed": 1.0
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      "...#####...",
-      "..#.....#..",
-      "..#.....#..",
-      "..#.....@..",
-      "..#........",
-      ".#########.",
-      ".#########.",
-      ".####.####.",
-      ".####.####.",
-      ".#########.",
-      ".#########."
+      "##..###..##",
+      "##..###..##",
+      "###########",
+      "###.###.###",
+      "###########",
+      "##...#...##",
+      "##...@...##",
+      "##.......##",
+      "####...####",
+      "####...####",
+      "###########"
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-theme.json",
-    "wallpaper_sha256": "bb8f06b20e34455180c65c021fb5e25757f10bdfb692403763c7e51fd9112574",
-    "theme_sha256": "40baee150055393aec80a2e8f6c456d37c74b4fb685fc7c8a0a0ddc3f1358180"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-theme.json",
+    "wallpaper_sha256": "39ca9bdb21cdc9d4e74714e8e896574d400472d8f617ab9c72abb0e234c1a90c",
+    "theme_sha256": "f2ce8bc56eda102ba2e25260bc58a1629d91007cc1f700c88b37bc5dac77aff3"
   },
   "recent": [
+    {
+      "date": "2026-12-10",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "firewall_bastion",
+      "topic_title_zh": "云砚鸣钟",
+      "topic_title_en": "Cloud Ink Bell",
+      "kicker": "2026.12.10  ·  CLOUD INK",
+      "summary_zh": "砚池云气聚，钟声暮寂响",
+      "event_zh": "Cloudflare被迫撤回1.1.1.1服务，离开比利时",
+      "headline_raw": "Cloudflare's forced withdrawal of 1.1.1.1 from Belgium",
+      "source_name": "Hacker News",
+      "source_url": "https://blog.cloudflare.com/1111-withdrawal-from-belgium/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0E1617",
+        "fg_hex": "#F1F7F6",
+        "accent_hex": "#9ED9CF"
+      },
+      "art_direction": {
+        "palette_family": "porcelain_celadon",
+        "light": "mist",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "cloud_bands+celestial_body+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 34
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 14,
+            "max_row": 24,
+            "speed": 1.2
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 20.0,
+            "cy": 16.0,
+            "radius": 4.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 18,
+            "base_row": 34,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 34,
+            "style": "still_lake",
+            "wave_speed": 1.0
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "##..###..##",
+        "##..###..##",
+        "###########",
+        "###.###.###",
+        "###########",
+        "##...#...##",
+        "##...@...##",
+        "##.......##",
+        "####...####",
+        "####...####",
+        "###########"
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-theme.json",
+      "wallpaper_sha256": "39ca9bdb21cdc9d4e74714e8e896574d400472d8f617ab9c72abb0e234c1a90c",
+      "theme_sha256": "f2ce8bc56eda102ba2e25260bc58a1629d91007cc1f700c88b37bc5dac77aff3"
+    },
     {
       "date": "2026-12-09",
       "render_mode": "mosaic_80x45",
