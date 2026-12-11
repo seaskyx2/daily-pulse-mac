@@ -1,8 +1,87 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-10T11:21:53.379471+00:00",
-  "total_days": 7,
+  "updated_at": "2026-12-11T12:15:49.538200+00:00",
+  "total_days": 8,
   "entries": [
+    {
+      "date": "2026-12-11",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "firewall_bastion",
+      "topic_title_zh": "羽聚云端",
+      "topic_title_en": "Wings Gather Above Clouds",
+      "kicker": "2026.12.11  ·  A NEW CONSTELLATION",
+      "summary_zh": "云隙垂下细长线，羽群相逢便成星",
+      "event_zh": "丹麦新社交网络Theta两天内聚集八万六千名注册者。",
+      "headline_raw": "New Danish social network Theta reaches 86k users in two days",
+      "source_name": "Hacker News",
+      "source_url": "https://cphpost.dk/2026-12-08/news/round-up/new-danish-social-network-theta-reaches-86000-users-in-two-days/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A1412",
+        "fg_hex": "#EAF5F1",
+        "accent_hex": "#6FD3B8"
+      },
+      "art_direction": {
+        "palette_family": "ink_jade",
+        "light": "clear",
+        "composition": "center",
+        "density": "balanced",
+        "mirror": false,
+        "material_note": "玄武岩与烛芯"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "cloud_bands+network_graph+flocking_birds",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 29
+          },
+          {
+            "type": "cloud_bands",
+            "count": 2,
+            "min_row": 19,
+            "max_row": 27,
+            "speed": 0.8
+          },
+          {
+            "type": "network_graph",
+            "layers": 4,
+            "span": 38,
+            "center_row": 25,
+            "pulse_speed": 1.0
+          },
+          {
+            "type": "flocking_birds",
+            "row": 16,
+            "count": 3,
+            "direction": 1
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "##..###..##",
+        "##..###..##",
+        "###########",
+        "###.###.###",
+        "###########",
+        "##...#...##",
+        "##...@...##",
+        "##.......##",
+        "####...####",
+        "####...####",
+        "###########"
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-theme.json",
+      "wallpaper_sha256": "721175cbbe48e28eeb632f5e98b6387dbed80dff3983c0ffc2c4cec59201d813",
+      "theme_sha256": "fed705c089bdd457e693dea6f57655ee9c311c8bb7d73b738c5e97956f97d3b2"
+    },
     {
       "date": "2026-12-10",
       "render_mode": "mosaic_80x45",
