@@ -1,87 +1,180 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-11T12:15:49.538200+00:00",
-  "date": "2026-12-11",
+  "updated_at": "2026-12-12T12:23:04.893545+00:00",
+  "date": "2026-12-12",
   "latest": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "firewall_bastion",
-    "topic_title_zh": "羽聚云端",
-    "topic_title_en": "Wings Gather Above Clouds",
-    "kicker": "2026.12.11  ·  A NEW CONSTELLATION",
-    "summary_zh": "云隙垂下细长线，羽群相逢便成星",
-    "event_zh": "丹麦新社交网络Theta两天内聚集八万六千名注册者。",
-    "headline_raw": "New Danish social network Theta reaches 86k users in two days",
+    "totem_id": "cipher_unlatched",
+    "topic_title_zh": "雾锁砚池",
+    "topic_title_en": "Inkstone Beneath the Long Fog",
+    "kicker": "2026.12.12  ·  LONG NIGHT EDITION",
+    "summary_zh": "长雾漫过砚池，星痕沉入夜底",
+    "event_zh": "OpenAI官网公布GPT-6.3 Astra及其主要能力",
+    "headline_raw": "GPT-6.3 Astra",
     "source_name": "Hacker News",
-    "source_url": "https://cphpost.dk/2026-12-08/news/round-up/new-danish-social-network-theta-reaches-86000-users-in-two-days/",
+    "source_url": "https://openai.com/index/introducing-gpt-6-3-astra/",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#0A1412",
-      "fg_hex": "#EAF5F1",
-      "accent_hex": "#6FD3B8"
+      "bg_hex": "#0A0F1E",
+      "fg_hex": "#EEF2FF",
+      "accent_hex": "#8FB4FF"
     },
     "art_direction": {
-      "palette_family": "ink_jade",
-      "light": "clear",
-      "composition": "center",
-      "density": "balanced",
+      "palette_family": "nocturne_indigo",
+      "light": "moonlit",
+      "composition": "left_third",
+      "density": "sparse",
       "mirror": false,
-      "material_note": "玄武岩与烛芯"
+      "material_note": "磨砂玻璃"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "cloud_bands+network_graph+flocking_birds",
+      "signature": "celestial_body+monolith_structure+water_plane+weather_particles",
       "layers": [
         {
           "type": "sky_gradient",
           "style": "night",
-          "horizon_row": 29
+          "horizon_row": 28
         },
         {
-          "type": "cloud_bands",
-          "count": 2,
-          "min_row": 19,
-          "max_row": 27,
-          "speed": 0.8
+          "type": "celestial_body",
+          "kind": "full_moon",
+          "cx": 15.75,
+          "cy": 10.0,
+          "radius": 5.4
         },
         {
-          "type": "network_graph",
-          "layers": 4,
-          "span": 38,
-          "center_row": 25,
-          "pulse_speed": 1.0
+          "type": "monolith_structure",
+          "kind": "obelisk",
+          "col": 61,
+          "top_row": 15,
+          "base_row": 28,
+          "beacon": false
         },
         {
-          "type": "flocking_birds",
-          "row": 16,
-          "count": 3,
-          "direction": 1
+          "type": "water_plane",
+          "horizon_row": 28,
+          "style": "still_lake",
+          "wave_speed": 0.6
+        },
+        {
+          "type": "weather_particles",
+          "kind": "snow",
+          "intensity": "light",
+          "wind": -0.25
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      "##..###..##",
-      "##..###..##",
-      "###########",
-      "###.###.###",
-      "###########",
-      "##...#...##",
-      "##...@...##",
-      "##.......##",
-      "####...####",
-      "####...####",
-      "###########"
+      "...#####...",
+      "..#.....#..",
+      "..#.....#..",
+      "..#.....@..",
+      "..#........",
+      ".#########.",
+      ".#########.",
+      ".####.####.",
+      ".####.####.",
+      ".#########.",
+      ".#########."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-11-theme.json",
-    "wallpaper_sha256": "721175cbbe48e28eeb632f5e98b6387dbed80dff3983c0ffc2c4cec59201d813",
-    "theme_sha256": "fed705c089bdd457e693dea6f57655ee9c311c8bb7d73b738c5e97956f97d3b2"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-theme.json",
+    "wallpaper_sha256": "7cf15bf7b7e8de5681272db69864bf2357fdc956fe8c74039c0e26ebe2d7d930",
+    "theme_sha256": "11515c8e5dd7a1fc9beb79308b0a09f224290b2976155ed9c82b8af79594fc1c"
   },
   "recent": [
+    {
+      "date": "2026-12-12",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "雾锁砚池",
+      "topic_title_en": "Inkstone Beneath the Long Fog",
+      "kicker": "2026.12.12  ·  LONG NIGHT EDITION",
+      "summary_zh": "长雾漫过砚池，星痕沉入夜底",
+      "event_zh": "OpenAI官网公布GPT-6.3 Astra及其主要能力",
+      "headline_raw": "GPT-6.3 Astra",
+      "source_name": "Hacker News",
+      "source_url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+monolith_structure+water_plane+weather_particles",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 28
+          },
+          {
+            "type": "celestial_body",
+            "kind": "full_moon",
+            "cx": 15.75,
+            "cy": 10.0,
+            "radius": 5.4
+          },
+          {
+            "type": "monolith_structure",
+            "kind": "obelisk",
+            "col": 61,
+            "top_row": 15,
+            "base_row": 28,
+            "beacon": false
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 28,
+            "style": "still_lake",
+            "wave_speed": 0.6
+          },
+          {
+            "type": "weather_particles",
+            "kind": "snow",
+            "intensity": "light",
+            "wind": -0.25
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-theme.json",
+      "wallpaper_sha256": "7cf15bf7b7e8de5681272db69864bf2357fdc956fe8c74039c0e26ebe2d7d930",
+      "theme_sha256": "11515c8e5dd7a1fc9beb79308b0a09f224290b2976155ed9c82b8af79594fc1c"
+    },
     {
       "date": "2026-12-11",
       "render_mode": "mosaic_80x45",
@@ -558,53 +651,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-06-theme.json",
       "wallpaper_sha256": "49a704a2a4b94791813fc583755a707d8bef49621b6c964e17cf7092818d638d",
       "theme_sha256": "ea3fe508ee73d62284a094f89e18b2a9436e7a04813b411dfee30fd9fd40a576"
-    },
-    {
-      "date": "2026-12-05",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "aurora_magnetosphere",
-      "totem_id": "earth_pulse",
-      "topic_title_zh": "长夜微火",
-      "topic_title_en": "Copper Moss Through Stone",
-      "kicker": "2026.12.05  ·  STONE IN SECONDS",
-      "summary_zh": "一寸微光穿石，铜苔在长夜里缓缓生根",
-      "event_zh": "研究者用大型微波设备让水泥在数秒内凝固，并有望减少碳排放。",
-      "headline_raw": "Making cement in seconds just needs a really big microwave",
-      "source_name": "Ars Technica",
-      "source_url": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#12110D",
-        "fg_hex": "#F4EFE3",
-        "accent_hex": "#D9B36A"
-      },
-      "art_direction": {
-        "palette_family": "bronze_patina",
-        "light": "clear",
-        "composition": "left_third",
-        "density": "sparse",
-        "mirror": false,
-        "material_note": "宣纸纤维与铜锈"
-      },
-      "totem_rows": [
-        "...........",
-        ".....@.....",
-        ".....#.....",
-        "....#.#....",
-        "....#.#....",
-        "###.#.#.###",
-        "...#...#...",
-        ".......#...",
-        "...........",
-        "...........",
-        "..........."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-05-theme.json",
-      "wallpaper_sha256": "5d81066978bfb50639b7356518bf90e6bc762ac0b95d1c576488634f897c40b4",
-      "theme_sha256": "c14d44ffd9aecbfc43bfadcddfd09a87e7d354e556a2d8810713c32b6ec85679"
     }
   ]
 }

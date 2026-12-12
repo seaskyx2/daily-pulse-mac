@@ -1,11 +1,97 @@
 {
-  "updated_at": "2026-12-11T12:15:49.538200+00:00",
+  "updated_at": "2026-12-12T12:23:04.893545+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 8,
+  "total_days": 9,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-12",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "雾锁砚池",
+      "topic_title_en": "Inkstone Beneath the Long Fog",
+      "kicker": "2026.12.12  ·  LONG NIGHT EDITION",
+      "summary_zh": "长雾漫过砚池，星痕沉入夜底",
+      "event_zh": "OpenAI官网公布GPT-6.3 Astra及其主要能力",
+      "headline_raw": "GPT-6.3 Astra",
+      "source_name": "Hacker News",
+      "source_url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+monolith_structure+water_plane+weather_particles",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 28
+          },
+          {
+            "type": "celestial_body",
+            "kind": "full_moon",
+            "cx": 15.75,
+            "cy": 10.0,
+            "radius": 5.4
+          },
+          {
+            "type": "monolith_structure",
+            "kind": "obelisk",
+            "col": 61,
+            "top_row": 15,
+            "base_row": 28,
+            "beacon": false
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 28,
+            "style": "still_lake",
+            "wave_speed": 0.6
+          },
+          {
+            "type": "weather_particles",
+            "kind": "snow",
+            "intensity": "light",
+            "wind": -0.25
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-theme.json",
+      "wallpaper_sha256": "7cf15bf7b7e8de5681272db69864bf2357fdc956fe8c74039c0e26ebe2d7d930",
+      "theme_sha256": "11515c8e5dd7a1fc9beb79308b0a09f224290b2976155ed9c82b8af79594fc1c"
+    },
     {
       "date": "2026-12-11",
       "render_mode": "mosaic_80x45",
