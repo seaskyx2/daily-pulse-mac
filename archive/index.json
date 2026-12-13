@@ -1,11 +1,91 @@
 {
-  "updated_at": "2026-12-12T12:23:04.893545+00:00",
+  "updated_at": "2026-12-13T10:02:29.809330+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 9,
+  "total_days": 10,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-13",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "砚池数星",
+      "topic_title_en": "Counting Stars in Inkstone",
+      "kicker": "2026.12.13  ·  DEEP NUMBER THEORY",
+      "summary_zh": "笔落砚池成星环，墨痕不问夜深浅",
+      "event_zh": "一篇探讨abc猜想的预印本论文公开，引发数学界热议。",
+      "headline_raw": "The abc conjecture [pdf]",
+      "source_name": "Hacker News",
+      "source_url": "https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#12110D",
+        "fg_hex": "#F4EFE3",
+        "accent_hex": "#D9B36A"
+      },
+      "art_direction": {
+        "palette_family": "bronze_patina",
+        "light": "mist",
+        "composition": "center",
+        "density": "balanced",
+        "mirror": false,
+        "material_note": "磨砂玻璃与青铜"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+concentric_rings+weather_particles",
+        "layers": [
+          {
+            "type": "radial_field",
+            "cx": 40.0,
+            "cy": 23.0,
+            "radius": 35.0
+          },
+          {
+            "type": "starfield",
+            "density": "balanced",
+            "max_row": 35
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 40.0,
+            "cy": 24.0,
+            "rings": 3,
+            "outer_radius": 10.5,
+            "spin_speed": 0.6,
+            "core_glow": true
+          },
+          {
+            "type": "weather_particles",
+            "kind": "snow",
+            "intensity": "light",
+            "wind": 0.3
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-theme.json",
+      "wallpaper_sha256": "ea25b61713ce2551c3c1485301bc4b4d48ad7aec7936108b4edd92587d788afa",
+      "theme_sha256": "26eec01358c494ff64ae2b9c8c3b89c301ba3e4dd2cd221a4ba15e056143c08a"
+    },
     {
       "date": "2026-12-12",
       "render_mode": "mosaic_80x45",
