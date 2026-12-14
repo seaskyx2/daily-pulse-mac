@@ -1,11 +1,105 @@
 {
-  "updated_at": "2026-12-13T10:02:29.809330+00:00",
+  "updated_at": "2026-12-14T10:48:20.960577+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 10,
+  "total_days": 11,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-14",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "terminal_prompt",
+      "topic_title_zh": "铜砚风霜",
+      "topic_title_en": "Bronze Inkstick Frost",
+      "kicker": "2026.12.14  ·  CANONICAL OPEN SOURCE",
+      "summary_zh": "砚墨留香，风雪共舞，铜铸余温",
+      "event_zh": "一位知名开源社区领袖宣布离开 Canonical，计划在纳米比亚支持本土开源软件",
+      "headline_raw": "I’m leaving Canonical and planning to support open source software in Namibia",
+      "source_name": "Hacker News",
+      "source_url": "https://vurt.org/articles/leaving-canonical/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "clear",
+        "composition": "right_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "汝窑瓷釉感"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 17.25,
+            "cy": 14.0,
+            "radius": 4.2
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 15,
+            "max_row": 25,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 38,
+            "peak_row": 16,
+            "base_row": 30,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          },
+          {
+            "type": "flocking_birds",
+            "row": 18,
+            "count": 3,
+            "direction": -1
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...........",
+        ".##........",
+        "..##.......",
+        "...##......",
+        "....##.....",
+        "...##......",
+        "..##.......",
+        ".##..@@@@..",
+        "...........",
+        "...........",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-theme.json",
+      "wallpaper_sha256": "e6d155e49dacdb1dc4b0826b837da1ae3ad2f21b5b19d80de4629e2501e25110",
+      "theme_sha256": "b671579d92b9de2ea71ab57e3585dc5cc1d1ab527c41214b2093596c0f395cf5"
+    },
     {
       "date": "2026-12-13",
       "render_mode": "mosaic_80x45",

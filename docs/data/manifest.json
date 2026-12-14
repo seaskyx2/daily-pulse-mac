@@ -1,88 +1,196 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-13T10:02:29.809330+00:00",
-  "date": "2026-12-13",
+  "updated_at": "2026-12-14T10:48:20.960577+00:00",
+  "date": "2026-12-14",
   "latest": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "cipher_unlatched",
-    "topic_title_zh": "砚池数星",
-    "topic_title_en": "Counting Stars in Inkstone",
-    "kicker": "2026.12.13  ·  DEEP NUMBER THEORY",
-    "summary_zh": "笔落砚池成星环，墨痕不问夜深浅",
-    "event_zh": "一篇探讨abc猜想的预印本论文公开，引发数学界热议。",
-    "headline_raw": "The abc conjecture [pdf]",
+    "totem_id": "terminal_prompt",
+    "topic_title_zh": "铜砚风霜",
+    "topic_title_en": "Bronze Inkstick Frost",
+    "kicker": "2026.12.14  ·  CANONICAL OPEN SOURCE",
+    "summary_zh": "砚墨留香，风雪共舞，铜铸余温",
+    "event_zh": "一位知名开源社区领袖宣布离开 Canonical，计划在纳米比亚支持本土开源软件",
+    "headline_raw": "I’m leaving Canonical and planning to support open source software in Namibia",
     "source_name": "Hacker News",
-    "source_url": "https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf",
+    "source_url": "https://vurt.org/articles/leaving-canonical/",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#12110D",
-      "fg_hex": "#F4EFE3",
-      "accent_hex": "#D9B36A"
+      "bg_hex": "#120D17",
+      "fg_hex": "#F4EFF8",
+      "accent_hex": "#C79BF0"
     },
     "art_direction": {
-      "palette_family": "bronze_patina",
-      "light": "mist",
-      "composition": "center",
-      "density": "balanced",
+      "palette_family": "plum_twilight",
+      "light": "clear",
+      "composition": "right_third",
+      "density": "sparse",
       "mirror": false,
-      "material_note": "磨砂玻璃与青铜"
+      "material_note": "汝窑瓷釉感"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "starfield+concentric_rings+weather_particles",
+      "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
       "layers": [
         {
-          "type": "radial_field",
-          "cx": 40.0,
-          "cy": 23.0,
-          "radius": 35.0
+          "type": "sky_gradient",
+          "style": "night",
+          "horizon_row": 30
         },
         {
-          "type": "starfield",
-          "density": "balanced",
-          "max_row": 35
+          "type": "celestial_body",
+          "kind": "crescent_moon",
+          "cx": 17.25,
+          "cy": 14.0,
+          "radius": 4.2
         },
         {
-          "type": "concentric_rings",
-          "cx": 40.0,
-          "cy": 24.0,
-          "rings": 3,
-          "outer_radius": 10.5,
-          "spin_speed": 0.6,
-          "core_glow": true
+          "type": "cloud_bands",
+          "count": 3,
+          "min_row": 15,
+          "max_row": 25,
+          "speed": 1.2
         },
         {
-          "type": "weather_particles",
-          "kind": "snow",
-          "intensity": "light",
-          "wind": 0.3
+          "type": "mountain_range",
+          "style": "alpine",
+          "peaks": 3,
+          "main_col": 38,
+          "peak_row": 16,
+          "base_row": 30,
+          "snow_line": 0.2
+        },
+        {
+          "type": "water_plane",
+          "horizon_row": 30,
+          "style": "still_lake",
+          "wave_speed": 0.8
+        },
+        {
+          "type": "flocking_birds",
+          "row": 18,
+          "count": 3,
+          "direction": -1
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      "...#####...",
-      "..#.....#..",
-      "..#.....#..",
-      "..#.....@..",
-      "..#........",
-      ".#########.",
-      ".#########.",
-      ".####.####.",
-      ".####.####.",
-      ".#########.",
-      ".#########."
+      "...........",
+      ".##........",
+      "..##.......",
+      "...##......",
+      "....##.....",
+      "...##......",
+      "..##.......",
+      ".##..@@@@..",
+      "...........",
+      "...........",
+      "..........."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-theme.json",
-    "wallpaper_sha256": "ea25b61713ce2551c3c1485301bc4b4d48ad7aec7936108b4edd92587d788afa",
-    "theme_sha256": "26eec01358c494ff64ae2b9c8c3b89c301ba3e4dd2cd221a4ba15e056143c08a"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-theme.json",
+    "wallpaper_sha256": "e6d155e49dacdb1dc4b0826b837da1ae3ad2f21b5b19d80de4629e2501e25110",
+    "theme_sha256": "b671579d92b9de2ea71ab57e3585dc5cc1d1ab527c41214b2093596c0f395cf5"
   },
   "recent": [
+    {
+      "date": "2026-12-14",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "terminal_prompt",
+      "topic_title_zh": "铜砚风霜",
+      "topic_title_en": "Bronze Inkstick Frost",
+      "kicker": "2026.12.14  ·  CANONICAL OPEN SOURCE",
+      "summary_zh": "砚墨留香，风雪共舞，铜铸余温",
+      "event_zh": "一位知名开源社区领袖宣布离开 Canonical，计划在纳米比亚支持本土开源软件",
+      "headline_raw": "I’m leaving Canonical and planning to support open source software in Namibia",
+      "source_name": "Hacker News",
+      "source_url": "https://vurt.org/articles/leaving-canonical/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "clear",
+        "composition": "right_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "汝窑瓷釉感"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 17.25,
+            "cy": 14.0,
+            "radius": 4.2
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 15,
+            "max_row": 25,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 38,
+            "peak_row": 16,
+            "base_row": 30,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          },
+          {
+            "type": "flocking_birds",
+            "row": 18,
+            "count": 3,
+            "direction": -1
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...........",
+        ".##........",
+        "..##.......",
+        "...##......",
+        "....##.....",
+        "...##......",
+        "..##.......",
+        ".##..@@@@..",
+        "...........",
+        "...........",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-theme.json",
+      "wallpaper_sha256": "e6d155e49dacdb1dc4b0826b837da1ae3ad2f21b5b19d80de4629e2501e25110",
+      "theme_sha256": "b671579d92b9de2ea71ab57e3585dc5cc1d1ab527c41214b2093596c0f395cf5"
+    },
     {
       "date": "2026-12-13",
       "render_mode": "mosaic_80x45",
@@ -591,93 +699,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-theme.json",
       "wallpaper_sha256": "762480a6d54c6779da16a3aca945f3e85281b9d567b969a25813d3b1352ca1fb",
       "theme_sha256": "c3ff1b1e0d78b955509236db66be1f57238504fd838403ebf6aeb58456fb97e2"
-    },
-    {
-      "date": "2026-12-07",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "cipher_unlatched",
-      "topic_title_zh": "雾中蚀刻星环",
-      "topic_title_en": "Etching Stars in Copper Fog",
-      "kicker": "2026.12.07  ·  SINGULARITY IN MIST",
-      "summary_zh": "星环在铜雾里被逐一刻平，纸上留下一道裂隙",
-      "event_zh": "一份匿名论文用Lean形式化证明了奇点消解的定理。",
-      "headline_raw": "Anonymous Lean proof of resolution of singularities",
-      "source_name": "Hacker News",
-      "source_url": "https://www.math.ias.edu/~bhatt/resolutions/index.html",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#160C0C",
-        "fg_hex": "#F8EEEA",
-        "accent_hex": "#E8644A"
-      },
-      "art_direction": {
-        "palette_family": "vermilion_lacquer",
-        "light": "mist",
-        "composition": "left_third",
-        "density": "rich",
-        "mirror": false,
-        "material_note": "黄铜蚀刻"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "starfield+cloud_bands+celestial_body+concentric_rings",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 28
-          },
-          {
-            "type": "starfield",
-            "density": "sparse",
-            "max_row": 22
-          },
-          {
-            "type": "cloud_bands",
-            "count": 3,
-            "min_row": 16,
-            "max_row": 26,
-            "speed": 0.9
-          },
-          {
-            "type": "celestial_body",
-            "kind": "eclipse",
-            "cx": 16.75,
-            "cy": 13.0,
-            "radius": 4.6
-          },
-          {
-            "type": "concentric_rings",
-            "cx": 40.0,
-            "cy": 24.0,
-            "rings": 3,
-            "outer_radius": 10.5,
-            "spin_speed": 0.6,
-            "core_glow": true
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        "...#####...",
-        "..#.....#..",
-        "..#.....#..",
-        "..#.....@..",
-        "..#........",
-        ".#########.",
-        ".#########.",
-        ".####.####.",
-        ".####.####.",
-        ".#########.",
-        ".#########."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-07-theme.json",
-      "wallpaper_sha256": "29b0b2248a45e92899f55c90f23b58c5d609c215117750956e94d7ab23312ba3",
-      "theme_sha256": "e76e54c587ca1c1df2fdbf586763bb5078d453daf69e0c95b6df4349ea7d6692"
     }
   ]
 }
