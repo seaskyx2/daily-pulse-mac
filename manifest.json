@@ -1,37 +1,37 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-14T10:48:20.960577+00:00",
-  "date": "2026-12-14",
+  "updated_at": "2026-12-15T16:54:00.330064+00:00",
+  "date": "2026-12-16",
   "latest": {
-    "date": "2026-12-14",
+    "date": "2026-12-16",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "terminal_prompt",
-    "topic_title_zh": "铜砚风霜",
-    "topic_title_en": "Bronze Inkstick Frost",
-    "kicker": "2026.12.14  ·  CANONICAL OPEN SOURCE",
-    "summary_zh": "砚墨留香，风雪共舞，铜铸余温",
-    "event_zh": "一位知名开源社区领袖宣布离开 Canonical，计划在纳米比亚支持本土开源软件",
-    "headline_raw": "I’m leaving Canonical and planning to support open source software in Namibia",
+    "totem_id": "cipher_unlatched",
+    "topic_title_zh": "寒砚映雪",
+    "topic_title_en": "Cold Ink Snow",
+    "kicker": "2026.12.16  ·  SNOW QUIET",
+    "summary_zh": "砚台寒光凝碎雪，笔墨留白见枯荣",
+    "event_zh": "研究人员在经Apple拒绝后公开了iOS零日漏洞细节",
+    "headline_raw": "Researcher releases iOS zero-day after no response from Apple",
     "source_name": "Hacker News",
-    "source_url": "https://vurt.org/articles/leaving-canonical/",
+    "source_url": "https://github.com/lostfnm/hotd0g",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#120D17",
-      "fg_hex": "#F4EFF8",
-      "accent_hex": "#C79BF0"
+      "bg_hex": "#0E1617",
+      "fg_hex": "#F1F7F6",
+      "accent_hex": "#9ED9CF"
     },
     "art_direction": {
-      "palette_family": "plum_twilight",
-      "light": "clear",
-      "composition": "right_third",
-      "density": "sparse",
+      "palette_family": "porcelain_celadon",
+      "light": "moonlit",
+      "composition": "left_third",
+      "density": "rich",
       "mirror": false,
-      "material_note": "汝窑瓷釉感"
+      "material_note": "磨砂质感"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
+      "signature": "celestial_body+cloud_bands+mountain_range+water_plane",
       "layers": [
         {
           "type": "sky_gradient",
@@ -41,62 +41,144 @@
         {
           "type": "celestial_body",
           "kind": "crescent_moon",
-          "cx": 17.25,
-          "cy": 14.0,
-          "radius": 4.2
+          "cx": 20.0,
+          "cy": 16.7,
+          "radius": 4.5
         },
         {
           "type": "cloud_bands",
           "count": 3,
-          "min_row": 15,
+          "min_row": 16,
           "max_row": 25,
           "speed": 1.2
         },
         {
           "type": "mountain_range",
           "style": "alpine",
-          "peaks": 3,
+          "peaks": 2,
           "main_col": 38,
-          "peak_row": 16,
+          "peak_row": 15,
           "base_row": 30,
-          "snow_line": 0.2
+          "snow_line": 0.15
         },
         {
           "type": "water_plane",
           "horizon_row": 30,
           "style": "still_lake",
-          "wave_speed": 0.8
-        },
-        {
-          "type": "flocking_birds",
-          "row": 18,
-          "count": 3,
-          "direction": -1
+          "wave_speed": 1.0
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      "...........",
-      ".##........",
-      "..##.......",
-      "...##......",
-      "....##.....",
-      "...##......",
-      "..##.......",
-      ".##..@@@@..",
-      "...........",
-      "...........",
-      "..........."
+      "...#####...",
+      "..#.....#..",
+      "..#.....#..",
+      "..#.....@..",
+      "..#........",
+      ".#########.",
+      ".#########.",
+      ".####.####.",
+      ".####.####.",
+      ".#########.",
+      ".#########."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-theme.json",
-    "wallpaper_sha256": "e6d155e49dacdb1dc4b0826b837da1ae3ad2f21b5b19d80de4629e2501e25110",
-    "theme_sha256": "b671579d92b9de2ea71ab57e3585dc5cc1d1ab527c41214b2093596c0f395cf5"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-theme.json",
+    "wallpaper_sha256": "90ee213310609517661e6e02401824fe6be7af14d5c7fd873c0ad17161caa8bd",
+    "theme_sha256": "b98d3a4dedeb67171b468286f9c0edc124696ee4520381282f85d54d8fdefc9d"
   },
   "recent": [
+    {
+      "date": "2026-12-16",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "寒砚映雪",
+      "topic_title_en": "Cold Ink Snow",
+      "kicker": "2026.12.16  ·  SNOW QUIET",
+      "summary_zh": "砚台寒光凝碎雪，笔墨留白见枯荣",
+      "event_zh": "研究人员在经Apple拒绝后公开了iOS零日漏洞细节",
+      "headline_raw": "Researcher releases iOS zero-day after no response from Apple",
+      "source_name": "Hacker News",
+      "source_url": "https://github.com/lostfnm/hotd0g",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0E1617",
+        "fg_hex": "#F1F7F6",
+        "accent_hex": "#9ED9CF"
+      },
+      "art_direction": {
+        "palette_family": "porcelain_celadon",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "磨砂质感"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 20.0,
+            "cy": 16.7,
+            "radius": 4.5
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 16,
+            "max_row": 25,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 2,
+            "main_col": 38,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 1.0
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-theme.json",
+      "wallpaper_sha256": "90ee213310609517661e6e02401824fe6be7af14d5c7fd873c0ad17161caa8bd",
+      "theme_sha256": "b98d3a4dedeb67171b468286f9c0edc124696ee4520381282f85d54d8fdefc9d"
+    },
     {
       "date": "2026-12-14",
       "render_mode": "mosaic_80x45",
@@ -606,99 +688,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-theme.json",
       "wallpaper_sha256": "bb8f06b20e34455180c65c021fb5e25757f10bdfb692403763c7e51fd9112574",
       "theme_sha256": "40baee150055393aec80a2e8f6c456d37c74b4fb685fc7c8a0a0ddc3f1358180"
-    },
-    {
-      "date": "2026-12-08",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "cipher_unlatched",
-      "topic_title_zh": "潮印寒礁",
-      "topic_title_en": "Tide Marked Cold Spires",
-      "kicker": "2026.12.08  ·  TECH OUTAGE",
-      "summary_zh": "岸石潮声静，寒光映孤帆。",
-      "event_zh": "Allstate CEO声称大规模技术中断是必要的且有意进行的",
-      "headline_raw": "Allstate CEO: widespread tech outage was 'necessary' and done 'intentionally'",
-      "source_name": "Hacker News",
-      "source_url": "https://techcrunch.com/2026/12/07/allstate-ceo-says-widespread-tech-outage-was-necessary-and-done-intentionally/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#0D1216",
-        "fg_hex": "#F3F7FA",
-        "accent_hex": "#BFD8EA"
-      },
-      "art_direction": {
-        "palette_family": "glacier_mist",
-        "light": "clear",
-        "composition": "center",
-        "density": "rich",
-        "mirror": false,
-        "material_note": "阳极氧化铝"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+cloud_bands+starfield+mountain_range+water_plane",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 30
-          },
-          {
-            "type": "celestial_body",
-            "kind": "crescent_moon",
-            "cx": 17.25,
-            "cy": 12.0,
-            "radius": 4.2
-          },
-          {
-            "type": "cloud_bands",
-            "count": 3,
-            "min_row": 15,
-            "max_row": 25,
-            "speed": 1.0
-          },
-          {
-            "type": "starfield",
-            "density": "sparse",
-            "max_row": 18
-          },
-          {
-            "type": "mountain_range",
-            "style": "alpine",
-            "peaks": 3,
-            "main_col": 45,
-            "peak_row": 18,
-            "base_row": 30,
-            "snow_line": 0.15
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 30,
-            "style": "ocean_waves",
-            "wave_speed": 1.2
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        "...#####...",
-        "..#.....#..",
-        "..#.....#..",
-        "..#.....@..",
-        "..#........",
-        ".#########.",
-        ".#########.",
-        ".####.####.",
-        ".####.####.",
-        ".#########.",
-        ".#########."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-08-theme.json",
-      "wallpaper_sha256": "762480a6d54c6779da16a3aca945f3e85281b9d567b969a25813d3b1352ca1fb",
-      "theme_sha256": "c3ff1b1e0d78b955509236db66be1f57238504fd838403ebf6aeb58456fb97e2"
     }
   ]
 }
