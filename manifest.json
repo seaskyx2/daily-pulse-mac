@@ -1,96 +1,182 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-15T16:54:00.330064+00:00",
-  "date": "2026-12-16",
+  "updated_at": "2026-12-17T03:19:38.401154+00:00",
+  "date": "2026-12-17",
   "latest": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "cipher_unlatched",
-    "topic_title_zh": "寒砚映雪",
-    "topic_title_en": "Cold Ink Snow",
-    "kicker": "2026.12.16  ·  SNOW QUIET",
-    "summary_zh": "砚台寒光凝碎雪，笔墨留白见枯荣",
-    "event_zh": "研究人员在经Apple拒绝后公开了iOS零日漏洞细节",
-    "headline_raw": "Researcher releases iOS zero-day after no response from Apple",
+    "totem_id": "aegis_shield",
+    "topic_title_zh": "金线刻微",
+    "topic_title_en": "Silicon Lithography Die",
+    "kicker": "2026.12.17  ·  SILICON LITHOGRAPHY DIE",
+    "summary_zh": "细纹织入经纬，方寸之间自有星河",
+    "event_zh": "Linux privilege escalation on every kernel from v4.20",
+    "headline_raw": "Linux privilege escalation on every kernel from v4.20",
     "source_name": "Hacker News",
-    "source_url": "https://github.com/lostfnm/hotd0g",
+    "source_url": "https://seclists.org/oss-sec/2026/q4/1214",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#0E1617",
-      "fg_hex": "#F1F7F6",
-      "accent_hex": "#9ED9CF"
+      "bg_hex": "#15100C",
+      "fg_hex": "#F7EFE4",
+      "accent_hex": "#F0A854"
     },
     "art_direction": {
-      "palette_family": "porcelain_celadon",
-      "light": "moonlit",
-      "composition": "left_third",
-      "density": "rich",
+      "palette_family": "dusk_amber",
+      "light": "mist",
+      "composition": "center",
+      "density": "sparse",
       "mirror": false,
-      "material_note": "磨砂质感"
+      "material_note": "阳极氧化铝"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+cloud_bands+mountain_range+water_plane",
+      "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
       "layers": [
         {
-          "type": "sky_gradient",
-          "style": "night",
-          "horizon_row": 30
+          "type": "radial_field",
+          "cx": 39.5,
+          "cy": 24.5,
+          "radius": 36.0
         },
         {
-          "type": "celestial_body",
-          "kind": "crescent_moon",
-          "cx": 20.0,
-          "cy": 16.7,
-          "radius": 4.5
+          "type": "perspective_grid",
+          "horizon_row": 32,
+          "pulse_speed": 1.18
         },
         {
-          "type": "cloud_bands",
-          "count": 3,
-          "min_row": 16,
-          "max_row": 25,
-          "speed": 1.2
+          "type": "concentric_rings",
+          "cx": 39.5,
+          "cy": 24.5,
+          "rings": 2,
+          "outer_radius": 9.5,
+          "spin_speed": 0.69,
+          "core_glow": true
         },
         {
-          "type": "mountain_range",
-          "style": "alpine",
-          "peaks": 2,
-          "main_col": 38,
-          "peak_row": 15,
-          "base_row": 30,
-          "snow_line": 0.15
+          "type": "data_streams",
+          "mode": "inward_beams",
+          "center_row": 24,
+          "lanes": 5,
+          "speed": 7.1
         },
         {
-          "type": "water_plane",
-          "horizon_row": 30,
-          "style": "still_lake",
-          "wave_speed": 1.0
+          "type": "weather_particles",
+          "kind": "rising_embers",
+          "intensity": "light",
+          "wind": 0.0
         }
       ]
     },
-    "curated_by": "llm",
+    "curated_by": "fallback",
     "totem_rows": [
-      "...#####...",
-      "..#.....#..",
-      "..#.....#..",
-      "..#.....@..",
-      "..#........",
       ".#########.",
-      ".#########.",
-      ".####.####.",
-      ".####.####.",
-      ".#########.",
-      ".#########."
+      "###########",
+      "##.......##",
+      "##.......##",
+      "##...@...##",
+      ".##.....##.",
+      ".##.....##.",
+      "..##...##..",
+      "...##.##...",
+      "....###....",
+      ".....#....."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-theme.json",
-    "wallpaper_sha256": "90ee213310609517661e6e02401824fe6be7af14d5c7fd873c0ad17161caa8bd",
-    "theme_sha256": "b98d3a4dedeb67171b468286f9c0edc124696ee4520381282f85d54d8fdefc9d"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-theme.json",
+    "wallpaper_sha256": "72fd58008011d2778d96269ec0e376b2f187dc2aa4d4248c2848497877cf4118",
+    "theme_sha256": "9f05813016fa5e982d310701176a341dd98b40a3ea1f4b9bd1e50d57a39dfa0d"
   },
   "recent": [
+    {
+      "date": "2026-12-17",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "aegis_shield",
+      "topic_title_zh": "金线刻微",
+      "topic_title_en": "Silicon Lithography Die",
+      "kicker": "2026.12.17  ·  SILICON LITHOGRAPHY DIE",
+      "summary_zh": "细纹织入经纬，方寸之间自有星河",
+      "event_zh": "Linux privilege escalation on every kernel from v4.20",
+      "headline_raw": "Linux privilege escalation on every kernel from v4.20",
+      "source_name": "Hacker News",
+      "source_url": "https://seclists.org/oss-sec/2026/q4/1214",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#15100C",
+        "fg_hex": "#F7EFE4",
+        "accent_hex": "#F0A854"
+      },
+      "art_direction": {
+        "palette_family": "dusk_amber",
+        "light": "mist",
+        "composition": "center",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
+        "layers": [
+          {
+            "type": "radial_field",
+            "cx": 39.5,
+            "cy": 24.5,
+            "radius": 36.0
+          },
+          {
+            "type": "perspective_grid",
+            "horizon_row": 32,
+            "pulse_speed": 1.18
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 39.5,
+            "cy": 24.5,
+            "rings": 2,
+            "outer_radius": 9.5,
+            "spin_speed": 0.69,
+            "core_glow": true
+          },
+          {
+            "type": "data_streams",
+            "mode": "inward_beams",
+            "center_row": 24,
+            "lanes": 5,
+            "speed": 7.1
+          },
+          {
+            "type": "weather_particles",
+            "kind": "rising_embers",
+            "intensity": "light",
+            "wind": 0.0
+          }
+        ]
+      },
+      "curated_by": "fallback",
+      "totem_rows": [
+        ".#########.",
+        "###########",
+        "##.......##",
+        "##.......##",
+        "##...@...##",
+        ".##.....##.",
+        ".##.....##.",
+        "..##...##..",
+        "...##.##...",
+        "....###....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-theme.json",
+      "wallpaper_sha256": "72fd58008011d2778d96269ec0e376b2f187dc2aa4d4248c2848497877cf4118",
+      "theme_sha256": "9f05813016fa5e982d310701176a341dd98b40a3ea1f4b9bd1e50d57a39dfa0d"
+    },
     {
       "date": "2026-12-16",
       "render_mode": "mosaic_80x45",
@@ -605,89 +691,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-10-theme.json",
       "wallpaper_sha256": "39ca9bdb21cdc9d4e74714e8e896574d400472d8f617ab9c72abb0e234c1a90c",
       "theme_sha256": "f2ce8bc56eda102ba2e25260bc58a1629d91007cc1f700c88b37bc5dac77aff3"
-    },
-    {
-      "date": "2026-12-09",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "cipher_unlatched",
-      "topic_title_zh": "灰羽覆雪",
-      "topic_title_en": "Ash Feather Beneath Snow",
-      "kicker": "2026.12.09  ·  ASH BECOMES IMAGE",
-      "summary_zh": "灰烬里浮起旧羽，轻轻落进雪里",
-      "event_zh": "谷歌图像生成器Nano Banana 3正式上线",
-      "headline_raw": "Nano Banana 3",
-      "source_name": "Hacker News",
-      "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#120D17",
-        "fg_hex": "#F4EFF8",
-        "accent_hex": "#C79BF0"
-      },
-      "art_direction": {
-        "palette_family": "plum_twilight",
-        "light": "moonlit",
-        "composition": "right_third",
-        "density": "sparse",
-        "mirror": false,
-        "material_note": "阳极氧化铝"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+perspective_grid+weather_particles+flocking_birds",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "zenith",
-            "horizon_row": 29
-          },
-          {
-            "type": "celestial_body",
-            "kind": "crescent_moon",
-            "cx": 62.25,
-            "cy": 12.0,
-            "radius": 4.6
-          },
-          {
-            "type": "perspective_grid",
-            "horizon_row": 29,
-            "pulse_speed": 1.0
-          },
-          {
-            "type": "weather_particles",
-            "kind": "snow",
-            "intensity": "medium",
-            "wind": 0.35
-          },
-          {
-            "type": "flocking_birds",
-            "row": 17,
-            "count": 3,
-            "direction": 1
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        "...#####...",
-        "..#.....#..",
-        "..#.....#..",
-        "..#.....@..",
-        "..#........",
-        ".#########.",
-        ".#########.",
-        ".####.####.",
-        ".####.####.",
-        ".#########.",
-        ".#########."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-09-theme.json",
-      "wallpaper_sha256": "bb8f06b20e34455180c65c021fb5e25757f10bdfb692403763c7e51fd9112574",
-      "theme_sha256": "40baee150055393aec80a2e8f6c456d37c74b4fb685fc7c8a0a0ddc3f1358180"
     }
   ]
 }

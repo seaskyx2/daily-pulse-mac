@@ -1,11 +1,98 @@
 {
-  "updated_at": "2026-12-15T16:54:00.330064+00:00",
+  "updated_at": "2026-12-17T03:19:38.401154+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 12,
+  "total_days": 13,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-17",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "aegis_shield",
+      "topic_title_zh": "金线刻微",
+      "topic_title_en": "Silicon Lithography Die",
+      "kicker": "2026.12.17  ·  SILICON LITHOGRAPHY DIE",
+      "summary_zh": "细纹织入经纬，方寸之间自有星河",
+      "event_zh": "Linux privilege escalation on every kernel from v4.20",
+      "headline_raw": "Linux privilege escalation on every kernel from v4.20",
+      "source_name": "Hacker News",
+      "source_url": "https://seclists.org/oss-sec/2026/q4/1214",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#15100C",
+        "fg_hex": "#F7EFE4",
+        "accent_hex": "#F0A854"
+      },
+      "art_direction": {
+        "palette_family": "dusk_amber",
+        "light": "mist",
+        "composition": "center",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
+        "layers": [
+          {
+            "type": "radial_field",
+            "cx": 39.5,
+            "cy": 24.5,
+            "radius": 36.0
+          },
+          {
+            "type": "perspective_grid",
+            "horizon_row": 32,
+            "pulse_speed": 1.18
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 39.5,
+            "cy": 24.5,
+            "rings": 2,
+            "outer_radius": 9.5,
+            "spin_speed": 0.69,
+            "core_glow": true
+          },
+          {
+            "type": "data_streams",
+            "mode": "inward_beams",
+            "center_row": 24,
+            "lanes": 5,
+            "speed": 7.1
+          },
+          {
+            "type": "weather_particles",
+            "kind": "rising_embers",
+            "intensity": "light",
+            "wind": 0.0
+          }
+        ]
+      },
+      "curated_by": "fallback",
+      "totem_rows": [
+        ".#########.",
+        "###########",
+        "##.......##",
+        "##.......##",
+        "##...@...##",
+        ".##.....##.",
+        ".##.....##.",
+        "..##...##..",
+        "...##.##...",
+        "....###....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-theme.json",
+      "wallpaper_sha256": "72fd58008011d2778d96269ec0e376b2f187dc2aa4d4248c2848497877cf4118",
+      "theme_sha256": "9f05813016fa5e982d310701176a341dd98b40a3ea1f4b9bd1e50d57a39dfa0d"
+    },
     {
       "date": "2026-12-16",
       "render_mode": "mosaic_80x45",
