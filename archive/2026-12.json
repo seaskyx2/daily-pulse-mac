@@ -1,8 +1,101 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-17T03:19:38.401154+00:00",
-  "total_days": 13,
+  "updated_at": "2026-12-18T02:23:48.053117+00:00",
+  "total_days": 14,
   "entries": [
+    {
+      "date": "2026-12-18",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "雾帆掠石岸",
+      "topic_title_en": "A Small Sail on Stone Shore",
+      "kicker": "2026.12.18  ·  MISTRAL WIND",
+      "summary_zh": "细帆掠过石岸，风把雾折成纤维",
+      "event_zh": "Mistral新增Nano与Flash两款轻量版本",
+      "headline_raw": "Mistral 5 Nano and Flash",
+      "source_name": "Hacker News",
+      "source_url": "https://mistral.ai/news/mistral-5/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0D1216",
+        "fg_hex": "#F3F7FA",
+        "accent_hex": "#BFD8EA"
+      },
+      "art_direction": {
+        "palette_family": "glacier_mist",
+        "light": "clear",
+        "composition": "right_third",
+        "density": "balanced",
+        "mirror": false,
+        "material_note": "宣纸纤维"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+cloud_bands+mountain_range+water_plane+drifting_vessel",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "zenith",
+            "horizon_row": 30
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 20
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 15,
+            "max_row": 23,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "rolling",
+            "peaks": 2,
+            "main_col": 32,
+            "peak_row": 18,
+            "base_row": 30,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.7
+          },
+          {
+            "type": "drifting_vessel",
+            "kind": "sailboat",
+            "row": 32,
+            "direction": -1,
+            "searchlight": false
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-18-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-18-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-18-theme.json",
+      "wallpaper_sha256": "449c593a90cf1f0c4e7cebf9508c50aa058e702c27a313d58f8fedbcfbecd8b5",
+      "theme_sha256": "e32ec4ac255dc4c1dc07623cde247953585ad83287d508d87d86588ec6ba17b8"
+    },
     {
       "date": "2026-12-17",
       "render_mode": "mosaic_80x45",
