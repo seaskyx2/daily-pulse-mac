@@ -1,11 +1,99 @@
 {
-  "updated_at": "2026-12-18T02:23:48.053117+00:00",
+  "updated_at": "2026-12-19T02:16:59.113307+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 14,
+  "total_days": 15,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-19",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "瓷响晨钟",
+      "topic_title_en": "Ceramic Dawn Chime",
+      "kicker": "2026.12.19  ·  VERIFIED PARSER",
+      "summary_zh": "磨砂瓷瓣承晨钟，远山黛色入帘",
+      "event_zh": "安克罗兹确认 GitHub 账户被劫持，攻击者获取代码签名密钥",
+      "headline_raw": "Three bugs in Anthropic's verified Rattle parser",
+      "source_name": "Hacker News",
+      "source_url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#12110D",
+        "fg_hex": "#F4EFE3",
+        "accent_hex": "#D9B36A"
+      },
+      "art_direction": {
+        "palette_family": "bronze_patina",
+        "light": "moonlit",
+        "composition": "center",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "磨砂玻璃感"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 32
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 20.0,
+            "cy": 16.0,
+            "radius": 4.2
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 14,
+            "max_row": 24,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 2,
+            "main_col": 38,
+            "peak_row": 15,
+            "base_row": 32,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 32,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-theme.json",
+      "wallpaper_sha256": "dadb87342223d6c5394bc0938a15bf490b6c619f372c9b31f40b3b0a0f6858f1",
+      "theme_sha256": "af0ee86a2cb70f0e849e54a6ab533777ebd375dbd923deec961a0ee888cdfae7"
+    },
     {
       "date": "2026-12-18",
       "render_mode": "mosaic_80x45",
