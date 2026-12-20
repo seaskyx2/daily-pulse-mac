@@ -1,71 +1,71 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-19T02:16:59.113307+00:00",
-  "date": "2026-12-19",
+  "updated_at": "2026-12-20T02:00:08.582564+00:00",
+  "date": "2026-12-20",
   "latest": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
     "totem_id": "cipher_unlatched",
-    "topic_title_zh": "瓷响晨钟",
-    "topic_title_en": "Ceramic Dawn Chime",
-    "kicker": "2026.12.19  ·  VERIFIED PARSER",
-    "summary_zh": "磨砂瓷瓣承晨钟，远山黛色入帘",
-    "event_zh": "安克罗兹确认 GitHub 账户被劫持，攻击者获取代码签名密钥",
-    "headline_raw": "Three bugs in Anthropic's verified Rattle parser",
+    "topic_title_zh": "云锁晨钟",
+    "topic_title_en": "Cloud Bell At Dawn",
+    "kicker": "2026.12.20  ·  CLOUD BELL DAWN",
+    "summary_zh": "山寺空钟响，云际发微光",
+    "event_zh": "英国女士冬眠症痊愈出院，历时三十余年备受关注",
+    "headline_raw": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
     "source_name": "Hacker News",
-    "source_url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+    "source_url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#12110D",
-      "fg_hex": "#F4EFE3",
-      "accent_hex": "#D9B36A"
+      "bg_hex": "#0E1617",
+      "fg_hex": "#F1F7F6",
+      "accent_hex": "#9ED9CF"
     },
     "art_direction": {
-      "palette_family": "bronze_patina",
-      "light": "moonlit",
-      "composition": "center",
-      "density": "sparse",
+      "palette_family": "porcelain_celadon",
+      "light": "mist",
+      "composition": "left_third",
+      "density": "rich",
       "mirror": false,
-      "material_note": "磨砂玻璃感"
+      "material_note": "汝窑瓷釉"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+cloud_bands+mountain_range+water_plane",
+      "signature": "celestial_body+aurora_curtain+mountain_range+water_plane",
       "layers": [
         {
           "type": "sky_gradient",
-          "style": "night",
-          "horizon_row": 32
+          "style": "dawn",
+          "horizon_row": 34
         },
         {
           "type": "celestial_body",
           "kind": "crescent_moon",
           "cx": 20.0,
-          "cy": 16.0,
+          "cy": 18.0,
           "radius": 4.2
         },
         {
-          "type": "cloud_bands",
-          "count": 3,
-          "min_row": 14,
-          "max_row": 24,
-          "speed": 1.2
+          "type": "aurora_curtain",
+          "base_row": 18,
+          "height": 8,
+          "waves": 2,
+          "speed": 1.0
         },
         {
           "type": "mountain_range",
-          "style": "alpine",
-          "peaks": 2,
-          "main_col": 38,
-          "peak_row": 15,
-          "base_row": 32,
-          "snow_line": 0.15
+          "style": "fuji",
+          "peaks": 3,
+          "main_col": 45,
+          "peak_row": 16,
+          "base_row": 34,
+          "snow_line": 0.2
         },
         {
           "type": "water_plane",
-          "horizon_row": 32,
+          "horizon_row": 34,
           "style": "still_lake",
-          "wave_speed": 0.8
+          "wave_speed": 0.9
         }
       ]
     },
@@ -84,13 +84,101 @@
       ".#########."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-19-theme.json",
-    "wallpaper_sha256": "dadb87342223d6c5394bc0938a15bf490b6c619f372c9b31f40b3b0a0f6858f1",
-    "theme_sha256": "af0ee86a2cb70f0e849e54a6ab533777ebd375dbd923deec961a0ee888cdfae7"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-theme.json",
+    "wallpaper_sha256": "9b12877a4e36f47789ecdbe363aefe4ad9eb36a15c4973d6245abb72e0e63915",
+    "theme_sha256": "4447a0ec138b840727bbeab8e30066890ae4ea83fc005b58eba57e4a51101730"
   },
   "recent": [
+    {
+      "date": "2026-12-20",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "云锁晨钟",
+      "topic_title_en": "Cloud Bell At Dawn",
+      "kicker": "2026.12.20  ·  CLOUD BELL DAWN",
+      "summary_zh": "山寺空钟响，云际发微光",
+      "event_zh": "英国女士冬眠症痊愈出院，历时三十余年备受关注",
+      "headline_raw": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
+      "source_name": "Hacker News",
+      "source_url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0E1617",
+        "fg_hex": "#F1F7F6",
+        "accent_hex": "#9ED9CF"
+      },
+      "art_direction": {
+        "palette_family": "porcelain_celadon",
+        "light": "mist",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "汝窑瓷釉"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+aurora_curtain+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "dawn",
+            "horizon_row": 34
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 20.0,
+            "cy": 18.0,
+            "radius": 4.2
+          },
+          {
+            "type": "aurora_curtain",
+            "base_row": 18,
+            "height": 8,
+            "waves": 2,
+            "speed": 1.0
+          },
+          {
+            "type": "mountain_range",
+            "style": "fuji",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 16,
+            "base_row": 34,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 34,
+            "style": "still_lake",
+            "wave_speed": 0.9
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-20-theme.json",
+      "wallpaper_sha256": "9b12877a4e36f47789ecdbe363aefe4ad9eb36a15c4973d6245abb72e0e63915",
+      "theme_sha256": "4447a0ec138b840727bbeab8e30066890ae4ea83fc005b58eba57e4a51101730"
+    },
     {
       "date": "2026-12-19",
       "render_mode": "mosaic_80x45",
@@ -620,92 +708,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-13-theme.json",
       "wallpaper_sha256": "ea25b61713ce2551c3c1485301bc4b4d48ad7aec7936108b4edd92587d788afa",
       "theme_sha256": "26eec01358c494ff64ae2b9c8c3b89c301ba3e4dd2cd221a4ba15e056143c08a"
-    },
-    {
-      "date": "2026-12-12",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "cipher_unlatched",
-      "topic_title_zh": "雾锁砚池",
-      "topic_title_en": "Inkstone Beneath the Long Fog",
-      "kicker": "2026.12.12  ·  LONG NIGHT EDITION",
-      "summary_zh": "长雾漫过砚池，星痕沉入夜底",
-      "event_zh": "OpenAI官网公布GPT-6.3 Astra及其主要能力",
-      "headline_raw": "GPT-6.3 Astra",
-      "source_name": "Hacker News",
-      "source_url": "https://openai.com/index/introducing-gpt-6-3-astra/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#0A0F1E",
-        "fg_hex": "#EEF2FF",
-        "accent_hex": "#8FB4FF"
-      },
-      "art_direction": {
-        "palette_family": "nocturne_indigo",
-        "light": "moonlit",
-        "composition": "left_third",
-        "density": "sparse",
-        "mirror": false,
-        "material_note": "磨砂玻璃"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+monolith_structure+water_plane+weather_particles",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 28
-          },
-          {
-            "type": "celestial_body",
-            "kind": "full_moon",
-            "cx": 15.75,
-            "cy": 10.0,
-            "radius": 5.4
-          },
-          {
-            "type": "monolith_structure",
-            "kind": "obelisk",
-            "col": 61,
-            "top_row": 15,
-            "base_row": 28,
-            "beacon": false
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 28,
-            "style": "still_lake",
-            "wave_speed": 0.6
-          },
-          {
-            "type": "weather_particles",
-            "kind": "snow",
-            "intensity": "light",
-            "wind": -0.25
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        "...#####...",
-        "..#.....#..",
-        "..#.....#..",
-        "..#.....@..",
-        "..#........",
-        ".#########.",
-        ".#########.",
-        ".####.####.",
-        ".####.####.",
-        ".#########.",
-        ".#########."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-12-theme.json",
-      "wallpaper_sha256": "7cf15bf7b7e8de5681272db69864bf2357fdc956fe8c74039c0e26ebe2d7d930",
-      "theme_sha256": "11515c8e5dd7a1fc9beb79308b0a09f224290b2976155ed9c82b8af79594fc1c"
     }
   ]
 }
