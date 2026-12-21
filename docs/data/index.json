@@ -1,11 +1,97 @@
 {
-  "updated_at": "2026-12-20T02:00:08.582564+00:00",
+  "updated_at": "2026-12-21T02:10:44.774381+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 16,
+  "total_days": 17,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-21",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "immortal_quill",
+      "topic_title_zh": "玄武雪晓",
+      "topic_title_en": "Basalt Aurora Dawn",
+      "kicker": "2026.12.21  ·  CLOUD CITY",
+      "summary_zh": "山巅焚雪，晓钟初响，云卷石稳",
+      "event_zh": "日本智能手机法满一年：应用费用下调，4%用户转换浏览器或搜索引擎",
+      "headline_raw": "Japan's smartphone act at one year: app fees fall, 4% switched browser or search",
+      "source_name": "Hacker News",
+      "source_url": "https://tokyobrief.com/articles/japan-smartphone-act-one-year-app-fees-choice-screens",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "clear",
+        "composition": "right_third",
+        "density": "balanced",
+        "mirror": false,
+        "material_note": "玄武岩纹理"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "aurora_curtain+starfield+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "aurora_curtain",
+            "base_row": 18,
+            "height": 10,
+            "waves": 2,
+            "speed": 1.2
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 16
+          },
+          {
+            "type": "mountain_range",
+            "style": "jagged_ice",
+            "peaks": 3,
+            "main_col": 34,
+            "peak_row": 14,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.9
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        "....###....",
+        "...##.##...",
+        "...##.##...",
+        "..###.###..",
+        "..###@###..",
+        "..#######..",
+        "...#####...",
+        "...#####...",
+        "..#######..",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-theme.json",
+      "wallpaper_sha256": "95eb6fa50f0a08fe1cbedcb963744885b17cb36f294c532dd530a49af7ca2793",
+      "theme_sha256": "2c5ea635f89da2ab62f0d80eeed011c307ffddf72accec662651df0927d2fe33"
+    },
     {
       "date": "2026-12-20",
       "render_mode": "mosaic_80x45",
