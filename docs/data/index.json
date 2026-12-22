@@ -1,11 +1,98 @@
 {
-  "updated_at": "2026-12-21T02:10:44.774381+00:00",
+  "updated_at": "2026-12-22T03:59:52.550995+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 17,
+  "total_days": 18,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-22",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "skeleton_key",
+      "topic_title_zh": "星渡寒桥",
+      "topic_title_en": "Starlit Bridge",
+      "kicker": "2026.12.22  ·  CROSSING FROST",
+      "summary_zh": "寒潮涌岸，星辉映雪",
+      "event_zh": "OpenAI 官方确认暂停 Sora 独立App发布，聚焦企业版 API 与多模",
+      "headline_raw": "Opus 5.6 can't write a tokenizer",
+      "source_name": "Hacker News",
+      "source_url": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "moonlit",
+        "composition": "center",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+bridge_span+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 18
+          },
+          {
+            "type": "bridge_span",
+            "row": 27,
+            "col_start": 14,
+            "col_end": 66,
+            "towers": 1,
+            "train": false
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 34,
+            "peak_row": 16,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "ice_floes",
+            "wave_speed": 0.8
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..##...##..",
+        "..#.....#..",
+        "..##...##..",
+        "...#####...",
+        ".....#.....",
+        ".....###...",
+        ".....#.....",
+        ".....#@#...",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-theme.json",
+      "wallpaper_sha256": "7414cf0bf5ba9b0ba288c61d895560e30bf585a02ad6dec003182aa6aefc8926",
+      "theme_sha256": "b3cb508b82ab0f4d5ed612f7f0d9ee8bb9ede6f35e6f0d3c21a4e7adf0de4f4d"
+    },
     {
       "date": "2026-12-21",
       "render_mode": "mosaic_80x45",

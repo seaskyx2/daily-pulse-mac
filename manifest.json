@@ -1,37 +1,37 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-21T02:10:44.774381+00:00",
-  "date": "2026-12-21",
+  "updated_at": "2026-12-22T03:59:52.550995+00:00",
+  "date": "2026-12-22",
   "latest": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "immortal_quill",
-    "topic_title_zh": "玄武雪晓",
-    "topic_title_en": "Basalt Aurora Dawn",
-    "kicker": "2026.12.21  ·  CLOUD CITY",
-    "summary_zh": "山巅焚雪，晓钟初响，云卷石稳",
-    "event_zh": "日本智能手机法满一年：应用费用下调，4%用户转换浏览器或搜索引擎",
-    "headline_raw": "Japan's smartphone act at one year: app fees fall, 4% switched browser or search",
+    "totem_id": "skeleton_key",
+    "topic_title_zh": "星渡寒桥",
+    "topic_title_en": "Starlit Bridge",
+    "kicker": "2026.12.22  ·  CROSSING FROST",
+    "summary_zh": "寒潮涌岸，星辉映雪",
+    "event_zh": "OpenAI 官方确认暂停 Sora 独立App发布，聚焦企业版 API 与多模",
+    "headline_raw": "Opus 5.6 can't write a tokenizer",
     "source_name": "Hacker News",
-    "source_url": "https://tokyobrief.com/articles/japan-smartphone-act-one-year-app-fees-choice-screens",
+    "source_url": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#120D17",
-      "fg_hex": "#F4EFF8",
-      "accent_hex": "#C79BF0"
+      "bg_hex": "#0A0F1E",
+      "fg_hex": "#EEF2FF",
+      "accent_hex": "#8FB4FF"
     },
     "art_direction": {
-      "palette_family": "plum_twilight",
-      "light": "clear",
-      "composition": "right_third",
-      "density": "balanced",
+      "palette_family": "nocturne_indigo",
+      "light": "moonlit",
+      "composition": "center",
+      "density": "sparse",
       "mirror": false,
-      "material_note": "玄武岩纹理"
+      "material_note": "磨砂玻璃"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "aurora_curtain+starfield+mountain_range+water_plane",
+      "signature": "starfield+bridge_span+mountain_range+water_plane",
       "layers": [
         {
           "type": "sky_gradient",
@@ -39,56 +39,144 @@
           "horizon_row": 30
         },
         {
-          "type": "aurora_curtain",
-          "base_row": 18,
-          "height": 10,
-          "waves": 2,
-          "speed": 1.2
-        },
-        {
           "type": "starfield",
           "density": "sparse",
-          "max_row": 16
+          "max_row": 18
+        },
+        {
+          "type": "bridge_span",
+          "row": 27,
+          "col_start": 14,
+          "col_end": 66,
+          "towers": 1,
+          "train": false
         },
         {
           "type": "mountain_range",
-          "style": "jagged_ice",
+          "style": "alpine",
           "peaks": 3,
           "main_col": 34,
-          "peak_row": 14,
+          "peak_row": 16,
           "base_row": 30,
           "snow_line": 0.15
         },
         {
           "type": "water_plane",
           "horizon_row": 30,
-          "style": "still_lake",
-          "wave_speed": 0.9
+          "style": "ice_floes",
+          "wave_speed": 0.8
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
+      "...#####...",
+      "..##...##..",
+      "..#.....#..",
+      "..##...##..",
+      "...#####...",
       ".....#.....",
-      "....###....",
-      "...##.##...",
-      "...##.##...",
-      "..###.###..",
-      "..###@###..",
-      "..#######..",
-      "...#####...",
-      "...#####...",
-      "..#######..",
-      "..........."
+      ".....###...",
+      ".....#.....",
+      ".....#@#...",
+      ".....#.....",
+      ".....#....."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-theme.json",
-    "wallpaper_sha256": "95eb6fa50f0a08fe1cbedcb963744885b17cb36f294c532dd530a49af7ca2793",
-    "theme_sha256": "2c5ea635f89da2ab62f0d80eeed011c307ffddf72accec662651df0927d2fe33"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-theme.json",
+    "wallpaper_sha256": "7414cf0bf5ba9b0ba288c61d895560e30bf585a02ad6dec003182aa6aefc8926",
+    "theme_sha256": "b3cb508b82ab0f4d5ed612f7f0d9ee8bb9ede6f35e6f0d3c21a4e7adf0de4f4d"
   },
   "recent": [
+    {
+      "date": "2026-12-22",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "skeleton_key",
+      "topic_title_zh": "星渡寒桥",
+      "topic_title_en": "Starlit Bridge",
+      "kicker": "2026.12.22  ·  CROSSING FROST",
+      "summary_zh": "寒潮涌岸，星辉映雪",
+      "event_zh": "OpenAI 官方确认暂停 Sora 独立App发布，聚焦企业版 API 与多模",
+      "headline_raw": "Opus 5.6 can't write a tokenizer",
+      "source_name": "Hacker News",
+      "source_url": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "moonlit",
+        "composition": "center",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+bridge_span+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 18
+          },
+          {
+            "type": "bridge_span",
+            "row": 27,
+            "col_start": 14,
+            "col_end": 66,
+            "towers": 1,
+            "train": false
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 34,
+            "peak_row": 16,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "ice_floes",
+            "wave_speed": 0.8
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..##...##..",
+        "..#.....#..",
+        "..##...##..",
+        "...#####...",
+        ".....#.....",
+        ".....###...",
+        ".....#.....",
+        ".....#@#...",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-theme.json",
+      "wallpaper_sha256": "7414cf0bf5ba9b0ba288c61d895560e30bf585a02ad6dec003182aa6aefc8926",
+      "theme_sha256": "b3cb508b82ab0f4d5ed612f7f0d9ee8bb9ede6f35e6f0d3c21a4e7adf0de4f4d"
+    },
     {
       "date": "2026-12-21",
       "render_mode": "mosaic_80x45",
@@ -618,100 +706,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-16-theme.json",
       "wallpaper_sha256": "90ee213310609517661e6e02401824fe6be7af14d5c7fd873c0ad17161caa8bd",
       "theme_sha256": "b98d3a4dedeb67171b468286f9c0edc124696ee4520381282f85d54d8fdefc9d"
-    },
-    {
-      "date": "2026-12-14",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "terminal_prompt",
-      "topic_title_zh": "铜砚风霜",
-      "topic_title_en": "Bronze Inkstick Frost",
-      "kicker": "2026.12.14  ·  CANONICAL OPEN SOURCE",
-      "summary_zh": "砚墨留香，风雪共舞，铜铸余温",
-      "event_zh": "一位知名开源社区领袖宣布离开 Canonical，计划在纳米比亚支持本土开源软件",
-      "headline_raw": "I’m leaving Canonical and planning to support open source software in Namibia",
-      "source_name": "Hacker News",
-      "source_url": "https://vurt.org/articles/leaving-canonical/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#120D17",
-        "fg_hex": "#F4EFF8",
-        "accent_hex": "#C79BF0"
-      },
-      "art_direction": {
-        "palette_family": "plum_twilight",
-        "light": "clear",
-        "composition": "right_third",
-        "density": "sparse",
-        "mirror": false,
-        "material_note": "汝窑瓷釉感"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 30
-          },
-          {
-            "type": "celestial_body",
-            "kind": "crescent_moon",
-            "cx": 17.25,
-            "cy": 14.0,
-            "radius": 4.2
-          },
-          {
-            "type": "cloud_bands",
-            "count": 3,
-            "min_row": 15,
-            "max_row": 25,
-            "speed": 1.2
-          },
-          {
-            "type": "mountain_range",
-            "style": "alpine",
-            "peaks": 3,
-            "main_col": 38,
-            "peak_row": 16,
-            "base_row": 30,
-            "snow_line": 0.2
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 30,
-            "style": "still_lake",
-            "wave_speed": 0.8
-          },
-          {
-            "type": "flocking_birds",
-            "row": 18,
-            "count": 3,
-            "direction": -1
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        "...........",
-        ".##........",
-        "..##.......",
-        "...##......",
-        "....##.....",
-        "...##......",
-        "..##.......",
-        ".##..@@@@..",
-        "...........",
-        "...........",
-        "..........."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-14-theme.json",
-      "wallpaper_sha256": "e6d155e49dacdb1dc4b0826b837da1ae3ad2f21b5b19d80de4629e2501e25110",
-      "theme_sha256": "b671579d92b9de2ea71ab57e3585dc5cc1d1ab527c41214b2093596c0f395cf5"
     }
   ]
 }
