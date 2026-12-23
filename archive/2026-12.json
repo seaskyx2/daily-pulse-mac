@@ -1,8 +1,104 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-22T03:59:52.550995+00:00",
-  "total_days": 18,
+  "updated_at": "2026-12-23T03:24:16.708784+00:00",
+  "total_days": 19,
   "entries": [
+    {
+      "date": "2026-12-23",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "lunar_ascent",
+      "topic_title_zh": "晨钟逾雪",
+      "topic_title_en": "Morning Bell Beyond Snow",
+      "kicker": "2026.12.23  ·  SNOW TIDE",
+      "summary_zh": "潮声润玉霜，晨钟动孤峰",
+      "event_zh": "SpaceX星舰第十六次飞行再次实现双导弹着陆",
+      "headline_raw": "SpaceX Starship caught by launch tower arms after sixteenth flight",
+      "source_name": "Hacker News",
+      "source_url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#15100C",
+        "fg_hex": "#F7EFE4",
+        "accent_hex": "#F0A854"
+      },
+      "art_direction": {
+        "palette_family": "dusk_amber",
+        "light": "mist",
+        "composition": "right_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+bridge_span+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 16.88,
+            "cy": 15.0,
+            "radius": 4.5
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 14,
+            "max_row": 25,
+            "speed": 1.0
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.25
+          },
+          {
+            "type": "bridge_span",
+            "row": 27,
+            "col_start": 12,
+            "col_end": 70,
+            "towers": 2,
+            "train": false
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "ocean_waves",
+            "wave_speed": 1.2
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        "....###....",
+        "...#####...",
+        "...##.##...",
+        "...#####...",
+        "..#######..",
+        "..#######..",
+        ".##.###.##.",
+        ".#..###..#.",
+        ".....@.....",
+        "....*.*...."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-theme.json",
+      "wallpaper_sha256": "84317177c85b49dff9bb52ff73010eba18f810a398285af81907101cd372c0c3",
+      "theme_sha256": "9c245617e71408ec3d7e95dcb9d7d59e9e7a37a0bb5149b2ba3f6ff8bdb276c2"
+    },
     {
       "date": "2026-12-22",
       "render_mode": "mosaic_80x45",
