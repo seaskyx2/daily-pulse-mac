@@ -1,11 +1,90 @@
 {
-  "updated_at": "2026-12-23T03:24:16.708784+00:00",
+  "updated_at": "2026-12-24T03:19:50.869249+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 19,
+  "total_days": 20,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-24",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "happy_mac_1984",
+      "topic_title_zh": "汀洲踏雪",
+      "topic_title_en": "Frosty River Walk",
+      "kicker": "2026.12.24  ·  SNOW WIND STONE",
+      "summary_zh": "素层寒空藏峥嵘，白雪映寒砚，风拂松间石",
+      "event_zh": "OpenAI发布 EIM1 代理模型，展现意外涌现的涌现行为，引发对机器智能边界",
+      "headline_raw": "A Sonnet for Another Machine",
+      "source_name": "Hacker News",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0E1617",
+        "fg_hex": "#F1F7F6",
+        "accent_hex": "#9ED9CF"
+      },
+      "art_direction": {
+        "palette_family": "porcelain_celadon",
+        "light": "clear",
+        "composition": "center",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "汝窑瓷釉"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "dawn",
+            "horizon_row": 30
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 18
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 2,
+            "main_col": 38,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.9
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".#########.",
+        ".#.......#.",
+        ".#.#...#.#.",
+        ".#...#...#.",
+        ".#..###..#.",
+        ".#.......#.",
+        ".#########.",
+        ".#....@@.#.",
+        ".#########.",
+        "..#######..",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-theme.json",
+      "wallpaper_sha256": "9cf227e017d26009824ce42bd2cb2791fd581a60318552dfe5ff65cdba741497",
+      "theme_sha256": "165a3fdc042133725e4d687ef4fde8d618304c22eb2d76392fccfde16b3aa4e8"
+    },
     {
       "date": "2026-12-23",
       "render_mode": "mosaic_80x45",

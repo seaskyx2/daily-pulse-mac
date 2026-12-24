@@ -1,104 +1,166 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-23T03:24:16.708784+00:00",
-  "date": "2026-12-23",
+  "updated_at": "2026-12-24T03:19:50.869249+00:00",
+  "date": "2026-12-24",
   "latest": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "lunar_ascent",
-    "topic_title_zh": "晨钟逾雪",
-    "topic_title_en": "Morning Bell Beyond Snow",
-    "kicker": "2026.12.23  ·  SNOW TIDE",
-    "summary_zh": "潮声润玉霜，晨钟动孤峰",
-    "event_zh": "SpaceX星舰第十六次飞行再次实现双导弹着陆",
-    "headline_raw": "SpaceX Starship caught by launch tower arms after sixteenth flight",
+    "totem_id": "happy_mac_1984",
+    "topic_title_zh": "汀洲踏雪",
+    "topic_title_en": "Frosty River Walk",
+    "kicker": "2026.12.24  ·  SNOW WIND STONE",
+    "summary_zh": "素层寒空藏峥嵘，白雪映寒砚，风拂松间石",
+    "event_zh": "OpenAI发布 EIM1 代理模型，展现意外涌现的涌现行为，引发对机器智能边界",
+    "headline_raw": "A Sonnet for Another Machine",
     "source_name": "Hacker News",
-    "source_url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+    "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#15100C",
-      "fg_hex": "#F7EFE4",
-      "accent_hex": "#F0A854"
+      "bg_hex": "#0E1617",
+      "fg_hex": "#F1F7F6",
+      "accent_hex": "#9ED9CF"
     },
     "art_direction": {
-      "palette_family": "dusk_amber",
-      "light": "mist",
-      "composition": "right_third",
+      "palette_family": "porcelain_celadon",
+      "light": "clear",
+      "composition": "center",
       "density": "rich",
       "mirror": false,
-      "material_note": "阳极氧化铝"
+      "material_note": "汝窑瓷釉"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+cloud_bands+mountain_range+bridge_span+water_plane",
+      "signature": "starfield+mountain_range+water_plane",
       "layers": [
         {
           "type": "sky_gradient",
-          "style": "night",
+          "style": "dawn",
           "horizon_row": 30
         },
         {
-          "type": "celestial_body",
-          "kind": "crescent_moon",
-          "cx": 16.88,
-          "cy": 15.0,
-          "radius": 4.5
-        },
-        {
-          "type": "cloud_bands",
-          "count": 3,
-          "min_row": 14,
-          "max_row": 25,
-          "speed": 1.0
+          "type": "starfield",
+          "density": "sparse",
+          "max_row": 18
         },
         {
           "type": "mountain_range",
           "style": "alpine",
-          "peaks": 3,
-          "main_col": 45,
+          "peaks": 2,
+          "main_col": 38,
           "peak_row": 15,
           "base_row": 30,
-          "snow_line": 0.25
-        },
-        {
-          "type": "bridge_span",
-          "row": 27,
-          "col_start": 12,
-          "col_end": 70,
-          "towers": 2,
-          "train": false
+          "snow_line": 0.15
         },
         {
           "type": "water_plane",
           "horizon_row": 30,
-          "style": "ocean_waves",
-          "wave_speed": 1.2
+          "style": "still_lake",
+          "wave_speed": 0.9
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      ".....#.....",
-      "....###....",
-      "...#####...",
-      "...##.##...",
-      "...#####...",
-      "..#######..",
-      "..#######..",
-      ".##.###.##.",
+      ".#########.",
+      ".#.......#.",
+      ".#.#...#.#.",
+      ".#...#...#.",
       ".#..###..#.",
-      ".....@.....",
-      "....*.*...."
+      ".#.......#.",
+      ".#########.",
+      ".#....@@.#.",
+      ".#########.",
+      "..#######..",
+      "..........."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-23-theme.json",
-    "wallpaper_sha256": "84317177c85b49dff9bb52ff73010eba18f810a398285af81907101cd372c0c3",
-    "theme_sha256": "9c245617e71408ec3d7e95dcb9d7d59e9e7a37a0bb5149b2ba3f6ff8bdb276c2"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-theme.json",
+    "wallpaper_sha256": "9cf227e017d26009824ce42bd2cb2791fd581a60318552dfe5ff65cdba741497",
+    "theme_sha256": "165a3fdc042133725e4d687ef4fde8d618304c22eb2d76392fccfde16b3aa4e8"
   },
   "recent": [
+    {
+      "date": "2026-12-24",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "happy_mac_1984",
+      "topic_title_zh": "汀洲踏雪",
+      "topic_title_en": "Frosty River Walk",
+      "kicker": "2026.12.24  ·  SNOW WIND STONE",
+      "summary_zh": "素层寒空藏峥嵘，白雪映寒砚，风拂松间石",
+      "event_zh": "OpenAI发布 EIM1 代理模型，展现意外涌现的涌现行为，引发对机器智能边界",
+      "headline_raw": "A Sonnet for Another Machine",
+      "source_name": "Hacker News",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0E1617",
+        "fg_hex": "#F1F7F6",
+        "accent_hex": "#9ED9CF"
+      },
+      "art_direction": {
+        "palette_family": "porcelain_celadon",
+        "light": "clear",
+        "composition": "center",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "汝窑瓷釉"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "starfield+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "dawn",
+            "horizon_row": 30
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 18
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 2,
+            "main_col": 38,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.9
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".#########.",
+        ".#.......#.",
+        ".#.#...#.#.",
+        ".#...#...#.",
+        ".#..###..#.",
+        ".#.......#.",
+        ".#########.",
+        ".#....@@.#.",
+        ".#########.",
+        "..#######..",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-24-theme.json",
+      "wallpaper_sha256": "9cf227e017d26009824ce42bd2cb2791fd581a60318552dfe5ff65cdba741497",
+      "theme_sha256": "165a3fdc042133725e4d687ef4fde8d618304c22eb2d76392fccfde16b3aa4e8"
+    },
     {
       "date": "2026-12-23",
       "render_mode": "mosaic_80x45",
@@ -636,93 +698,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-18-theme.json",
       "wallpaper_sha256": "449c593a90cf1f0c4e7cebf9508c50aa058e702c27a313d58f8fedbcfbecd8b5",
       "theme_sha256": "e32ec4ac255dc4c1dc07623cde247953585ad83287d508d87d86588ec6ba17b8"
-    },
-    {
-      "date": "2026-12-17",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "aegis_shield",
-      "topic_title_zh": "金线刻微",
-      "topic_title_en": "Silicon Lithography Die",
-      "kicker": "2026.12.17  ·  SILICON LITHOGRAPHY DIE",
-      "summary_zh": "细纹织入经纬，方寸之间自有星河",
-      "event_zh": "Linux privilege escalation on every kernel from v4.20",
-      "headline_raw": "Linux privilege escalation on every kernel from v4.20",
-      "source_name": "Hacker News",
-      "source_url": "https://seclists.org/oss-sec/2026/q4/1214",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#15100C",
-        "fg_hex": "#F7EFE4",
-        "accent_hex": "#F0A854"
-      },
-      "art_direction": {
-        "palette_family": "dusk_amber",
-        "light": "mist",
-        "composition": "center",
-        "density": "sparse",
-        "mirror": false,
-        "material_note": "阳极氧化铝"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
-        "layers": [
-          {
-            "type": "radial_field",
-            "cx": 39.5,
-            "cy": 24.5,
-            "radius": 36.0
-          },
-          {
-            "type": "perspective_grid",
-            "horizon_row": 32,
-            "pulse_speed": 1.18
-          },
-          {
-            "type": "concentric_rings",
-            "cx": 39.5,
-            "cy": 24.5,
-            "rings": 2,
-            "outer_radius": 9.5,
-            "spin_speed": 0.69,
-            "core_glow": true
-          },
-          {
-            "type": "data_streams",
-            "mode": "inward_beams",
-            "center_row": 24,
-            "lanes": 5,
-            "speed": 7.1
-          },
-          {
-            "type": "weather_particles",
-            "kind": "rising_embers",
-            "intensity": "light",
-            "wind": 0.0
-          }
-        ]
-      },
-      "curated_by": "fallback",
-      "totem_rows": [
-        ".#########.",
-        "###########",
-        "##.......##",
-        "##.......##",
-        "##...@...##",
-        ".##.....##.",
-        ".##.....##.",
-        "..##...##..",
-        "...##.##...",
-        "....###....",
-        ".....#....."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-17-theme.json",
-      "wallpaper_sha256": "72fd58008011d2778d96269ec0e376b2f187dc2aa4d4248c2848497877cf4118",
-      "theme_sha256": "9f05813016fa5e982d310701176a341dd98b40a3ea1f4b9bd1e50d57a39dfa0d"
     }
   ]
 }
