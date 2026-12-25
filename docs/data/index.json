@@ -1,11 +1,100 @@
 {
-  "updated_at": "2026-12-24T03:19:50.869249+00:00",
+  "updated_at": "2026-12-25T03:12:38.194903+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 20,
+  "total_days": 21,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-25",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "砚雪",
+      "topic_title_en": "Inkstone Snow",
+      "kicker": "2026.12.25  ·  OPEN SOURCE",
+      "summary_zh": "远山含砚，砚封初雪",
+      "event_zh": "Open-source AI backers are organizing fo",
+      "headline_raw": "Open-source AI backers are organizing for a Washington fight",
+      "source_name": "Hacker News",
+      "source_url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#160C0C",
+        "fg_hex": "#F8EEEA",
+        "accent_hex": "#E8644A"
+      },
+      "art_direction": {
+        "palette_family": "vermilion_lacquer",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+mountain_range+monolith_structure+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 34
+          },
+          {
+            "type": "celestial_body",
+            "kind": "full_moon",
+            "cx": 50.0,
+            "cy": 17.4,
+            "radius": 5.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "fuji",
+            "peaks": 2,
+            "main_col": 30,
+            "peak_row": 14,
+            "base_row": 34,
+            "snow_line": 0.25
+          },
+          {
+            "type": "monolith_structure",
+            "kind": "lighthouse",
+            "col": 58,
+            "top_row": 18,
+            "base_row": 34,
+            "beacon": true
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 34,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-theme.json",
+      "wallpaper_sha256": "d9f84aa56399314303a4ad570994ea6dce1a21ff479a31e67c110c22e8ed74dc",
+      "theme_sha256": "2501725047ba1b3db09cd7a43b1a322f959c86eefa16d48cbc1f169f543ccb44"
+    },
     {
       "date": "2026-12-24",
       "render_mode": "mosaic_80x45",
