@@ -1,11 +1,92 @@
 {
-  "updated_at": "2026-12-25T03:12:38.194903+00:00",
+  "updated_at": "2026-12-26T03:05:30.465226+00:00",
   "repo": "seaskyx2/daily-pulse-mac",
-  "total_days": 21,
+  "total_days": 22,
   "months": [
     "2026-12"
   ],
   "entries": [
+    {
+      "date": "2026-12-26",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "烛影长夜",
+      "topic_title_en": "Candle Night",
+      "kicker": "2026.12.26  ·  CLAUDIOPUS FREENET",
+      "summary_zh": "寒潮逼境，松柏屹峰",
+      "event_zh": "加拿大研究人员在ISS完成圣诞太空行走修复空间站关键设备",
+      "headline_raw": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
+      "source_name": "Hacker News",
+      "source_url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "mist",
+        "composition": "right_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "宣纸纤维"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 36
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 16.88,
+            "cy": 12.0,
+            "radius": 4.5
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 15,
+            "base_row": 36,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 36,
+            "style": "still_lake",
+            "wave_speed": 1.0
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-theme.json",
+      "wallpaper_sha256": "7bcefbbc48d27dbc33986fc15128163d483eb50deb88df8aa5c4f2116224e897",
+      "theme_sha256": "5529ceb506c9c60d1b0d972a6cd5eb83dc1cc03ccf295ea921eb9877642820ef"
+    },
     {
       "date": "2026-12-25",
       "render_mode": "mosaic_80x45",
