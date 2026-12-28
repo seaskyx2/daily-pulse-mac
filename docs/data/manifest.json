@@ -1,105 +1,182 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-27T02:39:19.725657+00:00",
-  "date": "2026-12-27",
+  "updated_at": "2026-12-28T02:55:39.419898+00:00",
+  "date": "2026-12-28",
   "latest": {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "firewall_bastion",
-    "topic_title_zh": "烛影长桥",
-    "topic_title_en": "Lantern Bridge",
-    "kicker": "2026.12.27  ·  LIGHTNING BRIDGE",
-    "summary_zh": "城市灯火，月色归川",
-    "event_zh": "英国科学家用蚯蚓神经网络控制机械臂完成精细操作",
-    "headline_raw": "UK scientists use worm-neural-network to control robotic arm for precise manipulation",
+    "totem_id": "terminal_prompt",
+    "topic_title_zh": "玄武雪晓",
+    "topic_title_en": "Basalt Aurora",
+    "kicker": "2026.12.28  ·  SNOW TIDE",
+    "summary_zh": "碧空挂雪，山色未融",
+    "event_zh": "Hacker News讨论M4 Max Linux续航提升2.8倍的技术突破",
+    "headline_raw": "M4 Max on Linux: up to 2.8× the battery life",
     "source_name": "Hacker News",
-    "source_url": "https://www.lesswrong.com/posts/iq55dAWX7m2EYP6SZ/is-buffer-overflow-detection-already-clean-in-qwen3-32b",
+    "source_url": "https://axxzywastaken.github.io/aurora-feed/",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#15100C",
-      "fg_hex": "#F7EFE4",
-      "accent_hex": "#F0A854"
+      "bg_hex": "#0D1216",
+      "fg_hex": "#F3F7FA",
+      "accent_hex": "#BFD8EA"
     },
     "art_direction": {
-      "palette_family": "dusk_amber",
-      "light": "dusk",
-      "composition": "left_third",
-      "density": "balanced",
+      "palette_family": "glacier_mist",
+      "light": "clear",
+      "composition": "right_third",
+      "density": "rich",
       "mirror": false,
-      "material_note": "阳极氧化铝"
+      "material_note": "玄武岩纹理"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+mountain_range+city_skyline+bridge_span+water_plane",
+      "signature": "celestial_body+mountain_range+water_plane+flocking_birds",
       "layers": [
         {
           "type": "sky_gradient",
-          "style": "dusk",
-          "horizon_row": 30
+          "style": "night",
+          "horizon_row": 35
         },
         {
           "type": "celestial_body",
           "kind": "crescent_moon",
-          "cx": 16.88,
-          "cy": 12.0,
-          "radius": 4.5
+          "cx": 17.25,
+          "cy": 14.0,
+          "radius": 4.2
         },
         {
           "type": "mountain_range",
-          "style": "alpine",
-          "peaks": 2,
+          "style": "jagged_ice",
+          "peaks": 3,
           "main_col": 38,
-          "peak_row": 16,
-          "base_row": 30,
-          "snow_line": 0.15
-        },
-        {
-          "type": "city_skyline",
-          "col_start": 12,
-          "col_end": 68,
-          "base_row": 30,
-          "max_height": 10,
-          "density": 0.5
-        },
-        {
-          "type": "bridge_span",
-          "row": 27,
-          "col_start": 20,
-          "col_end": 60,
-          "towers": 1,
-          "train": false
+          "peak_row": 15,
+          "base_row": 35,
+          "snow_line": 0.25
         },
         {
           "type": "water_plane",
-          "horizon_row": 30,
-          "style": "still_lake",
-          "wave_speed": 1.0
+          "horizon_row": 35,
+          "style": "ice_floes",
+          "wave_speed": 0.8
+        },
+        {
+          "type": "flocking_birds",
+          "row": 18,
+          "count": 3,
+          "direction": -1
         }
       ]
     },
     "curated_by": "llm",
     "totem_rows": [
-      "##..###..##",
-      "##..###..##",
-      "###########",
-      "###.###.###",
-      "###########",
-      "##...#...##",
-      "##...@...##",
-      "##.......##",
-      "####...####",
-      "####...####",
-      "###########"
+      "...........",
+      ".##........",
+      "..##.......",
+      "...##......",
+      "....##.....",
+      "...##......",
+      "..##.......",
+      ".##..@@@@..",
+      "...........",
+      "...........",
+      "..........."
     ],
     "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-27-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-27-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-27-theme.json",
-    "wallpaper_sha256": "cb246f852dfe487fddaf128c5ab3a17e1a3cb97ea43f927b5ad36a4f99e5ed7f",
-    "theme_sha256": "30a828f891488077ea67a5c6bf5eb1ecfd01a1d9a6969782506f12c33e4d0a02"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-theme.json",
+    "wallpaper_sha256": "88612c1342a0ca8c1dd1ff640e92c899342f7a9a9957fa3f139e939d89c273ff",
+    "theme_sha256": "c5ebedbcda1aa333538e1eef928189e69ac66c0aa043f7663a84c261e10d5ae9"
   },
   "recent": [
+    {
+      "date": "2026-12-28",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "terminal_prompt",
+      "topic_title_zh": "玄武雪晓",
+      "topic_title_en": "Basalt Aurora",
+      "kicker": "2026.12.28  ·  SNOW TIDE",
+      "summary_zh": "碧空挂雪，山色未融",
+      "event_zh": "Hacker News讨论M4 Max Linux续航提升2.8倍的技术突破",
+      "headline_raw": "M4 Max on Linux: up to 2.8× the battery life",
+      "source_name": "Hacker News",
+      "source_url": "https://axxzywastaken.github.io/aurora-feed/",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0D1216",
+        "fg_hex": "#F3F7FA",
+        "accent_hex": "#BFD8EA"
+      },
+      "art_direction": {
+        "palette_family": "glacier_mist",
+        "light": "clear",
+        "composition": "right_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "玄武岩纹理"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+mountain_range+water_plane+flocking_birds",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 35
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 17.25,
+            "cy": 14.0,
+            "radius": 4.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "jagged_ice",
+            "peaks": 3,
+            "main_col": 38,
+            "peak_row": 15,
+            "base_row": 35,
+            "snow_line": 0.25
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 35,
+            "style": "ice_floes",
+            "wave_speed": 0.8
+          },
+          {
+            "type": "flocking_birds",
+            "row": 18,
+            "count": 3,
+            "direction": -1
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...........",
+        ".##........",
+        "..##.......",
+        "...##......",
+        "....##.....",
+        "...##......",
+        "..##.......",
+        ".##..@@@@..",
+        "...........",
+        "...........",
+        "..........."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-28-theme.json",
+      "wallpaper_sha256": "88612c1342a0ca8c1dd1ff640e92c899342f7a9a9957fa3f139e939d89c273ff",
+      "theme_sha256": "c5ebedbcda1aa333538e1eef928189e69ac66c0aa043f7663a84c261e10d5ae9"
+    },
     {
       "date": "2026-12-27",
       "render_mode": "mosaic_80x45",
@@ -628,92 +705,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-22-theme.json",
       "wallpaper_sha256": "7414cf0bf5ba9b0ba288c61d895560e30bf585a02ad6dec003182aa6aefc8926",
       "theme_sha256": "b3cb508b82ab0f4d5ed612f7f0d9ee8bb9ede6f35e6f0d3c21a4e7adf0de4f4d"
-    },
-    {
-      "date": "2026-12-21",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "immortal_quill",
-      "topic_title_zh": "玄武雪晓",
-      "topic_title_en": "Basalt Aurora Dawn",
-      "kicker": "2026.12.21  ·  CLOUD CITY",
-      "summary_zh": "山巅焚雪，晓钟初响，云卷石稳",
-      "event_zh": "日本智能手机法满一年：应用费用下调，4%用户转换浏览器或搜索引擎",
-      "headline_raw": "Japan's smartphone act at one year: app fees fall, 4% switched browser or search",
-      "source_name": "Hacker News",
-      "source_url": "https://tokyobrief.com/articles/japan-smartphone-act-one-year-app-fees-choice-screens",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#120D17",
-        "fg_hex": "#F4EFF8",
-        "accent_hex": "#C79BF0"
-      },
-      "art_direction": {
-        "palette_family": "plum_twilight",
-        "light": "clear",
-        "composition": "right_third",
-        "density": "balanced",
-        "mirror": false,
-        "material_note": "玄武岩纹理"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "aurora_curtain+starfield+mountain_range+water_plane",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 30
-          },
-          {
-            "type": "aurora_curtain",
-            "base_row": 18,
-            "height": 10,
-            "waves": 2,
-            "speed": 1.2
-          },
-          {
-            "type": "starfield",
-            "density": "sparse",
-            "max_row": 16
-          },
-          {
-            "type": "mountain_range",
-            "style": "jagged_ice",
-            "peaks": 3,
-            "main_col": 34,
-            "peak_row": 14,
-            "base_row": 30,
-            "snow_line": 0.15
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 30,
-            "style": "still_lake",
-            "wave_speed": 0.9
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        ".....#.....",
-        "....###....",
-        "...##.##...",
-        "...##.##...",
-        "..###.###..",
-        "..###@###..",
-        "..#######..",
-        "...#####...",
-        "...#####...",
-        "..#######..",
-        "..........."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-21-theme.json",
-      "wallpaper_sha256": "95eb6fa50f0a08fe1cbedcb963744885b17cb36f294c532dd530a49af7ca2793",
-      "theme_sha256": "2c5ea635f89da2ab62f0d80eeed011c307ffddf72accec662651df0927d2fe33"
     }
   ]
 }
