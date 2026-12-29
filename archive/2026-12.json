@@ -1,8 +1,89 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-28T02:55:39.419898+00:00",
-  "total_days": 24,
+  "updated_at": "2026-12-29T04:43:05.440520+00:00",
+  "total_days": 25,
   "entries": [
+    {
+      "date": "2026-12-29",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "瓶中雾",
+      "topic_title_en": "Mist In A Bottle",
+      "kicker": "2026.12.29  ·  DECLAUDE RECKONING",
+      "summary_zh": "镜面破碎浮瓷碎，寒风拂过夜无声",
+      "event_zh": "Hacker News讨论移除 Claude 反欺诈测试，引发用户对隐私与控制的",
+      "headline_raw": "Removing a fraud prevention test from Claude",
+      "source_name": "Hacker News",
+      "source_url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "moonlit",
+        "composition": "center",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "阳极氧化铝"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "aurora_curtain+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "aurora_curtain",
+            "base_row": 20,
+            "height": 8,
+            "waves": 2,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 2,
+            "main_col": 44,
+            "peak_row": 16,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 1.0
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-29-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-29-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-29-theme.json",
+      "wallpaper_sha256": "2c4956a9b812404b8b0d79fc50ec9d13aa90ec77d75ba1fcaf82e9da81d77659",
+      "theme_sha256": "af9c7085fb0c89ba8f8a21e55c0a1dd54b895524c6014e4a4257a6154db803dd"
+    },
     {
       "date": "2026-12-28",
       "render_mode": "mosaic_80x45",
