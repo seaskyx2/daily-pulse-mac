@@ -1,8 +1,102 @@
 {
   "month": "2026-12",
-  "updated_at": "2026-12-29T04:43:05.440520+00:00",
-  "total_days": 25,
+  "updated_at": "2026-12-30T03:35:52.328397+00:00",
+  "total_days": 26,
   "entries": [
+    {
+      "date": "2026-12-30",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "cipher_unlatched",
+      "topic_title_zh": "玄武岩溪",
+      "topic_title_en": "Basalt Creek",
+      "kicker": "2026.12.30  ·  SECURITY SAFETY",
+      "summary_zh": "岩壁泻流，汐动星痕",
+      "event_zh": "一位26岁的工程师因glibc本地权限提升漏洞在无密码情况下获得root权限，引",
+      "headline_raw": "A 26-year-old glibc bug that gives you root without a password",
+      "source_name": "Hacker News",
+      "source_url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#120D17",
+        "fg_hex": "#F4EFF8",
+        "accent_hex": "#C79BF0"
+      },
+      "art_direction": {
+        "palette_family": "plum_twilight",
+        "light": "mist",
+        "composition": "right_third",
+        "density": "balanced",
+        "mirror": false,
+        "material_note": "玄武岩灰"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "celestial_body+cloud_bands+mountain_range+water_plane+flocking_birds",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "celestial_body",
+            "kind": "crescent_moon",
+            "cx": 17.25,
+            "cy": 12.0,
+            "radius": 4.2
+          },
+          {
+            "type": "cloud_bands",
+            "count": 3,
+            "min_row": 16,
+            "max_row": 24,
+            "speed": 1.2
+          },
+          {
+            "type": "mountain_range",
+            "style": "jagged_ice",
+            "peaks": 3,
+            "main_col": 30,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.15
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          },
+          {
+            "type": "flocking_birds",
+            "row": 18,
+            "count": 3,
+            "direction": -1
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        "..#.....@..",
+        "..#........",
+        ".#########.",
+        ".#########.",
+        ".####.####.",
+        ".####.####.",
+        ".#########.",
+        ".#########."
+      ],
+      "archive_tag": "archive-2026-12",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-30-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-30-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-30-theme.json",
+      "wallpaper_sha256": "57fb4a984917b7be9aab908dd09ed07f40fbd50baf5d2ed18d7aff6e18e719b0",
+      "theme_sha256": "abe03f869a59ae632d7bce08f924cf1a03bcadc47a6c97d9ce814029133a126d"
+    },
     {
       "date": "2026-12-29",
       "render_mode": "mosaic_80x45",
