@@ -1,0 +1,94 @@
+{
+  "month": "2027-01",
+  "updated_at": "2027-01-01T03:52:49.708712+00:00",
+  "total_days": 1,
+  "entries": [
+    {
+      "date": "2027-01-01",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "智核初明",
+      "topic_title_en": "Open Lattice Awakening",
+      "kicker": "2027.01.01  ·  NEURAL LATTICE",
+      "summary_zh": "千条星脉彼此校准，深海亮起一点微光",
+      "event_zh": "River-1-Base: 2.66T-parameter open-weight model",
+      "headline_raw": "River-1-Base: 2.66T-parameter open-weight model",
+      "source_name": "Hacker News",
+      "source_url": "https://river.ai/river-1-base",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#15100C",
+        "fg_hex": "#F7EFE4",
+        "accent_hex": "#F0A854"
+      },
+      "art_direction": {
+        "palette_family": "dusk_amber",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
+        "layers": [
+          {
+            "type": "radial_field",
+            "cx": 39.5,
+            "cy": 24.5,
+            "radius": 36.0
+          },
+          {
+            "type": "perspective_grid",
+            "horizon_row": 32,
+            "pulse_speed": 0.87
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 39.5,
+            "cy": 24.5,
+            "rings": 2,
+            "outer_radius": 10.9,
+            "spin_speed": 0.99,
+            "core_glow": true
+          },
+          {
+            "type": "data_streams",
+            "mode": "inward_beams",
+            "center_row": 24,
+            "lanes": 3,
+            "speed": 5.8
+          },
+          {
+            "type": "weather_particles",
+            "kind": "rising_embers",
+            "intensity": "light",
+            "wind": 0.0
+          }
+        ]
+      },
+      "curated_by": "fallback",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2027-01",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-theme.json",
+      "wallpaper_sha256": "8630dfe9320c12342a451685cf10036fdeaa5b66d5b209f3cc13e3ea2cb08fa3",
+      "theme_sha256": "765dc5521a2563db4cafdaf7b2ea120af9937942ce4144c570f475dd59499237"
+    }
+  ]
+}

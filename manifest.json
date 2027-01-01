@@ -1,101 +1,182 @@
 {
   "schema_version": 4,
-  "updated_at": "2026-12-31T03:45:59.398659+00:00",
-  "date": "2026-12-31",
+  "updated_at": "2027-01-01T03:52:49.708712+00:00",
+  "date": "2027-01-01",
   "latest": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
-    "totem_id": "cipher_unlatched",
-    "topic_title_zh": "弦韵初绽",
-    "topic_title_en": "String Melody Unfurls",
-    "kicker": "2026.12.31  ·  TIME SIGNALS",
-    "summary_zh": "素月微寒，白露未晞，一弦一柱掬清秋",
-    "event_zh": "美国国家标准与技术研究院发布新一代加密算法过渡方案，标志密码学标准进入重大变革期",
-    "headline_raw": "NIST – Cryptographic Algorithm Transitions",
+    "totem_id": "neural_spark",
+    "topic_title_zh": "智核初明",
+    "topic_title_en": "Open Lattice Awakening",
+    "kicker": "2027.01.01  ·  NEURAL LATTICE",
+    "summary_zh": "千条星脉彼此校准，深海亮起一点微光",
+    "event_zh": "River-1-Base: 2.66T-parameter open-weight model",
+    "headline_raw": "River-1-Base: 2.66T-parameter open-weight model",
     "source_name": "Hacker News",
-    "source_url": "https://csrc.nist.gov/projects/crypto-transitions",
+    "source_url": "https://river.ai/river-1-base",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#0E1617",
-      "fg_hex": "#F1F7F6",
-      "accent_hex": "#9ED9CF"
+      "bg_hex": "#15100C",
+      "fg_hex": "#F7EFE4",
+      "accent_hex": "#F0A854"
     },
     "art_direction": {
-      "palette_family": "porcelain_celadon",
-      "light": "clear",
-      "composition": "center",
-      "density": "balanced",
+      "palette_family": "dusk_amber",
+      "light": "moonlit",
+      "composition": "left_third",
+      "density": "rich",
       "mirror": false,
-      "material_note": "汝窑瓷釉"
+      "material_note": "磨砂玻璃"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "celestial_body+cloud_bands+starfield+mountain_range+water_plane",
+      "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
       "layers": [
         {
-          "type": "sky_gradient",
-          "style": "night",
-          "horizon_row": 28
+          "type": "radial_field",
+          "cx": 39.5,
+          "cy": 24.5,
+          "radius": 36.0
         },
         {
-          "type": "celestial_body",
-          "kind": "full_moon",
-          "cx": 63.0,
-          "cy": 14.0,
-          "radius": 5.2
+          "type": "perspective_grid",
+          "horizon_row": 32,
+          "pulse_speed": 0.87
         },
         {
-          "type": "cloud_bands",
-          "count": 3,
-          "min_row": 15,
-          "max_row": 26,
-          "speed": 1.1
+          "type": "concentric_rings",
+          "cx": 39.5,
+          "cy": 24.5,
+          "rings": 2,
+          "outer_radius": 10.9,
+          "spin_speed": 0.99,
+          "core_glow": true
         },
         {
-          "type": "starfield",
-          "density": "sparse",
-          "max_row": 27
+          "type": "data_streams",
+          "mode": "inward_beams",
+          "center_row": 24,
+          "lanes": 3,
+          "speed": 5.8
         },
         {
-          "type": "mountain_range",
-          "style": "fuji",
-          "peaks": 3,
-          "main_col": 44,
-          "peak_row": 16,
-          "base_row": 28,
-          "snow_line": 0.12
-        },
-        {
-          "type": "water_plane",
-          "horizon_row": 28,
-          "style": "still_lake",
-          "wave_speed": 0.9
+          "type": "weather_particles",
+          "kind": "rising_embers",
+          "intensity": "light",
+          "wind": 0.0
         }
       ]
     },
-    "curated_by": "llm",
+    "curated_by": "fallback",
     "totem_rows": [
-      "...#####...",
-      "..#.....#..",
-      "..#.....#..",
-      "..#.....@..",
-      "..#........",
-      ".#########.",
-      ".#########.",
-      ".####.####.",
-      ".####.####.",
-      ".#########.",
-      ".#########."
+      ".....#.....",
+      ".....#.....",
+      "..#..#..#..",
+      "...#.#.#...",
+      "....###....",
+      "#####@#####",
+      "....###....",
+      "...#.#.#...",
+      "..#..#..#..",
+      ".....#.....",
+      ".....#....."
     ],
-    "archive_tag": "archive-2026-12",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-31-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-31-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-31-theme.json",
-    "wallpaper_sha256": "4684c69540e64e74bee49b87c1143a99752271cd1aa048957a87d3d54e72806f",
-    "theme_sha256": "c1f6d5577177d4ecadca5e33f5f86e8f371c732269f02ce035058d9542fe9154"
+    "archive_tag": "archive-2027-01",
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-theme.json",
+    "wallpaper_sha256": "8630dfe9320c12342a451685cf10036fdeaa5b66d5b209f3cc13e3ea2cb08fa3",
+    "theme_sha256": "765dc5521a2563db4cafdaf7b2ea120af9937942ce4144c570f475dd59499237"
   },
   "recent": [
+    {
+      "date": "2027-01-01",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "智核初明",
+      "topic_title_en": "Open Lattice Awakening",
+      "kicker": "2027.01.01  ·  NEURAL LATTICE",
+      "summary_zh": "千条星脉彼此校准，深海亮起一点微光",
+      "event_zh": "River-1-Base: 2.66T-parameter open-weight model",
+      "headline_raw": "River-1-Base: 2.66T-parameter open-weight model",
+      "source_name": "Hacker News",
+      "source_url": "https://river.ai/river-1-base",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#15100C",
+        "fg_hex": "#F7EFE4",
+        "accent_hex": "#F0A854"
+      },
+      "art_direction": {
+        "palette_family": "dusk_amber",
+        "light": "moonlit",
+        "composition": "left_third",
+        "density": "rich",
+        "mirror": false,
+        "material_note": "磨砂玻璃"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
+        "layers": [
+          {
+            "type": "radial_field",
+            "cx": 39.5,
+            "cy": 24.5,
+            "radius": 36.0
+          },
+          {
+            "type": "perspective_grid",
+            "horizon_row": 32,
+            "pulse_speed": 0.87
+          },
+          {
+            "type": "concentric_rings",
+            "cx": 39.5,
+            "cy": 24.5,
+            "rings": 2,
+            "outer_radius": 10.9,
+            "spin_speed": 0.99,
+            "core_glow": true
+          },
+          {
+            "type": "data_streams",
+            "mode": "inward_beams",
+            "center_row": 24,
+            "lanes": 3,
+            "speed": 5.8
+          },
+          {
+            "type": "weather_particles",
+            "kind": "rising_embers",
+            "intensity": "light",
+            "wind": 0.0
+          }
+        ]
+      },
+      "curated_by": "fallback",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2027-01",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-theme.json",
+      "wallpaper_sha256": "8630dfe9320c12342a451685cf10036fdeaa5b66d5b209f3cc13e3ea2cb08fa3",
+      "theme_sha256": "765dc5521a2563db4cafdaf7b2ea120af9937942ce4144c570f475dd59499237"
+    },
     {
       "date": "2026-12-31",
       "render_mode": "mosaic_80x45",
@@ -628,95 +709,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-theme.json",
       "wallpaper_sha256": "7bcefbbc48d27dbc33986fc15128163d483eb50deb88df8aa5c4f2116224e897",
       "theme_sha256": "5529ceb506c9c60d1b0d972a6cd5eb83dc1cc03ccf295ea921eb9877642820ef"
-    },
-    {
-      "date": "2026-12-25",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "neural_spark",
-      "topic_title_zh": "砚雪",
-      "topic_title_en": "Inkstone Snow",
-      "kicker": "2026.12.25  ·  OPEN SOURCE",
-      "summary_zh": "远山含砚，砚封初雪",
-      "event_zh": "Open-source AI backers are organizing fo",
-      "headline_raw": "Open-source AI backers are organizing for a Washington fight",
-      "source_name": "Hacker News",
-      "source_url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#160C0C",
-        "fg_hex": "#F8EEEA",
-        "accent_hex": "#E8644A"
-      },
-      "art_direction": {
-        "palette_family": "vermilion_lacquer",
-        "light": "moonlit",
-        "composition": "left_third",
-        "density": "rich",
-        "mirror": false,
-        "material_note": "磨砂玻璃"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+mountain_range+monolith_structure+water_plane",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 34
-          },
-          {
-            "type": "celestial_body",
-            "kind": "full_moon",
-            "cx": 50.0,
-            "cy": 17.4,
-            "radius": 5.2
-          },
-          {
-            "type": "mountain_range",
-            "style": "fuji",
-            "peaks": 2,
-            "main_col": 30,
-            "peak_row": 14,
-            "base_row": 34,
-            "snow_line": 0.25
-          },
-          {
-            "type": "monolith_structure",
-            "kind": "lighthouse",
-            "col": 58,
-            "top_row": 18,
-            "base_row": 34,
-            "beacon": true
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 34,
-            "style": "still_lake",
-            "wave_speed": 0.8
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        ".....#.....",
-        ".....#.....",
-        "..#..#..#..",
-        "...#.#.#...",
-        "....###....",
-        "#####@#####",
-        "....###....",
-        "...#.#.#...",
-        "..#..#..#..",
-        ".....#.....",
-        ".....#....."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-25-theme.json",
-      "wallpaper_sha256": "d9f84aa56399314303a4ad570994ea6dce1a21ff479a31e67c110c22e8ed74dc",
-      "theme_sha256": "2501725047ba1b3db09cd7a43b1a322f959c86eefa16d48cbc1f169f543ccb44"
     }
   ]
 }
