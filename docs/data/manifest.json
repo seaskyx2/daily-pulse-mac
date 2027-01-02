@@ -1,74 +1,81 @@
 {
   "schema_version": 4,
-  "updated_at": "2027-01-01T03:52:49.708712+00:00",
-  "date": "2027-01-01",
+  "updated_at": "2027-01-02T03:34:41.653665+00:00",
+  "date": "2027-01-02",
   "latest": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "render_mode": "mosaic_80x45",
     "scene_id": "composed_stage",
     "totem_id": "neural_spark",
-    "topic_title_zh": "智核初明",
-    "topic_title_en": "Open Lattice Awakening",
-    "kicker": "2027.01.01  ·  NEURAL LATTICE",
-    "summary_zh": "千条星脉彼此校准，深海亮起一点微光",
-    "event_zh": "River-1-Base: 2.66T-parameter open-weight model",
-    "headline_raw": "River-1-Base: 2.66T-parameter open-weight model",
+    "topic_title_zh": "玄武桥远",
+    "topic_title_en": "Basalt Bridge Afar",
+    "kicker": "2027.01.02  ·  TOOLS PIPELINE",
+    "summary_zh": "石架跨远山，水澄如练，桥影斜斜。",
+    "event_zh": "一句直白中文说明今天这条新闻具体发生了什么（14-30字）",
+    "headline_raw": "Ask HN: What tools are you using to avoid AI lock in?",
     "source_name": "Hacker News",
-    "source_url": "https://river.ai/river-1-base",
+    "source_url": "https://news.ycombinator.com/item?id=51147014",
     "clock_style": "mosaic_80x45",
     "palette": {
-      "bg_hex": "#15100C",
-      "fg_hex": "#F7EFE4",
-      "accent_hex": "#F0A854"
+      "bg_hex": "#0A0F1E",
+      "fg_hex": "#EEF2FF",
+      "accent_hex": "#8FB4FF"
     },
     "art_direction": {
-      "palette_family": "dusk_amber",
-      "light": "moonlit",
-      "composition": "left_third",
-      "density": "rich",
+      "palette_family": "nocturne_indigo",
+      "light": "mist",
+      "composition": "right_third",
+      "density": "sparse",
       "mirror": false,
-      "material_note": "磨砂玻璃"
+      "material_note": "玄武岩灰"
     },
     "scene_spec": {
       "version": 1,
-      "signature": "perspective_grid+concentric_rings+data_streams+weather_particles",
+      "signature": "aurora_curtain+starfield+bridge_span+mountain_range+water_plane",
       "layers": [
         {
-          "type": "radial_field",
-          "cx": 39.5,
-          "cy": 24.5,
-          "radius": 36.0
+          "type": "sky_gradient",
+          "style": "night",
+          "horizon_row": 30
         },
         {
-          "type": "perspective_grid",
-          "horizon_row": 32,
-          "pulse_speed": 0.87
+          "type": "aurora_curtain",
+          "base_row": 18,
+          "height": 8,
+          "waves": 2,
+          "speed": 1.0
         },
         {
-          "type": "concentric_rings",
-          "cx": 39.5,
-          "cy": 24.5,
-          "rings": 2,
-          "outer_radius": 10.9,
-          "spin_speed": 0.99,
-          "core_glow": true
+          "type": "starfield",
+          "density": "sparse",
+          "max_row": 20
         },
         {
-          "type": "data_streams",
-          "mode": "inward_beams",
-          "center_row": 24,
-          "lanes": 3,
-          "speed": 5.8
+          "type": "bridge_span",
+          "row": 27,
+          "col_start": 12,
+          "col_end": 68,
+          "towers": 2,
+          "train": false
         },
         {
-          "type": "weather_particles",
-          "kind": "rising_embers",
-          "intensity": "light",
-          "wind": 0.0
+          "type": "mountain_range",
+          "style": "alpine",
+          "peaks": 3,
+          "main_col": 45,
+          "peak_row": 15,
+          "base_row": 30,
+          "snow_line": 0.2
+        },
+        {
+          "type": "water_plane",
+          "horizon_row": 30,
+          "style": "still_lake",
+          "wave_speed": 0.8
         }
       ]
     },
-    "curated_by": "fallback",
+    "curated_by": "llm",
     "totem_rows": [
       ".....#.....",
       ".....#.....",
@@ -83,13 +90,107 @@
       ".....#....."
     ],
     "archive_tag": "archive-2027-01",
-    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-wallpaper.png",
-    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-preview.png",
-    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-01-theme.json",
-    "wallpaper_sha256": "8630dfe9320c12342a451685cf10036fdeaa5b66d5b209f3cc13e3ea2cb08fa3",
-    "theme_sha256": "765dc5521a2563db4cafdaf7b2ea120af9937942ce4144c570f475dd59499237"
+    "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-wallpaper.png",
+    "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-preview.png",
+    "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-theme.json",
+    "wallpaper_sha256": "0db98c0605da479be40f85c4375033e0f59842623e025b1fe5e1cc5a7a456ba0",
+    "theme_sha256": "17eed38de521291cf723e9ff6a16d0fffd4efa63f3322dbfec029598447eba76"
   },
   "recent": [
+    {
+      "date": "2027-01-02",
+      "render_mode": "mosaic_80x45",
+      "scene_id": "composed_stage",
+      "totem_id": "neural_spark",
+      "topic_title_zh": "玄武桥远",
+      "topic_title_en": "Basalt Bridge Afar",
+      "kicker": "2027.01.02  ·  TOOLS PIPELINE",
+      "summary_zh": "石架跨远山，水澄如练，桥影斜斜。",
+      "event_zh": "一句直白中文说明今天这条新闻具体发生了什么（14-30字）",
+      "headline_raw": "Ask HN: What tools are you using to avoid AI lock in?",
+      "source_name": "Hacker News",
+      "source_url": "https://news.ycombinator.com/item?id=51147014",
+      "clock_style": "mosaic_80x45",
+      "palette": {
+        "bg_hex": "#0A0F1E",
+        "fg_hex": "#EEF2FF",
+        "accent_hex": "#8FB4FF"
+      },
+      "art_direction": {
+        "palette_family": "nocturne_indigo",
+        "light": "mist",
+        "composition": "right_third",
+        "density": "sparse",
+        "mirror": false,
+        "material_note": "玄武岩灰"
+      },
+      "scene_spec": {
+        "version": 1,
+        "signature": "aurora_curtain+starfield+bridge_span+mountain_range+water_plane",
+        "layers": [
+          {
+            "type": "sky_gradient",
+            "style": "night",
+            "horizon_row": 30
+          },
+          {
+            "type": "aurora_curtain",
+            "base_row": 18,
+            "height": 8,
+            "waves": 2,
+            "speed": 1.0
+          },
+          {
+            "type": "starfield",
+            "density": "sparse",
+            "max_row": 20
+          },
+          {
+            "type": "bridge_span",
+            "row": 27,
+            "col_start": 12,
+            "col_end": 68,
+            "towers": 2,
+            "train": false
+          },
+          {
+            "type": "mountain_range",
+            "style": "alpine",
+            "peaks": 3,
+            "main_col": 45,
+            "peak_row": 15,
+            "base_row": 30,
+            "snow_line": 0.2
+          },
+          {
+            "type": "water_plane",
+            "horizon_row": 30,
+            "style": "still_lake",
+            "wave_speed": 0.8
+          }
+        ]
+      },
+      "curated_by": "llm",
+      "totem_rows": [
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        "#####@#####",
+        "....###....",
+        "...#.#.#...",
+        "..#..#..#..",
+        ".....#.....",
+        ".....#....."
+      ],
+      "archive_tag": "archive-2027-01",
+      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-wallpaper.png",
+      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-preview.png",
+      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2027-01/2027-01-02-theme.json",
+      "wallpaper_sha256": "0db98c0605da479be40f85c4375033e0f59842623e025b1fe5e1cc5a7a456ba0",
+      "theme_sha256": "17eed38de521291cf723e9ff6a16d0fffd4efa63f3322dbfec029598447eba76"
+    },
     {
       "date": "2027-01-01",
       "render_mode": "mosaic_80x45",
@@ -628,87 +729,6 @@
       "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-27-theme.json",
       "wallpaper_sha256": "cb246f852dfe487fddaf128c5ab3a17e1a3cb97ea43f927b5ad36a4f99e5ed7f",
       "theme_sha256": "30a828f891488077ea67a5c6bf5eb1ecfd01a1d9a6969782506f12c33e4d0a02"
-    },
-    {
-      "date": "2026-12-26",
-      "render_mode": "mosaic_80x45",
-      "scene_id": "composed_stage",
-      "totem_id": "neural_spark",
-      "topic_title_zh": "烛影长夜",
-      "topic_title_en": "Candle Night",
-      "kicker": "2026.12.26  ·  CLAUDIOPUS FREENET",
-      "summary_zh": "寒潮逼境，松柏屹峰",
-      "event_zh": "加拿大研究人员在ISS完成圣诞太空行走修复空间站关键设备",
-      "headline_raw": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
-      "source_name": "Hacker News",
-      "source_url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
-      "clock_style": "mosaic_80x45",
-      "palette": {
-        "bg_hex": "#120D17",
-        "fg_hex": "#F4EFF8",
-        "accent_hex": "#C79BF0"
-      },
-      "art_direction": {
-        "palette_family": "plum_twilight",
-        "light": "mist",
-        "composition": "right_third",
-        "density": "rich",
-        "mirror": false,
-        "material_note": "宣纸纤维"
-      },
-      "scene_spec": {
-        "version": 1,
-        "signature": "celestial_body+mountain_range+water_plane",
-        "layers": [
-          {
-            "type": "sky_gradient",
-            "style": "night",
-            "horizon_row": 36
-          },
-          {
-            "type": "celestial_body",
-            "kind": "crescent_moon",
-            "cx": 16.88,
-            "cy": 12.0,
-            "radius": 4.5
-          },
-          {
-            "type": "mountain_range",
-            "style": "alpine",
-            "peaks": 3,
-            "main_col": 45,
-            "peak_row": 15,
-            "base_row": 36,
-            "snow_line": 0.2
-          },
-          {
-            "type": "water_plane",
-            "horizon_row": 36,
-            "style": "still_lake",
-            "wave_speed": 1.0
-          }
-        ]
-      },
-      "curated_by": "llm",
-      "totem_rows": [
-        ".....#.....",
-        ".....#.....",
-        "..#..#..#..",
-        "...#.#.#...",
-        "....###....",
-        "#####@#####",
-        "....###....",
-        "...#.#.#...",
-        "..#..#..#..",
-        ".....#.....",
-        ".....#....."
-      ],
-      "archive_tag": "archive-2026-12",
-      "wallpaper_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-wallpaper.png",
-      "preview_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-preview.png",
-      "theme_url": "https://github.com/seaskyx2/daily-pulse-mac/releases/download/archive-2026-12/2026-12-26-theme.json",
-      "wallpaper_sha256": "7bcefbbc48d27dbc33986fc15128163d483eb50deb88df8aa5c4f2116224e897",
-      "theme_sha256": "5529ceb506c9c60d1b0d972a6cd5eb83dc1cc03ccf295ea921eb9877642820ef"
     }
   ]
 }
